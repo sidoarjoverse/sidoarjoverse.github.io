@@ -970,6 +970,20 @@ export const TIPE = {
     g.textAlign = 'center'; String(b.ket || b.nama || '').split('\n').slice(0, 5).forEach((t, i) => { g.fillStyle = i === 0 ? '#f5c518' : '#f1f6ea'; g.font = `${i === 0 ? 900 : 700} ${i === 0 ? 64 : 48}px Georgia, serif`; g.fillText(t, 512, 110 + i * 90); });
     const papan = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.8), new THREE.MeshLambertMaterial({ map: canvasTex(cv) })); papan.position.set(0, 1.45, 5.56); ex.push(papan);
   } },
+  tuguplakat: { label: 'Tugu Cilik + Plakat', w: 10, d: 10, build(v, b, ex) {   // tugu cilik putih-ijo + pucuk emas + plakat penyumbang (b.ket) nang ngarep; depan = +z
+    const PUTIH = '#f4efe4', IJO = '#2f7d5b', EMAS = '#d9aa2b';
+    v.box(0, 0, 0, 10, 0.3, 10, '#ddd3c0').bola(0, 0.3, 0, 9, 0.3, 9, '#6fb35a');
+    v.box(0, 0.3, 0, 4.4, 0.5, 4.4, '#cfc6b4').box(0, 0.8, 0, 3.6, 0.5, 3.6, PUTIH).box(0, 1.3, 0, 2.6, 0.9, 2.6, IJO);
+    for (let k = 0; k < 4; k++) v.box(0, 2.2 + k * 1.3, 0, 1.5 - k * 0.2, 1.3, 1.5 - k * 0.2, k % 2 ? '#ebe5d7' : PUTIH);
+    v.box(0, 7.4, 0, 1.1, 0.3, 1.1, EMAS).bola(0, 7.7, 0, 0.9, 1.1, 0.9, EMAS);
+    for (const [x, z] of [[-3.8, -3.8], [3.8, -3.8], [-3.8, 3.8], [3.8, 3.8]]) v.box(x, 0.3, z, 0.6, 0.8, 0.6, '#cfc6b4').bola(x, 1.1, z, 0.9, 0.8, 0.9, '#4a8f3f');
+    v.box(0, 0.3, 3.4, 3.6, 0.3, 1.1, '#cfc6b4').box(-1.3, 0.6, 3.4, 0.22, 1.3, 0.22, '#4a3420').box(1.3, 0.6, 3.4, 0.22, 1.3, 0.22, '#4a3420');
+    const nm = signMesh((b.nama || 'TUGU').toUpperCase(), 2.4, 0.5, IJO, '#ffffff'); nm.position.set(0, 1.75, 1.32); ex.push(nm);
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const g = cv.getContext('2d');
+    g.fillStyle = '#1f3d2e'; g.fillRect(0, 0, 1024, 512); g.strokeStyle = EMAS; g.lineWidth = 14; g.strokeRect(14, 14, 996, 484);
+    g.textAlign = 'center'; String(b.ket || b.nama || '').split('\n').slice(0, 5).forEach((t, i) => { g.fillStyle = i === 0 ? '#f5c518' : '#f1f6ea'; g.font = `${i === 0 ? 900 : 700} ${i === 0 ? 64 : 48}px Georgia, serif`; g.fillText(t, 512, 110 + i * 90); });
+    const papan = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.6), new THREE.MeshLambertMaterial({ map: canvasTex(cv) })); papan.position.set(0, 1.45, 3.56); ex.push(papan);
+  } },
   alunalun: { label: 'Alun-alun', w: 12, d: 12, build(vb, b, ex, r) {
     vb.box(0, 0, 0, 12, 0.12, 12, '#d9cbb0');
     vb.box(0, 0.12, 0, 10, 0.08, 10, '#7cc46a');
@@ -2200,7 +2214,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
       const rot = ((+b.rot || 0) % 360) * Math.PI / 180;
       const quarter = Math.round((+b.rot || 0) / 90) % 2 !== 0;
       const w = quarter ? T.d : T.w, d = quarter ? T.w : T.d;
-      fps.push({ x: +b.x, z: +b.z, w, d, b, lewat: ['alunalun', 'alunalunsda', 'lapangan', 'gapuramegah', 'pohonbesar'].includes(b.tipe) && b.status !== 'lahan' });
+      fps.push({ x: +b.x, z: +b.z, w, d, b, lewat: ['alunalun', 'alunalunsda', 'lapangan', 'gapuramegah', 'pohonbesar', 'tuguplakat'].includes(b.tipe) && b.status !== 'lahan' });
       const holder = new THREE.Group();
       holder.position.set(+b.x, 0, +b.z);
       holder.userData.pick = { jenis: 'bangunan', data: b };
