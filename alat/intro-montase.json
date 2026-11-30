@@ -1,5 +1,5 @@
 {
- "catatan": "Montase sinematik standar untuk kalimat perkenalan (Gawe sampeyan sing durung ngerti...). Pakai: baris intro {\"kamSeq\": <kamSeq>, \"darjo\": \"tidak\", \"jam\": [[0,10],[1,10]], \"kabut\": 1.6, \"fade\": 0.5, \"stiker\": [{\"jenis\": \"kenalan\", \"tunda\": 0.3}]} dan naskah \"lumpurBuka\": true.",
+ "catatan": "Montase sinematik standar untuk kalimat perkenalan (Gawe sampeyan sing durung ngerti...). Pakai: baris intro {\"kamSeq\": <kamSeq>, \"darjo\": \"tidak\", \"jam\": [[0,10],[1,10]], \"kabut\": 1.6, \"fade\": 0.5, \"stiker\": [{\"jenis\": \"kenalan\", \"tunda\": 0.3}]} dan naskah \"lumpurBuka\": true. Shot: perumahan, Alun-alun Sidoarjo, Gapura Tulangan, Gapura Sidokare, Gapura Candi Pari. Panggung Cak Darjo: naskah \"panggung\": [-50, -78, 1.5708] (alun-alun).",
  "kamSeq": [
   [
    [
@@ -25,90 +25,90 @@
   ],
   [
    [
-    50,
-    4.5,
-    -12
+    -20,
+    40,
+    -20
    ],
    [
-    62,
-    3,
-    0
+    -66,
+    2,
+    -80
    ],
    [
-    53,
-    3.6,
-    -9
-   ],
-   [
-    62,
-    3.2,
-    0
-   ]
-  ],
-  [
-   [
-    -305,
-    26,
-    402
-   ],
-   [
-    -271,
-    8,
-    333
-   ],
-   [
-    -288,
-    18,
-    388
-   ],
-   [
-    -271,
-    8,
-    333
-   ]
-  ],
-  [
-   [
-    18,
-    32,
-    512
-   ],
-   [
-    60,
-    0,
-    454
-   ],
-   [
-    102,
+    -30,
     30,
-    506
+    -35
    ],
    [
-    60,
-    0,
-    454
+    -66,
+    4,
+    -80
    ]
   ],
   [
    [
-    -260,
-    18,
-    -202
+    -362,
+    9,
+    216
    ],
    [
-    -288,
+    -374,
+    4,
+    184
+   ],
+   [
+    -386,
     10,
-    -260
+    214
    ],
    [
-    -276,
-    14,
-    -208
+    -374,
+    4,
+    184
+   ]
+  ],
+  [
+   [
+    51,
+    9,
+    209
    ],
    [
-    -288,
+    39,
+    4,
+    177
+   ],
+   [
+    27,
     10,
-    -260
+    207
+   ],
+   [
+    39,
+    4,
+    177
+   ]
+  ],
+  [
+   [
+    -138,
+    9,
+    558
+   ],
+   [
+    -150,
+    4,
+    526
+   ],
+   [
+    -162,
+    10,
+    556
+   ],
+   [
+    -150,
+    4,
+    526
    ]
   ]
  ]

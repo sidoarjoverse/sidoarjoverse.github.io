@@ -627,7 +627,16 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // ------------------------------------------------------------ kamera: setiap jenis = titik awal → akhir
 const LIHAT_D = V(0, 1.95, 0.6);   // tinggi wajah Cak Darjo (gaya figur premium)
+// PANGGUNG (naskah "panggung": [x, z, ry]): Cak Darjo + kamera closeup/medium/papan/mundur/udara dipindah nang lokasi iki (mis. alun-alun)
+const PG = NASKAH.panggung ? { x: NASKAH.panggung[0], z: NASKAH.panggung[1], ry: NASKAH.panggung[2] || 0 } : null;
+function keP(v) { if (!PG) return v; const c = Math.cos(PG.ry), sn = Math.sin(PG.ry); return V(PG.x + v.x * c + v.z * sn, v.y, PG.z - v.x * sn + v.z * c); }
 function bidikan(jenis, sebelum) {
+  const hs = bidikanAsli(jenis, sebelum), j0 = String(jenis || 'closeup').split(':')[0];
+  if (!PG || !['closeup', 'medium', 'papan', 'mundur', 'udara', 'warga'].includes(j0)) return hs;
+  const geser = q => ({ ...q, pos: keP(q.pos), look: keP(q.look) });
+  return { ...hs, a: j0 === 'mundur' ? hs.a : geser(hs.a), b: geser(hs.b) };   // mundur: titik awal = kamera sakdurunge (wis nang panggung)
+}
+function bidikanAsli(jenis, sebelum) {
   const sb = sebelum || { pos: V(0, 2.1, 4.6), look: LIHAT_D.clone() };
   const [j, arg] = String(jenis || 'closeup').split(':');
   switch (j) {
@@ -1329,7 +1338,7 @@ window.video = {
     else if (s.darjoDi) { scene.add(darjo); const [dx, dz, dry, dy] = s.darjoDi; darjo.position.set(dx, (dy || 0) + darjo.position.y, dz); darjo.rotation.y = dry || 0; const c = Math.cos(dry || 0), sn = Math.sin(dry || 0); lampuDarjo.position.set(dx + 0.5 * c + 2.4 * sn, (dy || 0) + 2.7, dz - 0.5 * sn + 2.4 * c); }   // Cak Darjo berdiri di lokasi mana pun (mis. vlog selfie)
     else if (diDalam && s.darjoKelas) { DALAM.scene.add(darjo); const [dx, dz, dry] = s.darjoKelas; darjo.position.set(dx, darjo.position.y, dz); darjo.rotation.y = dry || 0; }
     else if (diDalam) { DALAM.scene.add(darjo); darjo.position.set(-1.75, darjo.position.y, 2.9); darjo.rotation.y = 0.3; }
-    else { scene.add(darjo); darjo.position.set(0, darjo.position.y, 0.6); darjo.rotation.y = 0; }
+    else { scene.add(darjo); const dp = keP(V(0, 0, 0.6)); darjo.position.set(dp.x, darjo.position.y, dp.z); darjo.rotation.y = PG ? PG.ry : 0; if (PG) { const lp = keP(V(0.9, 2.7, 3.4)); lampuDarjo.position.copy(lp); } }
     // siang → malam (naskah "malam": true)
     // jam per baris (naskah "jam": [[fraksi, jam], ...]) → siang/malam berganti di tengah kalimat
     if (s.jam) {

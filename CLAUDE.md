@@ -72,5 +72,7 @@ Setiap video (episode maupun spesial) memuat kalimat perkenalan setelah hook / s
 Visual baris ini **selalu shot sinematik indahnya kota** (siang/sore cerah, tanpa Cak Darjo, mis. drone di atas perumahan + sungai + sawah; `"darjo": "tidak"`, `"jam"`, `"kabut": 3`), **tidak mengikuti suasana video** (mis. walau adegan lain malam/lampu mati). Beri transisi `"fade"` (muncul dari gelap) bila baris sebelumnya bernada beda.
 Di naskah, baris itu diberi stiker `{"jenis": "kenalan"}` (kartu "🏙️ KENALAN SIK, REK! · SidoarjoVerse · kota impian sing dibangun teko komen kalian").
 
-**Visual kalimat perkenalan = MONTASE kota (wajib):** pakai `alat/intro-montase.json` → baris intro `"kamSeq": <kamSeq>`, `"darjo": "tidak"`, `"jam": [[0,10],[1,10]]`, `"kabut": 1.6`, stiker `kenalan`, dan naskah `"lumpurBuka": true`. Isinya: kompleks perumahan penuh rumah, perempatan lampu abang, Sekolah Bebaz, Wisata Lumpur, Penerbit Benang Merah. JANGAN lahan kosong.
+**Visual kalimat perkenalan = MONTASE kota (wajib):** pakai `alat/intro-montase.json` → baris intro `"kamSeq": <kamSeq>`, `"darjo": "tidak"`, `"jam": [[0,10],[1,10]]`, `"kabut": 1.6`, stiker `kenalan`, dan naskah `"lumpurBuka": true`. Isinya (mulai Des 2026): perumahan, Alun-alun Sidoarjo, Gapura Tulangan, Gapura Sidokare, Gapura Candi Pari. JANGAN lahan kosong.
+
+**Latar Cak Darjo = ALUN-ALUN (wajib sejak Alun-alun dibukak, EP26):** naskah `"panggung": [-50, -78, 1.5708]` → closeup/medium/papan/mundur/udara + posisi Cak Darjo dipindah nang alun-alun (mburine monumen Jayandaru).
 
