@@ -558,8 +558,10 @@ $('dekat').onclick = () => { if (!dekatB) return; if (dekatB.tipe === 'museum') 
 
 async function mulaiMain() {
   if (!saya || !world) { buka('ktp'); return; }
-  let ok = world.mulaiMain(saya.kode);
-  if (!ok) { sidikWarga = ''; await refreshWarga(); ok = world.mulaiMain(saya.kode); }
+  const KEY_MUDUN = 'sv_wismudun_' + CONFIG.KOTA_ID, pertama = !localStorage.getItem(KEY_MUDUN);   // Plaza Kedatangan mung pertama kali
+  let ok = world.mulaiMain(saya.kode, pertama);
+  if (!ok) { sidikWarga = ''; await refreshWarga(); ok = world.mulaiMain(saya.kode, pertama); }
+  if (ok) localStorage.setItem(KEY_MUDUN, '1');
   if (!ok) { alert('Karaktermu belum muncul di peta. Coba lagi sebentar.'); return; }
   tutupCard();
   document.body.classList.add('bermain');

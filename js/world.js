@@ -375,14 +375,7 @@ function gaweAkses(footprints) {
     if (pilih) { AKSES_DINAMIS.push({ k: 'akses', n: 'akses', p: pilih.p }); tandaGaris(pilih.p, LEBAR_JALAN.akses + 2, 1); }
   }
 }
-export const LAHAN_KOTA = [
-  { id: 'lahan-monumen', nama: 'LAHAN MONUMEN', x: 45, z: -21, w: 22, d: 34 },
-  { id: 'lahan-mal-1', nama: 'LAHAN MAL', x: 81, z: -21, w: 32, d: 34 },
-  { id: 'lahan-mal-2', nama: 'LAHAN MAL', x: 81, z: -63, w: 32, d: 36 },
-  { id: 'lahan-mal-3', nama: 'LAHAN MAL', x: 119, z: -21, w: 30, d: 34 },
-  { id: 'lahan-gedung-1', nama: 'LAHAN GEDUNG', x: 119, z: -63, w: 30, d: 36 },
-  { id: 'lahan-gedung-2', nama: 'LAHAN GEDUNG', x: 45, z: -63, w: 22, d: 36 },
-];
+export const LAHAN_KOTA = [];   // lahan kosong pusat kota dibusak (dadi taman wit)
 // data ringkas untuk peta 2D (menu Peta di website)
 export function dataPeta(kota) {
   const pr = (kota && kota.perumahan) || [];
@@ -581,7 +574,7 @@ function bangunKawasan(statik, kota, footprints, r) {
   statik.add(pr.build());
   // pohon di pusat kota
   const ph = new VB(); const pos = [];
-  for (let i = 0, n = 0; i < 3000 && n < 160; i++) {
+  for (let i = 0, n = 0; i < 6000 && n < 300; i++) {
     const x = 34 + r() * 104, z = -84 + r() * 101;
     if (dalamJalanBaru(x, z, 1.6) || kena(x, z, 3) || LAHAN_KOTA.some(L => Math.abs(x - L.x) < L.w / 2 + 1 && Math.abs(z - L.z) < L.d / 2 + 1)) continue;
     if (footprints.some(f => Math.abs(x - f.x) < f.w / 2 + 1.5 && Math.abs(z - f.z) < f.d / 2 + 1.5)) continue;
@@ -2268,7 +2261,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
       const rot = ((+b.rot || 0) % 360) * Math.PI / 180;
       const quarter = Math.round((+b.rot || 0) / 90) % 2 !== 0;
       const w = quarter ? T.d : T.w, d = quarter ? T.w : T.d;
-      fps.push({ x: +b.x, z: +b.z, w, d, b, lewat: ['alunalun', 'alunalunsda', 'lapangan', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tamanpenghargaan'].includes(b.tipe) && b.status !== 'lahan' });
+      fps.push({ x: +b.x, z: +b.z, w, d, b, lewat: b.status === 'lahan' || ['alunalun', 'alunalunsda', 'lapangan', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tamanpenghargaan', 'festivalmitra', 'tugu'].includes(b.tipe) });
       const holder = new THREE.Group();
       holder.position.set(+b.x, 0, +b.z);
       holder.userData.pick = { jenis: 'bangunan', data: b };
@@ -2588,12 +2581,9 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
   let pemain = null, pemainKode = null, dekatId = null;
   const masukan = { x: 0, y: 0 };
   const _f = new THREE.Vector3();
-  function bisaDi(x, z) {
-    if (!diPeta(x, z, 2) || z > 32.5) return false;
-    if (Math.abs(x) < 33 && z > RIVER[0] - 0.3 && z < RIVER[1] + 0.3 && Math.abs(x) > (kota && kota.jalan ? 1.5 : 0.85)) return false; // hanya lewat jembatan
-    if (!diKota(x, z) && kena(x, z, 2) && !kena(x, z, 1) && SUNGAI.some(s => { for (let k = 0; k + 1 < s.p.length; k++) { const [ax, az] = s.p[k], [bx, bz] = s.p[k + 1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); if (Math.hypot(ax + dx * t - x, az + dz * t - z) < s.lebar / 2) return true; } return false; })) return false;   // tidak bisa jalan di air (kecuali jembatan)
+  function bisaDi(x, z) {   // kabeh iso diliwati (dalan, kali, sawah, wit) kejaba bangunan & pinggir peta
+    if (!diPeta(x, z, 2)) return false;
     for (const f of rintangan) if (!f.lewat && Math.abs(x - f.x) < f.w / 2 + 0.15 && Math.abs(z - f.z) < f.d / 2 + 0.15) return false;
-    for (const [px, pz] of pohonPos) if ((x - px) ** 2 + (z - pz) ** 2 < 0.3) return false;
     return true;
   }
   // ---------- Mode Ramai: warga lain yang sedang online (data dari ramai.js)
@@ -2655,7 +2645,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
     if (mag > 0.08) {
       _f.subVectors(controls.target, camera.position); _f.y = 0; _f.normalize();
       const dx = _f.x * -masukan.y - _f.z * masukan.x, dz = _f.z * -masukan.y + _f.x * masukan.x;
-      const l = Math.hypot(dx, dz) || 1, v = 4.2 * mag * dt;
+      const l = Math.hypot(dx, dz) || 1, v = 10 * mag * dt;
       const nx = p.x + dx / l * v, nz = p.z + dz / l * v;
       const terjebak = !bisaDi(p.x, p.z);
       if (terjebak || bisaDi(nx, nz)) { p.x = nx; p.z = nz; jalan = true; }
@@ -2763,11 +2753,21 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
     },
     cariWarga(kode) { return chars.find(c => c.g.userData.pick.data && c.g.userData.pick.data.kode === kode); },
     maskot: () => maskot,
-    mulaiMain(kode) {
+    mulaiMain(kode, pertama) {
       const c = chars.find(x => x.g.userData.pick.data && x.g.userData.pick.data.kode === kode);
       if (!c) return false;
+      // panggon mudun: pertama kali = kapsul Plaza Kedatangan; sakteruse = panggon sing lagi didelok nang peta
+      let mx = 0, mz = 1.2;
+      if (!pertama) {
+        const tx = controls.target.x, tz = controls.target.z; mx = tx; mz = tz;
+        cari: for (let rr = 0; rr < 60; rr += 1.5) for (let a = 0; a < 6.28; a += rr ? 1.5 / rr : 7) {
+          const x = tx + Math.cos(a) * rr, z = tz + Math.sin(a) * rr;
+          if (bisaDi(x, z)) { mx = x; mz = z; break cari; }
+        }
+        if (!bisaDi(mx, mz)) { mx = 0; mz = 1.2; }
+      }
       pemainKode = kode; pasangPemain(c); aturKontrolMain(true);
-      c.g.position.set(0, 9, 1.2); c.mudun = 9;   // mudun teko kapsul plaza kedatangan
+      c.g.position.set(mx, 9, mz); c.mudun = 9;
       fokus = null;
       const off = camera.position.clone().sub(controls.target);
       off.y = 0; off.setLength(24); off.y = 21; // agak tinggi supaya tidak terhalang pohon
