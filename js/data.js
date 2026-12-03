@@ -479,3 +479,14 @@ export async function ubahKarakter(kode, pin, gender, look) {
   if (!w) throw new Error('KTP tidak dikenali.');
   w.look = look; w.gender = gender; localStorage.setItem(KEY_WARGA, JSON.stringify(l)); return { ok: true };
 }
+
+// ---------- Piala Delta (adu penalti antar kecamatan, supabase/06-piala.sql)
+export async function pialaBagan() {
+  if (DEMO) return [];
+  return rest('/rest/v1/piala_bagan?select=*&order=id');
+}
+export async function pialaNendang(kode, pin, arah) {
+  kode = (kode || '').trim().toUpperCase(); pin = (pin || '').trim().toUpperCase();
+  if (DEMO) throw new Error('Mode demo: latihan wae yo.');
+  return rest('/rest/v1/rpc/piala_nendang', { method: 'POST', body: JSON.stringify({ p_kode: kode, p_pin: pin, p_arah: arah }) });
+}

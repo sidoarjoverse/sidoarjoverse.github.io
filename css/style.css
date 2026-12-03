@@ -290,3 +290,11 @@ body.bermain .peta-lokasi { top: 222px; }
 .kr-chip.on { background: #f28c28; border-color: #f28c28; color: #fff; }
 .kr-pesan { flex: 1; text-align: left; }
 @media (max-width: 520px) { .kr-isi { flex-direction: column; } .kr-pratinjau canvas { width: 104px; } .kr-pilih { overflow: auto; } }
+/* Piala Delta · adu penalti */
+.pn-tanding { background: #16324f; color: #fff; border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; font-size: 15px; text-align: center; }
+.pn-tanding small { display: block; opacity: .8; font-size: 12px; margin-top: 2px; }
+.pn-bagan { margin-top: 8px; max-height: 260px; overflow: auto; }
+.pn-bagan h4 { margin: 10px 0 4px; color: var(--teal); }
+.pn-baris { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; padding: 6px 10px; background: #fff; border-radius: 10px; margin-bottom: 4px; font-size: 14px; }
+.pn-baris span:last-child { text-align: right; } .pn-baris b { color: #16324f; }
+.pn-baris .menang { font-weight: 900; color: #2a9d8f; } .pn-baris.mari { opacity: .9; }
