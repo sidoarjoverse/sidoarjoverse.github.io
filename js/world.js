@@ -723,13 +723,14 @@ function bangunDaerah(statik, r, footprints, ringan) {
   }
   // sawah & tambak berpetak di seluruh daerah
   const SAWAH = ['#9cc95a', '#8fbf4f', '#6fa53a', '#b8c95a', '#d6c25a', '#7fa6a0'], PEMATANG = '#8a6d47';
-  const bebas = (x, z) => diPoly(x - 12, z - 8) && diPoly(x + 12, z + 8) && diPoly(x - 12, z + 8) && diPoly(x + 12, z - 8) && !diKota(x, z, -14) && kotakBebas(x, z, 24, 16, 15) && !diBandara(x, z);
+  const kenaBangunan = (x, z, w, d) => footprints.some(f => Math.abs(x - f.x) < (w + f.w) / 2 && Math.abs(z - f.z) < (d + f.d) / 2);   // sawah ora digambar nang ngisor bangunan
+  const bebas = (x, z) => diPoly(x - 12, z - 8) && diPoly(x + 12, z + 8) && diPoly(x - 12, z + 8) && diPoly(x + 12, z - 8) && !diKota(x, z, -14) && kotakBebas(x, z, 24, 16, 15) && !diBandara(x, z) && !kenaBangunan(x, z, 24, 16);
   for (let x = C.x0 + 4; x < C.x1; x += 24) for (let z = C.z0 + 4; z < C.z1; z += 16) {
     const cx = x + 12, cz = z + 8;
     if (!bebas(cx, cz)) {   // petak penuh tidak muat (dekat jalan/sungai): isi petak kecil di sela-sela
       for (const [ox, oz] of [[-6, -4], [6, -4], [-6, 4], [6, 4]]) {
         const sx = cx + ox, sz = cz + oz;
-        if (!diPoly(sx, sz) || diKota(sx, sz, -8) || !kotakBebas(sx, sz, 12, 8, 15) || diBandara(sx, sz)) continue;
+        if (!diPoly(sx, sz) || diKota(sx, sz, -8) || !kotakBebas(sx, sz, 12, 8, 15) || diBandara(sx, sz) || kenaBangunan(sx, sz, 12, 8)) continue;
         const v = vb(sx, sz), c = PANTAI(sz) - sx < 200 ? null : SAWAH[Math.floor(r() * 5)];
         if (!c) { tandaKotak(sx, sz, 12, 8, 16); v.box(sx, -0.05, sz, 11, 0.25, 7, '#9c8461'); v.box(sx, 0.05, sz, 9.6, 0.22, 5.6, 'water'); continue; }
         tandaKotak(sx, sz, 12, 8, 16); PETAK_SAWAH.push([sx, sz, c, 0.5]);
