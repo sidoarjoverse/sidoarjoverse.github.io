@@ -11,6 +11,7 @@ import { bukaKarakter } from './karakter.js';
 import { mulaiRamai, KALIMAT, EMOTE, teksChat } from './ramai.js';
 import { bukaRumah, tutupRumah } from './rumah.js';
 import { pasangPeta } from './peta2d.js';
+import { pasangMusik } from './musik.js';
 let penghuniMap = null;
 // ---------- cuaca: hujan ikut cuaca asli Sidoarjo (Open-Meteo, gratis tanpa key); admin bisa paksa cerah/hujan
 const KODE_HUJAN = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99]);
@@ -36,6 +37,7 @@ function terapkanCuaca() {
 let ramai = null;
 
 const $ = id => document.getElementById(id);
+pasangMusik($('btnMusik'));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const angka = n => new Intl.NumberFormat('id-ID').format(+n || 0);
 const rupiah = n => 'Rp' + angka(n);
