@@ -2131,7 +2131,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
 
     // ---- detail tanah: ribuan helai rumput, bunga kecil, batu bersegi, bukit di kejauhan
     const diJalan = (x, z, m) => {
-      const lebar = (aspal ? ROAD_W / 2 + 0.6 : 1.1) + m;
+      const lebar = ROAD_W / 2 + 0.6 + m;
       for (const l of LINES) { if (Math.abs(z - l) < lebar && Math.abs(x) <= EDGE + 0.5) return true; if (Math.abs(x - l) < lebar && z <= (l === 0 ? 31.5 : 16.5) && z >= -EDGE - 0.5) return true; }
       return z > RIVER[0] - 0.6 && z < RIVER[1] + 0.6;
     };
@@ -2146,12 +2146,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
       }
       im.count = k; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; statik.add(im); return im;
     };
-    const geoRumput = new THREE.ConeGeometry(0.035, 0.28, 3); geoRumput.translate(0, 0.14, 0);
-    tabur(geoRumput, new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), RINGAN ? 4500 : 9000,
-      (x, z) => !diJalan(x, z, 0) && !diBangunan(x, z), () => 0.7 + r() * 0.8, ['#7a9445', '#86a04c', '#6f8a3e', '#91ab58']);
-    const geoBunga = new THREE.IcosahedronGeometry(0.05, 0); geoBunga.translate(0, 0.12, 0);
-    tabur(geoBunga, new THREE.MeshStandardMaterial({ roughness: 0.8 }), RINGAN ? 450 : 900,
-      (x, z) => !diJalan(x, z, 0.2) && !diBangunan(x, z), () => 0.8 + r() * 0.6, ['#fdfbf3', '#f6d66b', '#c9b7e8', '#f4b7c4']);
+    // rumput & kembang cilik dihapus (abot)
     const geoBatu = new THREE.DodecahedronGeometry(0.3, 0); geoBatu.translate(0, 0.12, 0);
     const batu = tabur(geoBatu, new THREE.MeshStandardMaterial({ color: '#bdb5a5', roughness: 0.95, flatShading: true }), 45,
       (x, z) => !diJalan(x, z, 0.8) && !diBangunan(x, z, 1) && !pohonPos.some(([px, pz]) => (px - x) ** 2 + (pz - z) ** 2 < 2), () => 0.6 + r() * 1.3);
@@ -2196,7 +2191,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
   }
   let lodHitung = 0;
   // rumpun padi 3D yang rapat, hanya di sawah sekitar kamera (dipasang ulang saat kamera berpindah jauh)
-  const PADI_N = RINGAN ? 9000 : 26000;
+  const PADI_N = RINGAN ? 5000 : 14000;
   const geoRumpun = (() => {   // satu rumpun = 5 helai daun melengkung keluar
     const daun = [];
     for (let i = 0; i < 5; i++) { const d = new THREE.ConeGeometry(0.035, 0.7, 3, 1).translate(0, 0.35, 0); d.rotateZ(0.32 + (i % 2) * 0.12); d.rotateY(i / 5 * Math.PI * 2); daun.push(d.toNonIndexed()); }
@@ -2225,28 +2220,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
     }
     padiIM.count = k; padiIM.instanceMatrix.needsUpdate = true; if (padiIM.instanceColor) padiIM.instanceColor.needsUpdate = true;
   }
-  // rumput 3D: ribuan helai rapat di tanah lapang sekitar kamera (bukan jalan, sungai, sawah, perumahan, kota)
-  const RUMPUT_N = RINGAN ? 18000 : 52000;
-  const geoHelai = (() => { const d = []; for (let i = 0; i < 6; i++) { const g = new THREE.ConeGeometry(0.035, 0.26 + (i % 3) * 0.05, 3, 1).translate(0, 0.14, 0); g.rotateZ(0.2 + (i % 3) * 0.2); g.rotateY(i * 1.05); g.translate(Math.cos(i * 2.4) * 0.08, 0, Math.sin(i * 2.4) * 0.08); d.push(g.toNonIndexed()); } return mergeGeometries(d); })();
-  const rumputIM = new THREE.InstancedMesh(geoHelai, new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true, side: THREE.DoubleSide }), RUMPUT_N);
-  rumputIM.count = 0; rumputIM.frustumCulled = false; rumputIM.receiveShadow = true; scene.add(rumputIM);
-  let rumputPusat = null; const RUMPUT_WARNA = ['#6f9a3a', '#7ea845', '#8db552', '#5f8a33', '#9bbd5e', '#76a040'];
-  function aturRumput() {
-    camera.getWorldDirection(_cam); const tx = camera.position.x + _cam.x * 22, tz = camera.position.z + _cam.z * 22;
-    if (camera.position.y > 55) { rumputIM.visible = false; return; }
-    rumputIM.visible = true;
-    if (rumputPusat && (rumputPusat[0] - tx) ** 2 + (rumputPusat[1] - tz) ** 2 < 14 * 14) return;
-    rumputPusat = [tx, tz]; let k = 0; const R = RINGAN ? 26 : 40, rr = rng(Math.round(tx) * 17 + Math.round(tz) * 3);
-    for (let t = 0; t < RUMPUT_N * 2.2 && k < RUMPUT_N; t++) {   // titik acak merata dalam lingkaran (pusat lebih rapat)
-      const a = rr() * 6.2832, d = R * Math.sqrt(rr()) * (rr() < 0.25 ? rr() : 1), jx = tx + Math.cos(a) * d, jz = tz + Math.sin(a) * d;
-      if (kena(jx, jz, 31) || diKota(jx, jz, -2) || !diPoly(jx, jz)) continue;
-      if (rintangan && rintangan.some(f => Math.abs(jx - f.x) < f.w / 2 + 1 && Math.abs(jz - f.z) < f.d / 2 + 1)) continue;   // tidak tumbuh di atas bangunan (kolam, toko, dll)
-      _o.position.set(jx, -0.02, jz); _o.rotation.set((rr() - 0.5) * 0.3, rr() * 6.28, (rr() - 0.5) * 0.3);
-      const sk = 0.8 + rr() * 0.6; _o.scale.set(sk, sk * (0.7 + rr() * 0.6), sk); _o.updateMatrix(); rumputIM.setMatrixAt(k, _o.matrix);
-      rumputIM.setColorAt(k, _c.set(RUMPUT_WARNA[Math.floor(rr() * RUMPUT_WARNA.length)]).multiplyScalar(0.85 + rr() * 0.3)); k++;
-    }
-    rumputIM.count = k; rumputIM.instanceMatrix.needsUpdate = true; if (rumputIM.instanceColor) rumputIM.instanceColor.needsUpdate = true;
-  }
+  // rumput 3D sekitar kamera dihapus ben ringan
   function papanLod(cam) {   // papan nama rumah hanya tampil kalau kamera cukup dekat (1000 rumah)
     if (lodHitung++ % 5) return;
     for (const h of rumahHolder.values()) {
@@ -2730,7 +2704,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
     for (const c of awanG.children) { c.position.x += c.userData.v * dt; if (c.position.x > BATAS.x1 + 100) c.position.x = BATAS.x0 - 100; }
     stepBangjo(t);
     for (const f of animStatik) f(t);
-    aturPadi(); aturRumput();
+    aturPadi();
     if (!kameraManual) {   // matahari & bayangan ikut area yang sedang dilihat (peta sekarang luas)
       const tg = controls.target; sun.target.position.set(tg.x, 0, tg.z); sun.position.x = tg.x + sunOff.x; sun.position.z = tg.z + sunOff.z;
       sun.target.updateMatrixWorld();
