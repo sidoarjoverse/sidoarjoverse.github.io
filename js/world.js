@@ -2097,13 +2097,8 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
     const sambut = new THREE.Group(); sambut.position.set(0, 4.2, 0); statik.add(sambut);
     for (const ry of [0, Math.PI]) { const m = signMesh('SELAMAT DATANG', 4.4, 0.9, TEAL, '#ffffff'); m.material.side = THREE.DoubleSide; m.position.set(0, 0.6, 0); m.rotation.y = ry; sambut.add(m);
       const m2 = signMesh('nang SidoarjoVerse ✨', 4.4, 0.7, '#ffd166', TEAL); m2.position.set(0, -0.3, 0); m2.rotation.y = ry; sambut.add(m2); }
-    // kotak muter nang dhuwur kapsul: 4 sisi tulisan
-    const kotakMuter = new THREE.Group(); kotakMuter.position.set(0, 12.5, 0); statik.add(kotakMuter);
-    const TULIS = ['SELAMAT DATANG NANG SIDOARJOVERSE', 'KOTA IMPIAN TEKO KOMEN-KOMEN KALIAN', '🪪 GAWE KTP · DADI WARGA', '🏙️ AYO MLAKU-MLAKU, REK!'];
-    TULIS.forEach((tx, k) => { const m = signMesh(tx, 11, 1.8, k % 2 ? '#f28c28' : TEAL, '#ffffff'); const a = k * Math.PI / 2; m.position.set(Math.sin(a) * 5.6, 0, Math.cos(a) * 5.6); m.rotation.y = a; kotakMuter.add(m); });
-    const rangka = new VB(); for (const [x, z] of [[-5.6, -5.6], [5.6, -5.6], [-5.6, 5.6], [5.6, 5.6]]) rangka.box(x, -1.1, z, 0.4, 2.2, 0.4, EMAS); for (const [x, z, w, d] of [[0, -5.6, 11.6, 0.3], [0, 5.6, 11.6, 0.3], [-5.6, 0, 0.3, 11.6], [5.6, 0, 0.3, 11.6]]) { rangka.box(x, 0.95, z, w, 0.3, d, EMAS); rangka.box(x, -1.25, z, w, 0.3, d, EMAS); } kotakMuter.add(rangka.build());
     for (const [x, z] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 4.4), new THREE.MeshStandardMaterial({ color: '#c7d3de' })); t.position.set(x * 0.7, 9.9, z * 0.7); statik.add(t); }
-    animStatik.push(t => { kotakMuter.rotation.y = t * 0.25; sambut.rotation.y = -t * 0.5; sorot.material.opacity = 0.14 + Math.sin(t * 2.2) * 0.06; cincin.position.y = 0.6 + (t * 1.6 % 7); cincin.material.opacity = 1; });
+    animStatik.push(t => { sambut.rotation.y = -t * 0.5; sorot.material.opacity = 0.14 + Math.sin(t * 2.2) * 0.06; cincin.position.y = 0.6 + (t * 1.6 % 7); cincin.material.opacity = 1; });
 
     // pepohonan, hindari jalan, sungai, bangunan
     const pohonVB = new VB();
