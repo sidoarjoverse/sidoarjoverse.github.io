@@ -36,7 +36,7 @@ for v in [-120, 120]:                                     # dalan kota njero rin
     jalan += [{'k': 'kabupaten', 'n': '', 'p': s} for s in segmen(v, -240, v, 240)]
     jalan += [{'k': 'kabupaten', 'n': '', 'p': s} for s in segmen(-240, v, 240, v)]
 jalan += [{'k': 'tol', 'n': 'Tol Sidoarjo', 'p': s} for s in segmen(360, Z0, 360, Z1)]
-penyambung = [[[0, -38], [0, -32]], [[0, 40], [0, 31]], [[-38, 0], [-32, 0]], [[140, 0], [146, 0]]]
+penyambung = [[[0, -38], [0, -26]], [[0, 40], [0, 26]], [[-38, 0], [-26, 0]], [[140, 0], [146, 0]], [[26, 0], [32, 0]]]
 # rel: lor–kidul (x=-180) + cabang kulon menyang Krian–Tarik (z=-180)
 rel = segmen(-180, Z0, -180, Z1, mk=4) + segmen(X0, -180, -186, -180, mk=4)
 sungai = [s for s in SDA['sungai'] if s['lebar'] >= 14]
