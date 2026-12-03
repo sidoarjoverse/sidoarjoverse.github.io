@@ -347,7 +347,7 @@ for (const h of JALAN_BARU.filter(j => j[1] === j[3])) for (const v of JALAN_BAR
 }
 // DALAN AKSES: saben bangunan/lahan sing nang tengah sawah oleh dalan cilik teko lawang ngarep (+z sakwise diputer) lurus nganti dalan paling cedak
 const AKSES_DINAMIS = [];
-const AKSES_LEWATI = ['rumah', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tugu', 'warung', 'posronda', 'perumahan'];
+const AKSES_LEWATI = ['baliho', 'rumah', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tugu', 'warung', 'posronda', 'perumahan'];
 function gaweAkses(footprints) {
   AKSES_DINAMIS.length = 0;
   const seg = [...JALAN_ASLI.flatMap(j => j.p.slice(1).map((q, k) => [j.p[k], q])), ...JALAN_BARU.map(j => [[j[0], j[1]], [j[2], j[3]]])];
@@ -992,6 +992,21 @@ export const TIPE = {
     g.fillStyle = '#244a2a'; g.fillRect(0, 0, 1024, 512); g.strokeStyle = '#d9aa2b'; g.lineWidth = 14; g.strokeRect(14, 14, 996, 484);
     g.textAlign = 'center'; String(b.ket || b.nama || '').split('\n').slice(0, 5).forEach((t, i) => { g.fillStyle = i === 0 ? '#f5c518' : '#f1f6ea'; g.font = `${i === 0 ? 900 : 700} ${i === 0 ? 64 : 48}px Georgia, serif`; g.fillText(t, 512, 110 + i * 90); });
     const papan = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.8), new THREE.MeshLambertMaterial({ map: canvasTex(cv) })); papan.position.set(0, 1.45, 5.56); ex.push(papan);
+  } },
+  baliho: { label: 'Baliho Iklan (endorse)', w: 18, d: 4, build(v, b, ex) {   // baliho gedhe: 2 cagak, panel 16×8; b.gambar = gambar iklan (ngarep +z), b.link = link brand
+    const BESI = '#5b6168', W = 16, H = 8, Y0 = 7;
+    v.box(0, 0, 0, 18, 0.25, 4, '#cfc6b4');
+    for (const sx of [-5, 5]) v.box(sx, 0.25, 0, 0.7, Y0, 0.7, BESI).box(sx, 0.25, 0, 1.4, 0.6, 1.4, '#9a9488');
+    v.box(0, Y0, -0.35, W + 0.8, H + 0.8, 0.5, '#2b2f33');                  // rangka
+    v.box(0, Y0 - 0.9, 0.6, W, 0.15, 1.2, BESI);                            // pijakan
+    for (const sx of [-6, 0, 6]) v.box(sx, Y0 + H + 0.4, 0.4, 0.2, 0.2, 1.4, BESI).bola(sx, Y0 + H + 0.35, 1.05, 0.5, 0.3, 0.5, 'lamp');
+    const src = b.gambar ? String(b.gambar) : '';
+    let mat;
+    if (src) { const t = new THREE.TextureLoader().load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; mat = new THREE.MeshBasicMaterial({ map: t }); }
+    for (const [z, ry] of [[-0.08, 0], [-0.62, Math.PI]]) {
+      const m = src ? new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat) : signMesh((b.nama || 'BALIHO').toUpperCase(), W, H, '#16324f', '#ffd166');
+      m.position.set(0, Y0 + 0.4 + H / 2 - 0.4, z); m.rotation.y = ry; ex.push(m);
+    }
   } },
   tuguplakat: { label: 'Tugu Cilik + Plakat', w: 10, d: 10, build(v, b, ex) {   // tugu cilik putih-ijo + pucuk emas + plakat penyumbang (b.ket) nang ngarep; depan = +z
     const PUTIH = '#f4efe4', IJO = '#2f7d5b', EMAS = '#d9aa2b';
@@ -2260,7 +2275,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
       const rot = ((+b.rot || 0) % 360) * Math.PI / 180;
       const quarter = Math.round((+b.rot || 0) / 90) % 2 !== 0;
       const w = quarter ? T.d : T.w, d = quarter ? T.w : T.d;
-      fps.push({ x: +b.x, z: +b.z, w, d, b, lewat: b.status === 'lahan' || ['alunalun', 'alunalunsda', 'lapangan', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tamanpenghargaan', 'festivalmitra', 'tugu'].includes(b.tipe) });
+      fps.push({ x: +b.x, z: +b.z, w, d, b, lewat: b.status === 'lahan' || ['alunalun', 'alunalunsda', 'lapangan', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tamanpenghargaan', 'festivalmitra', 'tugu', 'baliho'].includes(b.tipe) });
       const holder = new THREE.Group();
       holder.position.set(+b.x, 0, +b.z);
       holder.userData.pick = { jenis: 'bangunan', data: b };

@@ -158,6 +158,10 @@ function kartuBangunan(b) {
   if (b.tipe === 'tamanpenghargaan' && b.status === 'selesai') return `<div class="lab" style="color:#2f7d5b;font-weight:800;font-size:12px">🙏 TAMAN PENGHARGAAN</div><h3>${esc(b.nama)}</h3>
     <p style="font-size:15px;line-height:1.5">Panggonan tugu lan wit gawe <b>warga baik sing nyawer</b>. Saben sawer, jenengmu ngadeg nang kene selawase 💛</p>
     <div class="meta">💸 saweria.co/sidoarjoverse</div>`;
+  if (b.tipe === 'baliho' && b.status === 'selesai') return `<div class="lab" style="color:#c8321f;font-weight:800;font-size:12px">🪧 BALIHO · MITRA SIDOARJOVERSE</div><h3>${esc(b.nama)}</h3>
+    ${b.gambar ? `<img src="${esc(b.gambar)}" alt="${esc(b.nama)}" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;margin:6px 0">` : ''}
+    ${b.ket ? `<p style="white-space:pre-line;font-size:15px;line-height:1.5">${esc(b.ket)}</p>` : ''}
+    ${/^https:\/\//.test(b.link || '') ? `<div class="ktp-acts" style="justify-content:flex-start"><a class="btn oren" href="${esc(b.link)}" target="_blank" rel="noopener sponsored">${esc(b.tombol || '📲 Kunjungi')}</a></div>` : ''}`;
   if (b.tipe === 'festivalmitra' && b.status === 'selesai') return `<div class="lab" style="color:#f28c28;font-weight:800;font-size:12px">🎪 FESTIVAL MITRA</div><h3>${esc(b.nama)}</h3>
     <p style="font-size:15px;line-height:1.5">Lahan festival gawe toko-toko mitra SidoarjoVerse: <b>18 kios</b> + panggung. Tokomu iso mejeng nang kene, warga sak kota iso mampir 🛍️</p>
     <div class="meta">📩 Pengen buka kios? DM Instagram <b>@sidoarjoverse</b></div>`;
