@@ -336,9 +336,9 @@ if (WISATA_LUMPUR) tandaKotak(WISATA_LUMPUR.x, WISATA_LUMPUR.z, WISATA_LUMPUR.w 
 const BANDARA = SDA.bandara;
 const diBandara = (x, z) => { if (!BANDARA) return false; const P = BANDARA.p; let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) d = !d; } return d; };
 
-const PEREMPATAN = [[62, 0], [100, 0], [62, -42], [100, -42]];   // perempatan dengan bangjo (pusat kota)
+const PEREMPATAN = [[120, 0]];   // perempatan dengan bangjo (pusat kota)
 const JALAN_BARU = [   // jalan lurus pusat kota [x1, z1, x2, z2, garis tengah?, lampu tiap … m]
-  [28, 0, 140, 0, true, 12], [62, -82, 62, 19, true, 12], [100, -82, 100, 19, true, 12], [34, -42, 136, -42, true, 12],
+  [28, 0, 140, 0, true, 12], [120, -92, 120, 26, true, 12],   // nyambung karo grid kota anyar (dalan x=120 & protokol z=0)
 ];
 const SIMPANG = [];
 for (const h of JALAN_BARU.filter(j => j[1] === j[3])) for (const v of JALAN_BARU.filter(j => j[0] === j[2])) {
@@ -390,9 +390,8 @@ export function dataPeta(kota) {
 }
 export function grafKawasan(add, link) {
   const rantai = pts => { let p = null; for (const [x, z] of pts) { const n = add(x, z); if (p) link(p, n); p = n; } };
-  rantai([[26, 0], [45, 0], [62, 0], [81, 0], [100, 0], [119, 0], [136, 0]]);
-  rantai([[62, 0], [62, -42], [62, -80]]); rantai([[100, 0], [100, -42], [100, -80]]);
-  rantai([[36, -42], [62, -42], [81, -42], [100, -42], [134, -42]]);
+  rantai([[26, 0], [45, 0], [62, 0], [81, 0], [100, 0], [120, 0], [136, 0]]);
+  rantai([[120, -90], [120, -60], [120, -30], [120, 0], [120, 24]]);
 }
 function dalamJalanBaru(x, z, m = 0) {
   for (const [x1, z1, x2, z2] of JALAN_BARU) {
