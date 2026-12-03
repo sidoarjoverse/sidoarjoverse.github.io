@@ -76,3 +76,7 @@ Di naskah, baris itu diberi stiker `{"jenis": "kenalan"}` (kartu "🏙️ KENALA
 
 **Latar Cak Darjo = ALUN-ALUN (wajib sejak Alun-alun dibukak, EP26):** naskah `"panggung": [-50, -78, 1.5708]` → closeup/medium/papan/mundur/udara + posisi Cak Darjo dipindah nang alun-alun (mburine monumen Jayandaru).
 
+
+
+## Tata kota anyar (Des 2026)
+Peta ora nurut OSM maneh: `js/sidoarjo-data.js` digawe `alat/tata-anyar.py` (input: data asli lawas, cek git history). Dalan kotak-kotak (protokol x=0 & z=0, kisi 240, dalan kota ±120 njero ring ±240, tol x=360), rel x=-180 + cabang Krian z=-180, mung kali gedhe (lebar ≥14). Kota lama mung prapatan protokol (LINES=[0], ora onok kali). Bangunan khusus: alun-alun (-70,-80), Festival Mitra (76,80), Benang Merah (180,80), Kantor Pembangun (-76,76), GOR (180,-180), Stasiun (-167,-150, rot 90), gapura nyabrang dalan (rot 90 = dalan kulon-wetan).

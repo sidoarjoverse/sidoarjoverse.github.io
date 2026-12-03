@@ -188,9 +188,9 @@ function signMesh(text, w, h, bg = '#0f4c5c', fg = '#ffd166') {
 }
 
 // ---------------------------------------------------------------- tata kota
-const LINES = [-16, 0, 16];   // posisi jalan (x untuk jalan vertikal, z untuk horizontal)
-const EDGE = 28;              // ujung jalan
-const RIVER = [21, 25];       // sungai (z dari..sampai)
+const LINES = [0];            // tata anyar: mung prapatan protokol nang tengah (x untuk jalan vertikal, z untuk horizontal)
+const EDGE = 32;              // ujung jalan = pinggir kota lama, nyambung karo protokol
+const RIVER = [9998, 9999];   // kali kota lama dibusak (tata anyar)
 const ROAD_W = 3;
 
 // Graf jalan untuk karakter berjalan
@@ -202,7 +202,7 @@ function buildGraph() {
   const xs = [-26, -16, 0, 16, 26];
   for (const z of LINES) { let prev = null; for (const x of xs) { const n = add(x, z); if (prev) link(prev, n); prev = n; } }
   for (const x of LINES) {
-    const zs = x === 0 ? [-26, -16, 0, 16, 28] : [-26, -16, 0, 16];
+    const zs = [-26, -16, 0, 16, 28];
     let prev = null; for (const z of zs) { const n = add(x, z); if (prev) link(prev, n); prev = n; }
   }
   grafKawasan(add, link);
@@ -1434,6 +1434,32 @@ export const TIPE = {
     for (let x = -20; x <= 20; x += 2.8) if (Math.abs(x) > 14) v.box(x, Y, 7, 0.08, 0.01, 3, '#ffffff');
     for (const x of [-19, -6, 6, 19]) v.box(x, Y, 8.4, 0.16, 3.6, 0.16, '#2b2b2b').box(x, Y + 3.6, 8.4, 0.5, 0.4, 0.5, 'lamp');
   } },
+  festivalmitra: { label: 'Festival Mitra (18 kios)', w: 76, d: 66, build(v, b, ex, r) {   // lahan festival UMKM mitra: 18 kios, panggung, umbul-umbul, lampu tali, gapura (depan = +z)
+    const Y = 0.3, KIOS = ['#e63946', '#2a9d8f', '#3a86ff', '#8338ec', '#f28c28', '#06a77d'];
+    v.box(0, 0, 0, 76, Y, 66, '#e2d8c4');
+    for (let x = -36; x <= 36; x += 6) v.box(x, Y, 0, 0.12, 0.01, 64, '#d3c8b2');
+    // 3 baris × 6 kios
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) {
+      const x = -27.5 + i * 11, z = -14 + j * 13, c = KIOS[(i + j) % 6];
+      v.box(x, Y, z, 7, 2.6, 4.4, '#f4efe4').box(x, Y + 0.9, z + 2.25, 6.4, 1, 0.1, '#7a5a3a');                 // kios + meja
+      v.box(x, Y + 2.6, z + 0.6, 7.6, 0.25, 5.6, c).box(x, Y + 2.85, z + 0.6, 6.6, 0.5, 4.6, c);              // atap / tenda
+      for (const sx of [-3.4, 3.4]) v.box(x + sx, Y, z + 2.9, 0.15, 2.7, 0.15, '#555');
+    }
+    // panggung nang mburi
+    v.box(0, Y, -27, 30, 1.6, 9, '#7a4a24').box(0, Y + 1.6, -30.8, 30, 6, 0.4, '#16324f').box(0, Y + 7.6, -27, 31, 0.4, 9.6, '#f28c28');
+    for (const sx of [-14.6, 14.6]) v.box(sx, Y + 1.6, -23, 0.3, 6, 0.3, '#333').box(sx, Y + 1.6, -30.6, 0.3, 6, 0.3, '#333');
+    for (const sx of [-12, 12]) v.box(sx, Y + 1.6, -29, 2, 3, 1.6, '#222');                                           // sound system
+    const bn = signMesh('🎪 FESTIVAL MITRA SIDOARJOVERSE', 20, 2.4, '#16324f', '#ffd166'); bn.position.set(0, Y + 5.2, -30.55); ex.push(bn);
+    // umbul-umbul + lampu tali
+    for (let x = -36; x <= 36; x += 8) for (const z of [-32, 32]) v.box(x, Y, z, 0.15, 6, 0.15, '#ddd').box(x + 0.5, Y + 3, z, 0.9, 3, 0.05, KIOS[(x / 8 + 9) % 6 | 0]);
+    for (let j = 0; j < 4; j++) for (let x = -34; x <= 34; x += 4) v.bola(x, Y + 4.2 + Math.sin(x / 7) * 0.3, -20 + j * 13, 0.35, 0.35, 0.35, 'lamp');
+    // gapura ngarep
+    for (const sx of [-6, 6]) v.box(sx, Y, 31, 1.4, 6, 1.4, '#f28c28');
+    v.box(0, Y + 6, 31, 14, 1.8, 1.4, '#e63946');
+    const gp = signMesh('FESTIVAL MITRA', 12, 1.4, '#e63946', '#ffffff'); gp.position.set(0, Y + 6.9, 31.72); ex.push(gp);
+    const ps = signMesh('📩 Pengen buka kios? DM @sidoarjoverse', 9, 1, '#ffd166', '#16324f'); ps.position.set(16, Y + 1.6, 32.6); ex.push(ps);
+    v.box(16, Y, 32.5, 0.2, 1.6, 0.2, '#555');
+  } },
   puskesmas: { label: 'Puskesmas', w: 8, d: 6, build(vb) {
     vb.box(0, 0, 0, 8, 0.12, 6, '#cfc6b4');
     vb.box(0, 0.12, -0.8, 7.2, 2.8, 3.6, '#fbfbfb');
@@ -1988,8 +2014,6 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
       if (cz > RIVER[0] && cz < RIVER[1]) continue;
       tanah.box(x + 1, -0.6, cz, 2, 0.6, 2, hijau[Math.floor(r() * 3)]);
     }
-    tanah.box(0, -1.4, 23, 64, 0.8, 4, '#6f5a3c');
-    tanah.box(0, -0.75, 23, 64, 0.5, 4, 'water');
     const gt = tanah.build({ shadow: false }); gt.children.forEach(m => { m.castShadow = false; }); statik.add(gt);
 
     const jalan = new VB();
@@ -2015,9 +2039,6 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
       for (const x of LINES) for (let z = -20; z <= 12; z += 8) { if (LINES.some(l => Math.abs(l - z) < 3)) continue; jalan.box(x + 1.4, 0, z, 0.14, 2.2, 0.14, '#6b4a2a'); jalan.box(x + 1.4, 2.2, z, 0.34, 0.36, 0.34, 'lamp'); jalan.box(x + 1.4, 2.56, z, 0.44, 0.1, 0.44, '#3d2a1e'); }
       for (let i = 0; i < 120; i++) { const l = LINES[i % 3], t = (r() - 0.5) * 2 * EDGE; if (i % 2) jalan.box(t, 0.04, l + (r() - 0.5) * 1.4, 0.3, 0.03, 0.3, '#a88a60'); else jalan.box(l + (r() - 0.5) * 1.4, 0.04, Math.min(t, 16), 0.3, 0.03, 0.3, '#a88a60'); }
     }
-    // jembatan bambu (selalu ada supaya bisa menyeberang)
-    jalan.box(0, 0, 23, aspal ? 3.6 : 2.2, 0.3, 6, '#9c6b3c');
-    for (const s of aspal ? [-1.75, 1.75] : [-1.05, 1.05]) { jalan.box(s, 0.3, 23, 0.18, 0.7, 6, '#7a4f2b'); for (let z = 20.2; z <= 25.8; z += 1.4) jalan.box(s, 0.3, z, 0.25, 0.9, 0.25, '#6b4527'); }
     statik.add(jalan.build());
 
     // pepohonan, hindari jalan, sungai, bangunan
@@ -2031,15 +2052,13 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
     };
     let ditanam = 0;
     pohonPos = [];
-    for (let i = 0; i < 900 && ditanam < 150; i++) {
+    for (let i = 0; i < 900 && ditanam < 70; i++) {
       const x = (r() - 0.5) * 64, z = (r() - 0.5) * 66;
       if (!bebas(x, z)) continue;
       pohon(pohonVB, x, z, r, (z > 17 || Math.abs(x) > 27) && r() < 0.6 ? 'kelapa' : 'biasa');
       pohonPos.push([x, z]);
       ditanam++;
     }
-    // pohon & semak di tepi sungai
-    for (let x = -30; x <= 30; x += 3.3) { if (Math.abs(x) < 3) continue; if (r() < 0.5) pohon(pohonVB, x, RIVER[0] - 0.9, r, 'kelapa'); else pohonVB.bola(x, 0, RIVER[0] - 0.8, 1.1, 0.8, 1.1, '~#7a9a4a'); }
     statik.add(pohonVB.build());
     pohonPos.push(...bangunKawasan(statik, kota, footprints, r));
     bangunDaerah(statik, r, footprints, RINGAN);   // Sidoarjo asli: sawah, tambak, sungai, jalan, jembatan, rel & bandara rencana   // sawah, tambak, pantai, lahan rencana (skala 1:2 m)

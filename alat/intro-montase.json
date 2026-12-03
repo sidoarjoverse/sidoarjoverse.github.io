@@ -1,26 +1,26 @@
 {
- "catatan": "Montase sinematik standar untuk kalimat perkenalan (Gawe sampeyan sing durung ngerti...). Pakai: baris intro {\"kamSeq\": <kamSeq>, \"darjo\": \"tidak\", \"jam\": [[0,10],[1,10]], \"kabut\": 1.6, \"fade\": 0.5, \"stiker\": [{\"jenis\": \"kenalan\", \"tunda\": 0.3}]} dan naskah \"lumpurBuka\": true. Shot: perumahan, Alun-alun Sidoarjo, Gapura Tulangan, Gapura Sidokare, Gapura Candi Pari. Panggung Cak Darjo: naskah \"panggung\": [-50, -78, 1.5708] (alun-alun).",
+ "catatan": "Montase sinematik standar untuk kalimat perkenalan (Gawe sampeyan sing durung ngerti...). Pakai: baris intro {\"kamSeq\": <kamSeq>, \"darjo\": \"tidak\", \"jam\": [[0,10],[1,10]], \"kabut\": 1.6, \"fade\": 0.5, \"stiker\": [{\"jenis\": \"kenalan\", \"tunda\": 0.3}]} dan naskah \"lumpurBuka\": true. Shot: perumahan, Alun-alun Sidoarjo, Gapura Tulangan, Gapura Sidokare, Gapura Candi Pari (tata anyar). Panggung Cak Darjo: naskah \"panggung\": [-50, -78, 1.5708] (alun-alun).",
  "kamSeq": [
   [
    [
-    28,
-    34,
-    118
-   ],
-   [
     60,
-    0,
-    57
+    30,
+    -215
    ],
    [
-    86,
+    32,
+    0,
+    -271
+   ],
+   [
+    10,
     26,
-    108
+    -225
    ],
    [
-    60,
+    32,
     0,
-    57
+    -271
    ]
   ],
   [
@@ -47,68 +47,68 @@
   ],
   [
    [
-    -362,
-    9,
-    216
-   ],
-   [
-    -374,
-    4,
-    184
-   ],
-   [
-    -386,
+    -300,
     10,
-    214
+    262
    ],
    [
-    -374,
+    -330,
     4,
-    184
+    240
+   ],
+   [
+    -304,
+    11,
+    222
+   ],
+   [
+    -330,
+    4,
+    240
    ]
   ],
   [
    [
-    51,
+    12,
     9,
-    209
+    212
    ],
    [
-    39,
+    0,
     4,
-    177
+    180
    ],
    [
-    27,
+    -12,
     10,
-    207
+    210
    ],
    [
-    39,
+    0,
     4,
-    177
+    180
    ]
   ],
   [
    [
-    -138,
-    9,
-    558
-   ],
-   [
-    -150,
-    4,
-    526
-   ],
-   [
-    -162,
+    -140,
     10,
-    556
+    502
    ],
    [
-    -150,
+    -170,
     4,
-    526
+    480
+   ],
+   [
+    -144,
+    11,
+    462
+   ],
+   [
+    -170,
+    4,
+    480
    ]
   ]
  ]
