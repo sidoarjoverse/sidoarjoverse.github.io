@@ -148,6 +148,9 @@ function kartuBangunan(b) {
     <p style="font-size:15px;line-height:1.5"><b>Penerbit Benang Merah</b> · teman perjalanan naskahmu ✍️ Nang njero onok galeri: puisi, surat lan tulisan eksklusif para penyawer 🖋️</p>
     <div class="meta">📖 Nang ngarep onok tugu <b>Buku Puisi Netizen</b>: sopo ae sing duwe KTP oleh nulis puisi!</div>
     <div class="ktp-acts" style="justify-content:flex-start"><button class="btn oren" id="btnMuseum">🖋️ Mlebu galeri</button><button class="btn" id="btnBukuPuisi">📖 Buku Puisi Netizen</button></div>`;
+  if (b.tipe === 'tamanpenghargaan' && b.status === 'selesai') return `<div class="lab" style="color:#2f7d5b;font-weight:800;font-size:12px">🙏 TAMAN PENGHARGAAN</div><h3>${esc(b.nama)}</h3>
+    <p style="font-size:15px;line-height:1.5">Panggonan tugu lan wit gawe <b>warga baik sing nyawer</b>. Saben sawer, jenengmu ngadeg nang kene selawase 💛</p>
+    <div class="meta">💸 saweria.co/sidoarjoverse</div>`;
   if (b.tipe === 'festivalmitra' && b.status === 'selesai') return `<div class="lab" style="color:#f28c28;font-weight:800;font-size:12px">🎪 FESTIVAL MITRA</div><h3>${esc(b.nama)}</h3>
     <p style="font-size:15px;line-height:1.5">Lahan festival gawe toko-toko mitra SidoarjoVerse: <b>18 kios</b> + panggung. Tokomu iso mejeng nang kene, warga sak kota iso mampir 🛍️</p>
     <div class="meta">📩 Pengen buka kios? DM Instagram <b>@sidoarjoverse</b></div>`;

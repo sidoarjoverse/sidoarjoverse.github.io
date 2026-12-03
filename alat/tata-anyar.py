@@ -57,7 +57,7 @@ lahan.append(lumpur)
 bandara = {'n': 'Bandara Juanda', 'p': [[560, -400], [690, -400], [690, -350], [560, -350]], 'landasan': [[[568, -375], [682, -375]]]}
 # bangunan khusus (kudu podo karo kota-cadangan.json) → dienggo gawe ngindari kavling
 RES = [(-70, -80, 76, 66), (76, 80, 86, 76), (180, 80, 64, 54), (-76, 76, 34, 30), (-70, -38, 12, 12), (-300, 300, 78, 62), (180, -180, 66, 46), (-167, -150, 22, 48),
-       (-48, -22, 30, 40), (-330, 240, 30, 30), (-170, 480, 30, 30), (lumpur['x'], lumpur['z'], lumpur['w'] + 20, lumpur['d'] + 26), (625, -375, 140, 60)] + \
+       (-48, -22, 30, 40), (190, -60, 86, 96), (-330, 240, 30, 30), (-170, 480, 30, 30), (lumpur['x'], lumpur['z'], lumpur['w'] + 20, lumpur['d'] + 26), (625, -375, 140, 60)] + \
       [(l['x'], l['z'], l['w'] + 8, l['d'] + 8) for l in lahan]
 def tabrakRes(x, z, w, d): return any(abs(x - a) < (w + c) / 2 and abs(z - b) < (d + e) / 2 for a, b, c, e in RES)
 VX = [-1200, -960, -720, -480, -240, 0, 240, 480, 360, -180]; HZ = [-480, -240, 0, 240, 480]

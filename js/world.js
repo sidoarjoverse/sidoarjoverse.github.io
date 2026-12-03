@@ -1461,6 +1461,23 @@ export const TIPE = {
     const ps = signMesh('📩 Pengen buka kios? DM @sidoarjoverse', 9, 1, '#ffd166', '#16324f'); ps.position.set(16, Y + 1.6, 32.6); ex.push(ps);
     v.box(16, Y, 32.5, 0.2, 1.6, 0.2, '#555');
   } },
+  tamanpenghargaan: { label: 'Taman Penghargaan (penyawer)', w: 80, d: 90, build(v, b, ex) {   // taman gawe tugu/wit penghargaan penyawer: suket, dalan paving, 9 kapling (3×3), gapura + papan (depan = +z)
+    const Y = 0.3, PAV = '#e3dccb', SUKET = '#7cbf63';
+    v.box(0, 0, 0, 80, Y, 90, PAV).box(0, Y, 0, 74, 0.05, 84, SUKET);
+    v.box(0, Y + 0.05, 0, 4, 0.03, 84, PAV); for (const z of [-28, 0, 28]) v.box(0, Y + 0.05, z + 14, 74, 0.03, 3, PAV);   // dalan paving
+    for (const x of [-24, 0, 24]) for (const z of [-28, 0, 28]) v.bola(x, Y + 0.05, z, 16, 0.12, 16, '#8fcd74');            // kapling (bunderan suket)
+    // pager cendhek + wit pinggir
+    for (const [x, z, w, d] of [[0, -45, 80, 0.4], [-40, 0, 0.4, 90], [40, 0, 0.4, 90]]) v.box(x, Y, z, w, 0.8, d, '#c9b99a');
+    for (const sx of [-1, 1]) v.box(sx * 22, Y, 45, 36, 0.8, 0.4, '#c9b99a');
+    for (let z = -40; z <= 40; z += 10) for (const sx of [-37, 37]) v.box(sx, Y, z, 0.4, 2.2, 0.4, '#6b4a2a').bola(sx, Y + 2, z, 3, 2.4, 3, '#3f8f45');
+    for (let z = -36; z <= 36; z += 18) for (const sx of [-3, 3]) v.box(sx, Y, z, 0.16, 3.4, 0.16, '#2b2b2b').bola(sx, Y + 3.5, z, 0.6, 0.6, 0.6, 'lamp');
+    // gapura ngarep + papan jeneng
+    for (const sx of [-4.5, 4.5]) v.box(sx, Y, 44, 1.2, 5, 1.2, '#2f7d5b').bola(sx, Y + 5, 44, 1.2, 1, 1.2, '#d9aa2b');
+    v.box(0, Y + 5, 44, 11, 1.4, 1.2, '#2f7d5b');
+    const nm = signMesh('🙏 ' + (b.nama || 'TAMAN PENGHARGAAN').toUpperCase(), 10.6, 1.2, '#2f7d5b', '#ffd166'); nm.position.set(0, Y + 5.7, 44.62); ex.push(nm);
+    v.box(9, Y, 46.5, 0.2, 2.2, 0.2, '#4a3420').box(15, Y, 46.5, 0.2, 2.2, 0.2, '#4a3420');
+    const ps = signMesh('Sawer nang saweria.co/sidoarjoverse → jenengmu ngadeg nang kene! 💛', 7, 1.2, '#fffaf0', '#2f7d5b'); ps.position.set(12, Y + 1.7, 46.62); ex.push(ps);
+  } },
   puskesmas: { label: 'Puskesmas', w: 8, d: 6, build(vb) {
     vb.box(0, 0, 0, 8, 0.12, 6, '#cfc6b4');
     vb.box(0, 0.12, -0.8, 7.2, 2.8, 3.6, '#fbfbfb');
@@ -2234,7 +2251,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
       const rot = ((+b.rot || 0) % 360) * Math.PI / 180;
       const quarter = Math.round((+b.rot || 0) / 90) % 2 !== 0;
       const w = quarter ? T.d : T.w, d = quarter ? T.w : T.d;
-      fps.push({ x: +b.x, z: +b.z, w, d, b, lewat: ['alunalun', 'alunalunsda', 'lapangan', 'gapuramegah', 'pohonbesar', 'tuguplakat'].includes(b.tipe) && b.status !== 'lahan' });
+      fps.push({ x: +b.x, z: +b.z, w, d, b, lewat: ['alunalun', 'alunalunsda', 'lapangan', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tamanpenghargaan'].includes(b.tipe) && b.status !== 'lahan' });
       const holder = new THREE.Group();
       holder.position.set(+b.x, 0, +b.z);
       holder.userData.pick = { jenis: 'bangunan', data: b };
