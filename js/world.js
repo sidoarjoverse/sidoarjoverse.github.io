@@ -345,6 +345,36 @@ for (const h of JALAN_BARU.filter(j => j[1] === j[3])) for (const v of JALAN_BAR
   const x = v[0], z = h[1];
   if (x >= Math.min(h[0], h[2]) - 2 && x <= Math.max(h[0], h[2]) + 2 && z >= Math.min(v[1], v[3]) - 2 && z <= Math.max(v[1], v[3]) + 2) SIMPANG.push([x, z]);
 }
+// DALAN AKSES: saben bangunan/lahan sing nang tengah sawah oleh dalan cilik teko lawang ngarep (+z sakwise diputer) lurus nganti dalan paling cedak
+const AKSES_DINAMIS = [];
+const AKSES_LEWATI = ['rumah', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tugu', 'warung', 'posronda', 'perumahan'];
+function gaweAkses(footprints) {
+  AKSES_DINAMIS.length = 0;
+  const seg = [...JALAN_ASLI.flatMap(j => j.p.slice(1).map((q, k) => [j.p[k], q])), ...JALAN_BARU.map(j => [[j[0], j[1]], [j[2], j[3]]])];
+  const target = [...footprints.filter(f => f.b && !f.b.kawasan && !f.b.huni && !f.b.papan && !f.b.blok && !AKSES_LEWATI.includes(f.b.tipe)).map(f => ({ x: f.x, z: f.z, w: f.w, d: f.d, rot: +f.b.rot || 0 })),
+    ...LAHAN_RENCANA.map(L => ({ x: L.x, z: L.z, w: L.w, d: L.d, rot: 0 })), ...(WISATA_LUMPUR ? [{ x: WISATA_LUMPUR.x, z: WISATA_LUMPUR.z, w: WISATA_LUMPUR.w + 12, d: WISATA_LUMPUR.d + 20, rot: 0 }] : [])];
+  const alangan = [...footprints, ...KAVLING_PERUMAHAN.map(K => ({ x: K.x, z: K.z, w: KAV_W + 2, d: KAV_D + 2 })), ...target];   // ojok nembus perumahan / lahan / bangunan liyane
+  for (const T of target) {
+    if (footprints.some(f => f.w * f.d > T.w * T.d && Math.abs(T.x - f.x) < f.w / 2 && Math.abs(T.z - f.z) < f.d / 2)) continue;   // nang njero bangunan liyane (mis. tugu nang taman)
+    const a = T.rot * Math.PI / 180, f0 = [Math.round(Math.sin(a)), Math.round(Math.cos(a))];
+    const arah = [f0, [-f0[1], f0[0]], [f0[1], -f0[0]], [-f0[0], -f0[1]]];   // ngarep disik, terus kiwa/tengen, terus mburi
+    const nabrak = (x1, z1, x2, z2) => { const n = Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 2); for (let i = 1; i < n; i++) { const x = x1 + (x2 - x1) * i / n, z = z1 + (z2 - z1) * i / n;
+      if (alangan.some(f => !(Math.abs(f.x - T.x) < 0.5 && Math.abs(f.z - T.z) < 0.5) && Math.abs(x - f.x) < f.w / 2 + 1 && Math.abs(z - f.z) < f.d / 2 + 1)) return true; } return false; };
+    let pilih = null;
+    for (const [dx, dz] of arah) {
+      const ext = dx ? T.w / 2 : T.d / 2, px = T.x + dx * ext, pz = T.z + dz * ext;
+      let best = null;
+      for (const [[ax, az], [bx, bz]] of seg) {
+        if (Math.abs(az - bz) < 0.5 && dz) { const t = (az - pz) / dz; if (t > 0.5 && px >= Math.min(ax, bx) - 0.5 && px <= Math.max(ax, bx) + 0.5 && (!best || t < best)) best = t; }
+        if (Math.abs(ax - bx) < 0.5 && dx) { const t = (ax - px) / dx; if (t > 0.5 && pz >= Math.min(az, bz) - 0.5 && pz <= Math.max(az, bz) + 0.5 && (!best || t < best)) best = t; }
+      }
+      if (!best || best > 230 || nabrak(px, pz, px + dx * best, pz + dz * best)) continue;
+      if (!pilih || best < pilih.best * 0.6) pilih = { best, p: [[px, pz], [px + dx * best, pz + dz * best]] };   // ngarep diutamakno
+      if (dx === f0[0] && dz === f0[1]) break;
+    }
+    if (pilih) { AKSES_DINAMIS.push({ k: 'akses', n: 'akses', p: pilih.p }); tandaGaris(pilih.p, LEBAR_JALAN.akses + 2, 1); }
+  }
+}
 export const LAHAN_KOTA = [
   { id: 'lahan-monumen', nama: 'LAHAN MONUMEN', x: 45, z: -21, w: 22, d: 34 },
   { id: 'lahan-mal-1', nama: 'LAHAN MAL', x: 81, z: -21, w: 32, d: 34 },
@@ -358,7 +388,7 @@ export function dataPeta(kota) {
   const pr = (kota && kota.perumahan) || [];
   return {
     batas: POLY, bbox: BATAS, kota: PETA_KOTA, pantai: PANTAI,
-    jalan: [...JALAN_ASLI.map(j => ({ k: j.k, p: j.p })), ...JALAN_BARU.map(j => ({ k: 'kota', p: [[j[0], j[1]], [j[2], j[3]]] })), ...LINES.map(z => ({ k: 'kota', p: [[-EDGE, z], [EDGE, z]] })), ...LINES.map(x => ({ k: 'kota', p: [[x, -EDGE], [x, x === 0 ? 31 : 16]] }))],
+    jalan: [...JALAN_ASLI.map(j => ({ k: j.k, p: j.p })), ...AKSES_DINAMIS.map(j => ({ k: 'akses', p: j.p })), ...JALAN_BARU.map(j => ({ k: 'kota', p: [[j[0], j[1]], [j[2], j[3]]] })), ...LINES.map(z => ({ k: 'kota', p: [[-EDGE, z], [EDGE, z]] })), ...LINES.map(x => ({ k: 'kota', p: [[x, -EDGE], [x, x === 0 ? 31 : 16]] }))],
     sungai: SUNGAI, rel: REL, bandara: BANDARA, kecamatan: SDA.kecamatan,
     kavling: KAVLING_PERUMAHAN.map((K, i) => { const p = pr.find(q => q.kavling === i); return { x: K.x, z: K.z, w: KAV_W, d: KAV_D, nama: p ? p.nama : K.n, blok: p ? p.blok : null, ada: !!p }; }),
     lahan: [...LAHAN_RENCANA, ...(WISATA_LUMPUR ? [{ ...WISATA_LUMPUR, nama: 'WISATA LUMPUR', sub: '' }] : []), ...LAHAN_KOTA.map(L => ({ ...L, sub: '' }))],
@@ -700,7 +730,7 @@ function bangunDaerah(statik, r, footprints, ringan) {
   statik.add(lapis(gabungPita(tepiR, mat('#7d9a4a')), mat('#7d9a4a'), 1, -1)); statik.add(lapis(gabungPita(lumpur, mat('#6f5a3c')), mat('#6f5a3c'), 2, -2)); statik.add(lapis(gabungPita(air, MAT_SUNGAI), MAT_SUNGAI, 3, -3));
   // jalan asli: aspal + tepi + marka putus-putus (tol & raya)
   const tepiJ = [], aspal = [], marka = new VB();
-  for (const jl of JALAN_ASLI) {
+  for (const jl of [...JALAN_ASLI, ...AKSES_DINAMIS]) {
     const w = LEBAR_JALAN[jl.k];
     tepiJ.push(pita(jl.p, w + 1.2, 0.075)); aspal.push(pita(jl.p, w, 0.09));
     if (jl.k === 'tol' || jl.k === 'raya') for (let k = 0; k + 1 < jl.p.length; k++) {
@@ -2096,6 +2126,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
     }
     statik.add(pohonVB.build());
     pohonPos.push(...bangunKawasan(statik, kota, footprints, r));
+    gaweAkses(footprints);
     bangunDaerah(statik, r, footprints, RINGAN);   // Sidoarjo asli: sawah, tambak, sungai, jalan, jembatan, rel & bandara rencana   // sawah, tambak, pantai, lahan rencana (skala 1:2 m)
 
     // ---- detail tanah: ribuan helai rumput, bunga kecil, batu bersegi, bukit di kejauhan
