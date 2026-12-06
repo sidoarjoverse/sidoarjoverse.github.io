@@ -347,7 +347,7 @@ for (const h of JALAN_BARU.filter(j => j[1] === j[3])) for (const v of JALAN_BAR
 }
 // DALAN AKSES: saben bangunan/lahan sing nang tengah sawah oleh dalan cilik teko lawang ngarep (+z sakwise diputer) lurus nganti dalan paling cedak
 const AKSES_DINAMIS = [];
-const AKSES_LEWATI = ['baliho', 'rumah', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tugu', 'warung', 'posronda', 'perumahan'];
+const AKSES_LEWATI = ['baliho', 'tuguemas', 'rumah', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tugu', 'warung', 'posronda', 'perumahan'];
 function gaweAkses(footprints) {
   AKSES_DINAMIS.length = 0;
   const seg = [...JALAN_ASLI.flatMap(j => j.p.slice(1).map((q, k) => [j.p[k], q])), ...JALAN_BARU.map(j => [[j[0], j[1]], [j[2], j[3]]])];
@@ -992,6 +992,20 @@ export const TIPE = {
     g.fillStyle = '#244a2a'; g.fillRect(0, 0, 1024, 512); g.strokeStyle = '#d9aa2b'; g.lineWidth = 14; g.strokeRect(14, 14, 996, 484);
     g.textAlign = 'center'; String(b.ket || b.nama || '').split('\n').slice(0, 5).forEach((t, i) => { g.fillStyle = i === 0 ? '#f5c518' : '#f1f6ea'; g.font = `${i === 0 ? 900 : 700} ${i === 0 ? 64 : 48}px Georgia, serif`; g.fillText(t, 512, 110 + i * 90); });
     const papan = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.8), new THREE.MeshLambertMaterial({ map: canvasTex(cv) })); papan.position.set(0, 1.45, 5.56); ex.push(papan);
+  } },
+  tuguemas: { label: 'Tugu Emas (hadiah juara)', w: 12, d: 12, build(v, b, ex) {   // tugu emas kecamatan juara: podium marmer, obelisk emas mengkilap, bal emas nang pucuk, plakat jeneng (b.nama) + sponsor (b.ket) + logo (b.gambar); depan = +z
+    const MARMER = '#ece7de', MARMER2 = '#d8d1c4';
+    v.box(0, 0, 0, 12, 0.3, 12, MARMER2).box(0, 0.3, 0, 9, 0.6, 9, MARMER).box(0, 0.9, 0, 6.6, 0.8, 6.6, MARMER2);
+    for (const [x, z] of [[-5.2, -5.2], [5.2, -5.2], [-5.2, 5.2], [5.2, 5.2]]) v.box(x, 0.3, z, 0.25, 2.4, 0.25, '#2b2b2b').bola(x, 2.7, z, 0.55, 0.55, 0.55, 'lamp');
+    const emas = new THREE.MeshStandardMaterial({ color: '#ffc93c', roughness: 0.3, metalness: 0.35, emissive: '#7a5200', emissiveIntensity: 0.45 });
+    const tambah = (geo, y) => { const m = new THREE.Mesh(geo, emas); m.position.y = y; m.castShadow = true; ex.push(m); return m; };
+    tambah(new THREE.BoxGeometry(4.6, 1, 4.6), 2.2);
+    tambah(new THREE.CylinderGeometry(0.9, 1.7, 8, 4, 1).rotateY(Math.PI / 4), 6.7);
+    tambah(new THREE.ConeGeometry(0.95, 1.6, 4).rotateY(Math.PI / 4), 11.5);
+    tambah(new THREE.SphereGeometry(0.9, 20, 14), 12.9);
+    const nm = signMesh('🏆 ' + (b.nama || 'KECAMATAN JUARA').toUpperCase(), 5.6, 1.1, '#16324f', '#ffd166'); nm.position.set(0, 1.3, 3.32); ex.push(nm);
+    const sp = signMesh(b.ket || 'TUGU EMAS PIALA DELTA', 5.6, 0.7, '#e7b53c', '#16324f'); sp.position.set(0, 0.55, 4.52); ex.push(sp);
+    if (b.gambar) { const t = new THREE.TextureLoader().load(String(b.gambar)); t.colorSpace = THREE.SRGBColorSpace; const lg = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: t })); lg.position.set(0, 2.2, 2.32); ex.push(lg); }
   } },
   baliho: { label: 'Baliho Iklan (endorse)', w: 18, d: 4, build(v, b, ex) {   // baliho gedhe: 2 cagak, panel 16×8; b.gambar = gambar iklan (ngarep +z), b.link = link brand
     const BESI = '#5b6168', W = 16, H = 8, Y0 = 7;
@@ -2275,7 +2289,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
       const rot = ((+b.rot || 0) % 360) * Math.PI / 180;
       const quarter = Math.round((+b.rot || 0) / 90) % 2 !== 0;
       const w = quarter ? T.d : T.w, d = quarter ? T.w : T.d;
-      fps.push({ x: +b.x, z: +b.z, w, d, b, lewat: b.status === 'lahan' || ['alunalun', 'alunalunsda', 'lapangan', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tamanpenghargaan', 'festivalmitra', 'tugu', 'baliho'].includes(b.tipe) });
+      fps.push({ x: +b.x, z: +b.z, w, d, b, lewat: b.status === 'lahan' || ['alunalun', 'alunalunsda', 'lapangan', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tamanpenghargaan', 'festivalmitra', 'tugu', 'baliho', 'tuguemas'].includes(b.tipe) });
       const holder = new THREE.Group();
       holder.position.set(+b.x, 0, +b.z);
       holder.userData.pick = { jenis: 'bangunan', data: b };
