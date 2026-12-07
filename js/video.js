@@ -714,10 +714,11 @@ function kameraJalur(t, i, sh) {
 const jalurSeg = { i: -1, L: null, awal: null };
 function kamera(t) {
   const i = segPada(t), sh = SHOT[i];
+  if (SEG[i].vlog) { kameraVlog(t, i); return; }
   if (sh.seq) {   // montase: baris "kamSeq": [[posA, lihatA, posB, lihatB], ...] → potongan kamera sama panjang dalam satu kalimat
     const n = sh.seq.length, u = Math.min(0.9999, Math.max(0, (t - mulai(i)) / Math.max(0.01, selesai(i) - mulai(i)))), k = Math.floor(u * n), lu = u * n - k, q = sh.seq[k];
     aturFov(SEG[i].fov ?? 46); camera.position.copy(q.a.pos).lerp(q.b.pos, lu);
-    const L = q.a.look.clone().lerp(q.b.look, lu); camera.lookAt(L); if (NASKAH.kabutIkut) world.ikutKamera(L.x, L.z); return;
+    const L = q.a.look.clone().lerp(q.b.look, lu); if (SEG[i].goyang) { const gy = goyangTangan(t, SEG[i].goyang); camera.position.x += gy.px; camera.position.y += gy.py; L.x += gy.lx; L.y += gy.ly; } camera.lookAt(L); if (SEG[i].goyang) camera.rotateZ(goyangTangan(t, SEG[i].goyang).roll); if (NASKAH.kabutIkut) world.ikutKamera(L.x, L.z); return;
   }
   if (sh.jalur) { kameraJalur(t, i, sh); return; }
   aturFov(SEG[i].fov ?? 40);
@@ -728,8 +729,200 @@ function kamera(t) {
   if (sh.putar) { const o = sh.putar, a = o.a0 + (o.a1 - o.a0) * k; cam.position.set(o.bx + Math.sin(a) * o.R, o.h - 1.5 * k, o.bz + Math.cos(a) * o.R); }
   const L = sh.a.look.clone().lerp(sh.b.look, k);
   if (NASKAH.handycam) { L.x += Math.sin(t * 2.3) * 0.03 + Math.sin(t * 5.7) * 0.012; L.y += Math.sin(t * 3.1) * 0.025; }
+  if (SEG[i].goyang) { const gy = goyangTangan(t, SEG[i].goyang); cam.position.x += gy.px; cam.position.y += gy.py; cam.position.z += gy.pz; L.x += gy.lx; L.y += gy.ly; }
   cam.lookAt(L); if (NASKAH.handycam) cam.rotateZ(Math.sin(t * 1.1) * 0.012);
+  if (SEG[i].goyang) cam.rotateZ(goyangTangan(t, SEG[i].goyang).roll);
   if (NASKAH.kabutIkut && !sh.dalam) world.ikutKamera(L.x, L.z);
+}
+
+// ------------------------------------------------------------ VLOG (Cak Darjo + Cak Deny ngevlog, kamera dicekel tangan)
+// naskah "deny": true → Cak Deny (helm oren) melu. Baris:
+//  "aktor": {"darjo": [[x,z],...], "deny": [[x,z],...] | jarak-jejer (angka, + = tengen), "sampai": fraksi mandheg, "hadap": [x,z] | sudut,
+//            "y": dhuwur lemah, "mudun": dhuwur awal (mudun teko kapsul), "tunjuk": fraksi (Darjo nunjuk), "jingkrak": true, "sepur": {"gerbong": k, "darjo": [lx,lz,ry], "deny": [lx,lz,ry]}}
+//  "vlog": {"mode": "selfie|ngarep|samping|pov|sepur|jendela|ikutSepur", "jarak", "dhuwur", "sisi", "lihat": [x,y,z], "flip": fraksi, "toleh": derajat, "lihatDarjo": true, "fov", "goyang"}
+//  "goyang": angka → kamera kam/kamSeq goyang alus kayak dicekel tangan (drone: 0.3)
+const DENY = NASKAH.deny ? makeCharUmum({ kulit: '#e0ac69', baju: '#0f4c5c', celana: '#2b2d42', rambut: '#1a1a1a' }, { helm: '#f28c28', kaos: '#f6f4ef' }) : null;
+const lampuVlog = new THREE.PointLight('#ffe7c2', 0, 10, 1.3); scene.add(lampuVlog);
+function goyangTangan(t, g, langkah) {   // goyang alus: pirang gelombang sinus campur (gak periodik), plus ayunan langkah
+  const n = (a, b, c) => Math.sin(t * a + b) * c;
+  return {
+    px: (n(1.7, 0.3, 0.035) + n(4.3, 1.1, 0.012)) * g, py: (n(2.1, 2.0, 0.03) + n(5.9, 0.4, 0.01)) * g + (langkah != null ? Math.abs(Math.sin(langkah * 2.2)) * 0.07 * g : 0), pz: n(1.3, 4.0, 0.03) * g,
+    lx: (n(2.3, 0.7, 0.05) + n(6.1, 2.2, 0.016)) * g, ly: (n(3.1, 1.3, 0.04) + n(7.7, 0.2, 0.013)) * g + (langkah != null ? Math.sin(langkah * 2.2) * 0.03 * g : 0),
+    roll: (n(1.1, 0.5, 0.02) + n(3.7, 1.0, 0.007)) * g + (langkah != null ? Math.sin(langkah * 1.1) * 0.012 * g : 0),
+  };
+}
+const jalurCache = new Map();
+const jalurDari = pts => { const k = JSON.stringify(pts); if (!jalurCache.has(k)) jalurCache.set(k, buatJalur(pts.length > 1 ? pts : [pts[0], [pts[0][0], pts[0][1] + 0.001]])); return jalurCache.get(k); };
+// posisi aktor (Darjo/Deny) nang wektu t: {x, z, y, ry, gerak, langkah}
+function aktorPada(t, i, siapa) {
+  const s = SEG[i], A = s.aktor; if (!A) return null;
+  const T0 = mulai(i), T1 = selesai(i), fr = Math.min(1, Math.max(0, (t - T0) / Math.max(0.01, T1 - T0)));
+  const sampai = A.sampai ?? 1, u = Math.min(1, fr / sampai), e = u * u * (3 - 2 * u) * 0.35 + u * 0.65;
+  let pts = A[siapa], jejer = 0;
+  if (siapa === 'deny' && typeof pts === 'number') { jejer = pts; pts = A.darjo; }
+  if (!pts) return null;
+  const J = jalurDari(pts), d = J.total * e, gerak = u < 1 && J.total > 0.2;
+  let [x, z] = titikJalur(J, d), [fx, fz] = titikJalur(J, Math.min(J.total, d + 0.6)), [bx, bz] = titikJalur(J, Math.max(0, d - 0.6));
+  let ry = Math.atan2(fx - bx, fz - bz); if (J.total < 0.2) ry = A.ry ?? 0;
+  if (jejer) { x += Math.cos(ry) * -jejer; z += Math.sin(ry) * jejer; }
+  if (A.hadap != null && (!gerak || J.total < 0.2)) {
+    const ryH = typeof A.hadap === 'number' ? A.hadap : Math.atan2(A.hadap[0] - x, A.hadap[1] - z);
+    const k = J.total < 0.2 ? 1 : ease((fr - sampai) / 0.12); let df = ryH - ry; df = Math.atan2(Math.sin(df), Math.cos(df)); ry += df * k;
+  }
+  let y = A.y || 0; if (A.mudun) y += A.mudun * (1 - easeOut(fr / 0.35));
+  if (A.jingkrak) y += Math.abs(Math.sin(t * 7.5 + (siapa === 'deny' ? 1.2 : 0))) * 0.45;
+  return { x, z, y, ry, gerak, langkah: d, fr };
+}
+// interior gerbong sepur (gawe shot njero sepur): dinding nduwur/ngisor, pilar antar jendela, lantai, plafon, kursi
+let KABIN = null;
+function gaweKabin(k) {
+  if (KABIN || !SEPUR) return KABIN; const car = SEPUR.cars[k] || SEPUR.cars[1], g = new THREE.Group(), L = 9;
+  const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, side: THREE.DoubleSide });
+  const kotak = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.receiveShadow = true; g.add(m); return m; };
+  kotak(2.5, 0.05, L - 0.2, '#8a7f6e', 0, 0.78, 0); kotak(2.5, 0.05, L - 0.2, '#f4f1ea', 0, 3.15, 0);
+  for (const sx of [-1.24, 1.24]) { kotak(0.04, 0.95, L - 0.2, '#e9e3d6', sx, 1.27, 0); kotak(0.04, 0.6, L - 0.2, '#e9e3d6', sx, 2.87, 0);
+    for (let z = -L / 2 + 0.4; z <= L / 2 - 0.3; z += 1.6) kotak(0.05, 0.85, 0.42, '#d8d0bf', sx, 2.15, z); }
+  for (const z of [-L / 2 + 0.12, L / 2 - 0.12]) kotak(2.5, 2.4, 0.05, '#e9e3d6', 0, 1.97, z);
+  for (let z = -L / 2 + 1.2; z < L / 2 - 1; z += 1.6) for (const sx of [-0.78, 0.78]) { kotak(0.8, 0.45, 0.5, '#1f6fb2', sx, 1.05, z); kotak(0.8, 0.7, 0.12, '#1f6fb2', sx, 1.5, z - 0.22); }
+  for (let z = -L / 2 + 1; z < L / 2; z += 2) { const lp = kotak(0.9, 0.04, 0.25, '#fffbe8', 0, 3.11, z); lp.material = new THREE.MeshBasicMaterial({ color: '#fffbe8' }); }
+  const lampu = new THREE.PointLight('#fff2d8', 6, 8, 1.2); lampu.position.set(0, 2.8, 0); g.add(lampu);
+  car.add(g); KABIN = { g, car };
+  car.traverse(o => { if (o.isMesh && o.geometry.parameters && o.geometry.parameters.width === 0.02) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.12; } });
+  return KABIN;
+}
+// bal-balan bengi nang GOR (naskah "balbalan": {"x", "z"}): 10 pemain, bal, kiper, penonton tribun, lampu sorot
+const BB = (() => {
+  const P = NASKAH.balbalan; if (!P) return null;
+  const X = P.x, Z = P.z, Y = 0.4, r = rng('balbalan'), pemain = [];
+  for (let k = 0; k < 12; k++) {
+    const tim = k % 2, kiper = k >= 10;
+    const ch = makeCharUmum({ kulit: ['#f1c6a0', '#e0ac85', '#c98d5a', '#a8714a'][Math.floor(r() * 4)], baju: kiper ? (tim ? '#06d6a0' : '#9b5de5') : tim ? '#1f6fb2' : '#ffd166', celana: tim ? '#ffffff' : '#16324f', rambut: '#1a1a1a' });
+    ch.scale.setScalar(0.72); scene.add(ch);
+    pemain.push({ ch, tim, kiper, hx: (tim ? 1 : -1) * (3 + r() * 9), hz: (r() - 0.5) * 14, ox: (r() - 0.5) * 6, oz: (r() - 0.5) * 5, ph: r() * 6.28, k: 0.35 + r() * 0.35 });
+  }
+  const bal = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4, emissive: '#ffffff', emissiveIntensity: 0.25 })); bal.castShadow = true; scene.add(bal);
+  // penonton tribun (instanced, entheng)
+  const posP = [];
+  for (const s of [-1, 1]) for (let k = 0; k < 6; k++) for (let x = -21; x <= 21; x += 0.95) if (r() < 0.8 && !(P.kosong || []).some(([kx, kz, kr]) => Math.hypot(X + x - kx, Z + s * (15 + k * 0.9) - kz) < kr)) posP.push([X + x + (r() - 0.5) * 0.3, 0.3 + 0.8 + k * 0.8 + 0.2, Z + s * (15 + k * 0.9), s]);
+  for (const s of [-1, 1]) for (let k = 0; k < 6; k++) for (let z = -11; z <= 11; z += 0.95) if (r() < 0.8) posP.push([X + s * (22.5 + k * 0.9), 0.3 + 0.6 + k * 0.6 + 0.18, Z + z + (r() - 0.5) * 0.3, 2 * s]);
+  const nP = posP.length, gBadan = new THREE.BoxGeometry(0.42, 0.6, 0.3).translate(0, 0.3, 0), gSirah = new THREE.SphereGeometry(0.19, 8, 6).translate(0, 0.78, 0);
+  const iB = new THREE.InstancedMesh(gBadan, new THREE.MeshStandardMaterial({ roughness: 0.8 }), nP), iS = new THREE.InstancedMesh(gSirah, new THREE.MeshStandardMaterial({ roughness: 0.8 }), nP);
+  const WARNA = ['#ffd166', '#ffd166', '#1f6fb2', '#1f6fb2', '#e63946', '#ffffff', '#2a9d8f', '#f28c28'], KULIT = ['#f1c6a0', '#e0ac85', '#c98d5a', '#a8714a'], col = new THREE.Color();
+  posP.forEach((p, k) => { iB.setColorAt(k, col.set(WARNA[Math.floor(r() * WARNA.length)])); iS.setColorAt(k, col.set(KULIT[Math.floor(r() * 4)])); p.push(r() * 6.28, r() < 0.6); });
+  scene.add(iB, iS);
+  // lampu sorot: SpotLight 4 pojok + cahya glow
+  const sorot = [];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const L = new THREE.SpotLight('#fff4d6', 0, 90, 0.75, 0.6, 1.1); L.position.set(X + sx * 28, 19.5, Z + sz * 18.5); L.target.position.set(X - sx * 4, 0, Z - sz * 3); scene.add(L, L.target); sorot.push(L);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ color: '#fff6c8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); sp.position.set(X + sx * 28, 19.6, Z + sz * 18.2); sp.scale.set(9, 6, 1); scene.add(sp); sorot.push(sp);
+  }
+  const o = new THREE.Object3D();
+  function balPada(t, s, i) {
+    let bx = X + Math.sin(t * 0.37) * 11 + Math.sin(t * 1.31 + 1) * 3, bz = Z + Math.sin(t * 0.53 + 1) * 6 + Math.sin(t * 1.7) * 1.5, by = Y + Math.abs(Math.sin(t * 2.6)) * 0.5;
+    let gol = null;
+    if (s && s.gol != null) {
+      const tg = mulai(i) + (selesai(i) - mulai(i)) * s.gol, u = (t - tg) / 0.55, sisi = s.golSisi || 1;
+      if (t >= tg - 1.2) { const k = ease((t - (tg - 1.2)) / 1.2); bx += (X + sisi * 12 - bx) * k; bz += (Z + 0.5 - bz) * k; }   // nggiring nang gawang
+      if (u > 0) { const kk = Math.min(1, u); bx = X + sisi * (12 + 5.6 * kk); bz = Z + 0.5 + 0.6 * kk; by = Y + Math.sin(Math.min(1, u) * Math.PI) * 1.6 + (u >= 1 ? 0.6 : 0); gol = { sisi, u }; }
+    }
+    return { bx, bz, by, gol };
+  }
+  return { update(t, s, i, aktif) {
+    const malam = aktif; for (const L of sorot) { if (L.isSpotLight) L.intensity = malam ? 200 : 0; else L.material.opacity = malam ? 0.85 : 0; }
+    const { bx, bz, by, gol } = balPada(t, s, i); bal.position.set(bx, by, bz); bal.rotation.x = t * 6; bal.rotation.z = t * 3;
+    for (const p of pemain) {
+      const a = p.ch.userData.anim; let x, z, lari = true, jingkrak = false;
+      if (p.kiper) { const gx = X + (p.tim ? 1 : -1) * 16.6; x = gx; z = Z + Math.max(-2, Math.min(2, (bz - Z) * 0.4)); lari = false;
+        if (gol && (p.tim ? 1 : -1) === gol.sisi) { z = Z + 0.5 + Math.min(1, gol.u * 2) * 2.2; } }
+      else { const kk = p.k + Math.sin(t * 0.7 + p.ph) * 0.1; x = p.hx * (1 - kk) + (bx + p.ox) * kk + X * (1 - kk) * 0; z = Z + (p.hz) * (1 - kk) + (bz - Z + p.oz) * kk; x = X + (x - X) * 1;
+        x = Math.max(X - 16.5, Math.min(X + 16.5, (X + p.hx) * (1 - kk) + (bx + p.ox) * kk)); z = Math.max(Z - 9.5, Math.min(Z + 9.5, z));
+        if (gol && gol.u > 0.6) jingkrak = (p.tim ? -1 : 1) === -gol.sisi ? false : true; }
+      p.ch.position.set(x, Y + (jingkrak ? Math.abs(Math.sin(t * 8 + p.ph)) * 0.5 : lari ? Math.abs(Math.cos(t * 11 + p.ph)) * 0.05 : 0), z);
+      p.ch.rotation.y = jingkrak ? Math.atan2(camera.position.x - x, camera.position.z - z) : Math.atan2(bx - x, bz - z);
+      const sw = lari && !jingkrak ? Math.sin(t * 11 + p.ph) * 0.8 : 0; a.legs[0].rotation.x = sw; a.legs[1].rotation.x = -sw;
+      if (jingkrak) { a.arms[0].rotation.x = a.arms[1].rotation.x = -2.8; } else { a.arms[0].rotation.x = -sw; a.arms[1].rotation.x = sw; }
+    }
+    const sorak = gol && gol.u > 0.3 ? 1 : 0;
+    posP.forEach((p, k) => { const [x, y, z, sisi, ph, aktifS] = p, h = (aktifS || sorak) ? Math.abs(Math.sin(t * (6 + sorak * 4) + ph)) * (0.12 + sorak * 0.25) : 0;
+      o.position.set(x, y + h, z); o.rotation.set(0, Math.abs(sisi) === 2 ? -Math.sign(sisi) * Math.PI / 2 : sisi > 0 ? Math.PI : 0, 0); o.updateMatrix(); iB.setMatrixAt(k, o.matrix); iS.setMatrixAt(k, o.matrix); });
+    iB.instanceMatrix.needsUpdate = iS.instanceMatrix.needsUpdate = true;
+  }, balPada };
+})();
+// pasang Darjo/Deny miturut "aktor" (dipanggil sakwise posisi Darjo standar)
+function aturVlog(t, s, i) {
+  if (BB) BB.update(t, s, i, !!s.malamGor);
+  lampuVlog.intensity = 0;
+  if (DENY && DENY.parent && !s.aktor) DENY.parent.remove(DENY);
+  if (!s.aktor) return;
+  const V2 = s.vlog || {}, modeKam = V2.mode, A = s.aktor;
+  const pasang = (ch, siapa) => {
+    if (A.sepur && SEPUR) {   // njero gerbong
+      const kb = gaweKabin(A.sepur.gerbong ?? 1), q = A.sepur[siapa]; if (!q) { if (ch.parent) ch.parent.remove(ch); return null; }
+      kb.car.add(ch); ch.position.set(q[0], 0.55 + (A.jingkrak ? Math.abs(Math.sin(t * 7.5)) * 0.2 : 0), q[1]); ch.rotation.y = q[2] || 0; ch.scale.setScalar(0.86);
+      const a = ch.userData.anim; if (a) { a.legs[0].rotation.x = a.legs[1].rotation.x = 0; } return { inCar: true };
+    }
+    const p = aktorPada(t, i, siapa); if (!p) { if (ch.parent) ch.parent.remove(ch); return null; }
+    scene.add(ch); ch.scale.setScalar(1); ch.position.set(p.x, p.y + (p.gerak ? Math.abs(Math.cos(p.langkah * 2.2)) * 0.06 : 0), p.z); ch.rotation.y = p.ry;
+    const a = ch.userData.anim, sw = p.gerak ? Math.sin(p.langkah * 2.2) * 0.6 : 0;
+    if (a) { a.legs[0].rotation.x = sw; a.legs[1].rotation.x = -sw; }
+    return p;
+  };
+  const pd = pasang(darjo, 'darjo');
+  if (pd && !pd.inCar) {
+    if (pd.gerak && s.pose == null) { tangan.rotation.set(-Math.sin(pd.langkah * 2.2) * 0.4, tanganAwal.y, tanganAwal.z); if (tanganKiri) tanganKiri.rotation.x = Math.sin(pd.langkah * 2.2) * 0.4; }
+    if (A.tunjuk != null && pd.fr >= A.tunjuk) tangan.rotation.set(-1.45, 0, -0.35);
+    if (A.jingkrak) { tangan.rotation.set(0, 0, 2.7 + Math.sin(t * 10) * 0.2); if (tanganKiri) tanganKiri.rotation.set(0, 0, -2.7 - Math.sin(t * 10) * 0.2); }
+  }
+  if (DENY) {
+    const sembunyi = modeKam === 'pov' || modeKam === 'ngarep' || modeKam === 'jendela' || (modeKam === 'selfie' && V2.flip != null && (t - mulai(i)) / (selesai(i) - mulai(i)) > V2.flip + 0.08);
+    const pn = sembunyi ? null : pasang(DENY, 'deny'); if (sembunyi && DENY.parent) DENY.parent.remove(DENY);
+    if (pn) { const a = DENY.userData.anim; if (a) { if (modeKam === 'selfie' || modeKam === 'sepur') { a.arms[0].rotation.set(-1.3, 0, -0.5); a.arms[1].rotation.set(pn.gerak ? Math.sin(pn.langkah * 2.2) * 0.4 : 0, 0, 0); }
+      else if (A.jingkrak) { a.arms[0].rotation.x = a.arms[1].rotation.x = -2.9; } else { const sw = pn.gerak ? Math.sin(pn.langkah * 2.2) * 0.5 : 0; a.arms[0].rotation.x = -sw; a.arms[1].rotation.x = sw; } } }
+  }
+  if (s.lampuWajah && pd && !pd.inCar) { lampuVlog.intensity = s.lampuWajah === true ? 4 : s.lampuWajah; lampuVlog.position.copy(camera.position).lerp(darjo.position.clone().add(V(0, 1.8, 0)), 0.4); }
+}
+const ARAH = ry => V(Math.sin(ry), 0, Math.cos(ry));
+function kameraVlog(t, i) {
+  const s = SEG[i], K = s.vlog, T0 = mulai(i), T1 = selesai(i), fr = Math.min(1, Math.max(0, (t - T0) / Math.max(0.01, T1 - T0)));
+  const g = K.goyang ?? 1;
+  let pos, look, fov = K.fov ?? 50, langkah = null;
+  const pd = aktorPada(t, i, 'darjo'), pn = aktorPada(t, i, 'deny');
+  const P = p => V(p.x, p.y, p.z);
+  if (K.mode === 'selfie' && pd) {
+    const M = pn ? P(pd).lerp(P(pn), 0.5) : P(pd), f = ARAH(pn ? (pd.ry + pn.ry) / 2 : pd.ry), r = V(f.z, 0, -f.x);
+    pos = M.clone().add(f.clone().multiplyScalar(K.jarak ?? 2.9)).add(V(0, K.dhuwur ?? 2.4, 0)).add(r.multiplyScalar(K.sisi ?? -0.15));
+    look = M.clone().add(V(0, 1.85, 0)); fov = K.fov ?? 60; if (pd.gerak) langkah = pd.langkah;
+    if (K.flip != null && K.lihat) {   // HP diwalik: whip nang obyek
+      const k = ease((fr - K.flip) / 0.09);
+      if (k > 0) { const src = pn ? P(pn) : P(pd), eye = src.clone().add(V(0, 2.05, 0)).add(f.clone().multiplyScalar(-0.2));
+        pos.lerp(eye, k); look.lerp(V(...K.lihat), k); fov = 50 + (K.fovLihat ?? 50 - 50) * k; }
+    }
+  } else if (K.mode === 'ngarep' && pd) {
+    const f = ARAH(pd.ry); pos = P(pd).add(f.clone().multiplyScalar(K.jarak ?? 3.6)).add(V(0, K.dhuwur ?? 2.15, 0)); look = P(pd).add(V(0, 1.7, 0)); fov = K.fov ?? 46; if (pd.gerak) langkah = pd.langkah;
+  } else if (K.mode === 'samping' && pd) {
+    const f = ARAH(pd.ry), r = V(f.z, 0, -f.x).multiplyScalar(K.sisi ?? 1);
+    pos = P(pd).add(r.multiplyScalar(K.jarak ?? 3.4)).add(f.clone().multiplyScalar(0.9)).add(V(0, K.dhuwur ?? 2.0, 0)); look = P(pd).add(f.multiplyScalar(1.1)).add(V(0, 1.6, 0)); fov = K.fov ?? 46; if (pd.gerak) langkah = pd.langkah;
+  } else if (K.mode === 'pov') {
+    const src = pn || pd, f = ARAH(src.ry); pos = P(src).add(V(0, K.dhuwur ?? 2.05, 0)); look = pos.clone().add(f.multiplyScalar(10)).add(V(0, -0.5, 0)); fov = K.fov ?? 58;
+    if (K.toleh) { const a = K.toleh * Math.PI / 180, dx = look.x - pos.x, dz = look.z - pos.z; look.x = pos.x + dx * Math.cos(a) + dz * Math.sin(a); look.z = pos.z - dx * Math.sin(a) + dz * Math.cos(a); }
+    if (K.lihatDarjo && pd) look.lerp(P(pd).add(V(0, 1.6, 0)), typeof K.lihatDarjo === 'number' ? K.lihatDarjo : 0.65);
+    if (K.lihat) look.lerp(V(...K.lihat), ease((fr - (K.lihatDari ?? 0.5)) / 0.25));
+    if (src.gerak) langkah = src.langkah;
+  } else if ((K.mode === 'sepur' || K.mode === 'jendela') && SEPUR) {
+    aturSepur(t, s);
+    const kb = gaweKabin((s.aktor && s.aktor.sepur && s.aktor.sepur.gerbong) ?? 1), car = kb.car; car.updateMatrixWorld(true);
+    if (K.mode === 'sepur') { pos = car.localToWorld(V(K.sisi ?? 0.1, 2.35, K.jarak ?? 0.4)); look = car.localToWorld(V(0, 1.75, -3.4)); fov = K.fov ?? 64; }
+    else { pos = car.localToWorld(V(-0.4, 2.0, 0.3)); look = car.localToWorld(V(-6, 1.4, 2.5)); fov = K.fov ?? 55; }
+    langkah = t * 3.5;   // getaran sepur
+  } else if (K.mode === 'ikutSepur' && SEPUR) {
+    aturSepur(t, s);
+    const lok = SEPUR.cars[0], f = ARAH(lok.rotation.y), r = V(f.z, 0, -f.x).multiplyScalar(K.sisi ?? 1);
+    pos = lok.position.clone().add(r.multiplyScalar(K.jarak ?? 22)).add(f.clone().multiplyScalar(K.maju ?? -6)).add(V(0, K.dhuwur ?? 9, 0)); look = lok.position.clone().add(f.multiplyScalar(-10)).add(V(0, 1.5, 0)); fov = K.fov ?? 45;
+  } else { pos = V(0, 3, 10); look = V(0, 1.5, 0); }
+  const gy = goyangTangan(t, g, langkah);
+  pos.x += gy.px; pos.y += gy.py; pos.z += gy.pz; look.x += gy.lx; look.y += gy.ly;
+  aturFov(fov); camera.position.copy(pos); camera.lookAt(look); camera.rotateZ(gy.roll);
+  if (NASKAH.kabutIkut) world.ikutKamera(look.x, look.z);
 }
 
 // ------------------------------------------------------------ Cak Darjo
@@ -1339,6 +1532,7 @@ window.video = {
     else if (diDalam && s.darjoKelas) { DALAM.scene.add(darjo); const [dx, dz, dry] = s.darjoKelas; darjo.position.set(dx, darjo.position.y, dz); darjo.rotation.y = dry || 0; }
     else if (diDalam) { DALAM.scene.add(darjo); darjo.position.set(-1.75, darjo.position.y, 2.9); darjo.rotation.y = 0.3; }
     else { scene.add(darjo); const dp = keP(V(0, 0, 0.6)); darjo.position.set(dp.x, darjo.position.y, dp.z); darjo.rotation.y = PG ? PG.ry : 0; if (PG) { const lp = keP(V(0.9, 2.7, 3.4)); lampuDarjo.position.copy(lp); } }
+    aturVlog(t, s, i);
     // siang → malam (naskah "malam": true)
     // jam per baris (naskah "jam": [[fraksi, jam], ...]) → siang/malam berganti di tengah kalimat
     if (s.jam) {

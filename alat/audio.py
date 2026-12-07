@@ -72,7 +72,18 @@ def krek():
     x = t(0.18); return 0.6 * rng.standard_normal(len(x)) * np.exp(-x * 45) + 0.3 * np.sin(2 * np.pi * 900 * x) * np.exp(-x * 60)
 def beep():
     x = t(0.25); return 0.25 * np.sin(2 * np.pi * 2200 * x) * (x < 0.12) + 0.25 * np.sin(2 * np.pi * 2200 * x) * (x > 0.16)
-SFX = {'glitch': glitch(), 'napas': napas(), 'krek': krek(), 'beep': beep(), 'palu': palu(), 'petir': petir(), 'seram': seram(), 'pop': pop(), 'whoosh': whoosh(), 'krik': krik(), 'tada': tada(), 'stempel': stempel()}
+def sorak():   # surak penonton stadion
+    x = t(3.2); w = rng.standard_normal(len(x)); b = lp(w, 6) - lp(w, 90); env = np.minimum(1, x / 0.25) * np.exp(-np.maximum(0, x - 1.2) * 1.1)
+    return 0.9 * b * env * (1 + 0.25 * np.sin(2 * np.pi * 3.1 * x))
+def sepur():   # sepur mlaku: klak-klek roda + gemuruh
+    x = t(4.5); out = 0.18 * lp(rng.standard_normal(len(x)), 120) * np.minimum(1, np.minimum(x / 0.5, (4.5 - x) / 0.6))
+    for tt in np.arange(0.1, 4.4, 0.42):
+        for d in (0, 0.09):
+            i = int((tt + d) * SR); L = int(0.05 * SR); y = np.arange(L) / SR; out[i:i + L] += 0.35 * np.sin(2 * np.pi * 180 * y) * np.exp(-y * 70)
+    return out
+def peluit():
+    x = t(0.9); return 0.22 * np.sin(2 * np.pi * (2900 + 120 * np.sin(2 * np.pi * 38 * x)) * x) * np.minimum(1, x / 0.03) * (x < 0.85)
+SFX = {'sorak': sorak(), 'sepur': sepur(), 'peluit': peluit(), 'glitch': glitch(), 'napas': napas(), 'krek': krek(), 'beep': beep(), 'palu': palu(), 'petir': petir(), 'seram': seram(), 'pop': pop(), 'whoosh': whoosh(), 'krik': krik(), 'tada': tada(), 'stempel': stempel()}
 mix = baca('vo_track.wav').copy()
 for tt, j in json.load(open('sfx.json')):
     if j.startswith('amb:'): _, jn, d = j.split(':'); s = suasana(jn, float(d)) / 0.55
