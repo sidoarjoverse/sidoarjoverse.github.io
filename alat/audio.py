@@ -82,7 +82,7 @@ for tt, j in json.load(open('sfx.json')):
     if s is None or i >= len(mix): continue
     n = min(len(s), len(mix) - i); mix[i:i + n] += s[:n] * 0.55
 # musik latar (video/_musik/latar.mp3): pelan (±22%, turun ke ±11% saat ada suara VO), diulang sepanjang video, fade masuk/keluar.
-# Matikan per video dengan "musik": false di naskah.json; ganti lagu dengan "musik": "nama.mp3" (di video/_musik/).
+# Matikan per video dengan "musik": false di naskah.json; atur keras-pelan dengan "musikVol": [0.22, 0.11]; ganti lagu dengan "musik": "nama.mp3" (di video/_musik/).
 try: _nk = json.load(open('naskah.json'))
 except Exception: _nk = {}
 _lagu = _nk.get('musik', 'latar.mp3')
@@ -96,7 +96,8 @@ if _lagu and os.path.exists('../_musik/' + _lagu):
         vo = baca('vo_track.wav'); vo = np.pad(vo, (0, max(0, len(mix) - len(vo))))[:len(mix)]
         k = int(0.25 * SR); env = np.sqrt(np.convolve(vo ** 2, np.ones(k) / k, 'same'))
         ada = np.clip(env / 0.02, 0, 1); ada = np.convolve(ada, np.ones(int(0.4 * SR)) / int(0.4 * SR), 'same')
-        gain = 0.22 - 0.11 * ada
+        _mv = _nk.get('musikVol', [0.22, 0.11])   # [volume tanpa VO, volume saat VO]
+        gain = _mv[0] - (_mv[0] - _mv[1]) * ada
         x = np.arange(len(mix)) / SR; fade = np.minimum(1, np.minimum(x / 1.5, (x[-1] - x) / 2.0))
         mix += m * gain * fade
         print('musik latar:', _lagu)
