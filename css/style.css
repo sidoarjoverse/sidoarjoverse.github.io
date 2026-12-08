@@ -303,3 +303,15 @@ body.bermain .peta-lokasi { top: 222px; }
 .pn-baris { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; padding: 6px 10px; background: #fff; border-radius: 10px; margin-bottom: 4px; font-size: 14px; }
 .pn-baris span:last-child { text-align: right; } .pn-baris b { color: #16324f; }
 .pn-baris .menang { font-weight: 900; color: #2a9d8f; } .pn-baris.mari { opacity: .9; }
+
+/* peringatan hutan larangan */
+.awas-hutan { position: fixed; left: 50%; bottom: 190px; transform: translate(-50%, 30px) scale(.9); opacity: 0; pointer-events: none; z-index: 60;
+  display: flex; gap: 12px; align-items: center; width: min(420px, calc(100% - 24px)); padding: 12px 16px; border-radius: 16px;
+  background: linear-gradient(135deg, #1b0f14, #3a0d12); color: #fff; border: 3px solid #e63946; box-shadow: 0 0 0 4px rgba(230,57,70,.25), 0 10px 30px rgba(0,0,0,.5);
+  transition: opacity .25s, transform .25s; }
+.awas-hutan.metu { opacity: 1; transform: translate(-50%, 0) scale(1); animation: ahGoyang .5s 2; }
+.awas-hutan .ah-ikon { font-size: 44px; line-height: 1; filter: drop-shadow(0 0 8px rgba(255,80,80,.8)); }
+.awas-hutan b { display: block; font-size: 17px; color: #ffd166; letter-spacing: .3px; }
+.awas-hutan span { display: block; font-size: 14px; margin-top: 2px; }
+.awas-hutan small { display: block; font-size: 12px; opacity: .8; margin-top: 4px; }
+@keyframes ahGoyang { 0%,100% { margin-left: 0 } 20% { margin-left: -7px } 40% { margin-left: 7px } 60% { margin-left: -5px } 80% { margin-left: 5px } }

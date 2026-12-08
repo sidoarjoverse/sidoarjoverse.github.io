@@ -639,6 +639,24 @@ function onDekat(b) {
 }
 $('dekat').onclick = () => { if (!dekatB) return; if (dekatB.tipe === 'museum') bukaMuseum({ museum: dekatB, saya, pin: pinSaya }); else if (dekatB.tipe === 'kolampancing' || dekatB.tipe === 'pemancingan') bukaMancing({ nama: saya && saya.nama }); else if (dekatB.tipe === 'stadion') bukaPenalti({ saya, pin: pinSaya }); else if (/^sekolah/.test(dekatB.tipe) && saya && PERAN_SEKOLAH[saya.pekerjaan]) bukaSekolah({ sekolah: dekatB, saya }); else onPick({ jenis: 'bangunan', data: dekatB }); };
 
+// PERINGATAN HUTAN LARANGAN: muncul pas karaktermu nyedhaki makhluk nang pinggir hutan
+const MAKHLUK_INFO = {
+  pocong: ['👻', 'POCONG', 'Lompat-lompat nang mburi grumbul…'],
+  kuntilanak: ['👻', 'KUNTILANAK', 'Hihihihi… krungu ora?'],
+  tengkorak: ['💀', 'TENGKORAK', 'Balunge kluthak-kluthuk mlaku dhewe!'],
+  macan: ['🐅', 'MACAN', 'Grrrr… ojok cedhak-cedhak!'],
+  serigala: ['🐺', 'SERIGALA', 'Auuuu… dheweke luwe!'],
+  ula: ['🐍', 'ULA GEDHE', 'Sssss… awas dicokot!'],
+};
+function peringatanMakhluk(jenis) {
+  const [ikon, jeneng, kalimat] = MAKHLUK_INFO[jenis] || ['⚠️', 'MAKHLUK ANEH', 'Onok sing ngintip…'];
+  let el = $('awasHutan');
+  if (!el) { el = document.createElement('div'); el.id = 'awasHutan'; el.className = 'awas-hutan'; el.setAttribute('role', 'alert'); document.body.appendChild(el); }
+  el.innerHTML = `<div class="ah-ikon">${ikon}</div><div><b>⚠️ AWAS! Onok ${jeneng}!</b><span>${kalimat}</span><small>Kowe wis nang pinggir HUTAN LARANGAN. Ojok mlebu, rek! 🏃</small></div>`;
+  el.classList.remove('metu'); void el.offsetWidth; el.classList.add('metu');
+  if (navigator.vibrate) try { navigator.vibrate([120, 60, 120]); } catch (_) {}
+  clearTimeout(peringatanMakhluk.t); peringatanMakhluk.t = setTimeout(() => el.classList.remove('metu'), 4200);
+}
 async function mulaiMain() {
   if (!saya || !world) { buka('ktp'); return; }
   const KEY_MUDUN = 'sv_wismudun_' + CONFIG.KOTA_ID, pertama = !localStorage.getItem(KEY_MUDUN);   // Plaza Kedatangan mung pertama kali
@@ -745,7 +763,7 @@ async function mulai() {
   if (D.OFFLINE.kota) kota.berita = ['⚠️ Server lagi perbaikan: gawe KTP & tempati omah sementara durung iso. Peta tetap iso dijelajahi, rek!', ...(kota.berita || [])];
   renderHeader();
   try {
-    world = createWorld($('map'), { onPick, onDekat });
+    world = createWorld($('map'), { onPick, onDekat, onMakhluk: peringatanMakhluk });
     if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.svWorld = world; // untuk pengujian lokal
     world.setKota(kota);
     pasangPeta({ world, rumahSaya: () => { const r = saya && penghuniMap && Object.entries(penghuniMap).find(([, x]) => x.kode === saya.kode); return r ? world.posisiBangunan(r[0]) : null; } });

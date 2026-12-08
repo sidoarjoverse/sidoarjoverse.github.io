@@ -655,7 +655,8 @@ function gaweMakhluk(jenis, r) {
 const TEBAL_HUTAN = 30;
 const MAT_GUNUNG = [];
 const GEO_BUKIT = (() => { const g = new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setY(i, Math.pow(y, 1.6)); } g.computeVertexNormals(); return g; })();
-export const PAPAN_HUTAN = [];   // posisi papan "HUTAN LARANGAN" (dipakai video)
+export const PAPAN_HUTAN = [];
+export const MAKHLUK_HUTAN = [];   // { g, jenis }: gawe peringatan pas pemain cedhak   // posisi papan "HUTAN LARANGAN" (dipakai video)
 function bangunHutan(statik, r, ringan, anim = []) {
   const { x0, x1, z0, z1 } = BATAS, T = TEBAL_HUTAN;
   // lantai hutan (di bawah tanah kabupaten)
@@ -696,7 +697,7 @@ function bangunHutan(statik, r, ringan, anim = []) {
     list.forEach(([x, y, z, sx, sy, sz, c, ry], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.set(sx, sy, sz); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, cl.set(c)); });
     im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; im.computeBoundingSphere(); statik.add(im);
   }
-  const makhluk = new THREE.Group(); makhluk.name = 'makhlukHutan'; statik.add(makhluk); let jml = 0;
+  const makhluk = new THREE.Group(); makhluk.name = 'makhlukHutan'; statik.add(makhluk); let jml = 0; MAKHLUK_HUTAN.length = 0;
   for (const [x, z, ry] of papan) {
     if (kena(x, z, 1 | 2)) continue;
     PAPAN_HUTAN.push([x, z, ry]);
@@ -705,7 +706,7 @@ function bangunHutan(statik, r, ringan, anim = []) {
       const ox = -Math.sin(ry), oz = -Math.cos(ry), sx = Math.cos(ry), sz = -Math.sin(ry), sisi = r() < 0.5 ? -1 : 1;
       const mxk = x + ox * 1.6 + sx * sisi * 4.6, mzk = z + oz * 1.6 + sz * sisi * 4.6;
       const jenis = JENIS_MAKHLUK[(jml + Math.floor(r() * 2)) % JENIS_MAKHLUK.length], gm = gaweMakhluk(jenis, r); gm.name = jenis;
-      gm.position.set(mxk, 0, mzk); gm.rotation.y = ry; gm.scale.setScalar(1.45); makhluk.add(gm); jml++;
+      gm.position.set(mxk, 0, mzk); gm.rotation.y = ry; gm.scale.setScalar(1.45); makhluk.add(gm); jml++; MAKHLUK_HUTAN.push({ g: gm, jenis });
       const dasar = { x: mxk, z: mzk, sx, sz };
       anim.push(tt => gm.userData.obah(tt, dasar));
     }
@@ -2318,7 +2319,7 @@ export function makeAyam(r) {
 }
 
 // ---------------------------------------------------------------- dunia
-export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
+export function createWorld(canvas, { onPick, onDekat, onMakhluk, manual = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   // mode ringan otomatis untuk HP / perangkat lambat
   const RINGAN = manual ? false : (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.hardwareConcurrency || 8) <= 4);
@@ -3067,7 +3068,17 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
     p.y = (diJembatan ? 0.3 : 0) + (jalan ? Math.abs(Math.cos(t * 11)) * 0.05 : 0);
     dekatBangunan();
   }
+  // peringatan makhluk hutan larangan: pemain cedhak (< 13 m) → onMakhluk(jenis, jarak); saben makhluk paling sering 20 detik sekali
+  function cekMakhluk() {
+    if (!onMakhluk) return;
+    const p = pemain.g.position, now = performance.now();
+    for (const m of MAKHLUK_HUTAN) {
+      const d = Math.hypot(m.g.position.x - p.x, m.g.position.z - p.z);
+      if (d < 13 && now - (m.akhir || 0) > 20000) { m.akhir = now; onMakhluk(m.jenis, d); break; }
+    }
+  }
   function dekatBangunan() {
+    cekMakhluk();
     const p = pemain.g.position;
     // bangunan terdekat
     let best = null, bd = 2;
