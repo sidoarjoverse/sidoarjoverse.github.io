@@ -125,6 +125,14 @@ async function masukRumah(b) {
 // ---------- APARTEMEN: 1 menara = b.lantai × b.unit unit, unit "apt-A-12-05"; data penghuni diambil saat kartu dibuka
 const ukuranApt = b => [Math.max(5, Math.min(40, +b.lantai || 25)), Math.max(1, Math.min(40, +b.unit || 20))];
 const nomorUnit = id => { const m = /-(\d{2})-(\d{2})$/.exec(id || ''); return m ? `Lantai ${+m[1]} · Unit ${m[2]}` : id; };
+function kartuKomplek(b) {
+  const menara = (kota.bangunan || []).filter(x => x.tipe === 'apartemen' && Math.abs(x.x - b.x) < 40 && Math.abs(x.z - b.z) < 55).sort((p, q) => String(p.id).localeCompare(q.id));
+  const siap = menara.filter(x => x.status === 'selesai');
+  return `<div class="lab" style="color:#0fa3b5;font-weight:800;font-size:12px">🏙️ KOMPLEK APARTEMEN</div><h3>${esc(b.nama)}</h3>
+    <p style="font-size:15px;line-height:1.5">Komplek mewah gawe warga sing durung oleh omah: gerbang + <b>pos satpam 24 jam</b>, palang otomatis, lan fasum lengkap 🏥 Puskesmas · 🏋️ Gym · 🌳 Taman · 🏛️ Balai Warga · 🏀 Basket · 🏊 Kolam renang.</p>
+    <div class="meta">${siap.length} menara siap · ${siap.reduce((a, x) => a + (+x.lantai || 25) * (+x.unit || 20), 0)} unit${menara.length > siap.length ? ` · ${menara.length - siap.length} menara sik dibangun 🚧` : ''}</div>
+    <div class="ktp-acts" style="justify-content:flex-start;flex-wrap:wrap">${siap.map(x => `<button class="btn" data-menara="${esc(x.id)}">🏢 ${esc(x.nama)}</button>`).join('')}</div>`;
+}
 function kartuApartemen(b) {
   const [LT, UN] = ukuranApt(b);
   return `<div class="lab" style="color:#2f6f91;font-weight:800;font-size:12px">🏢 APARTEMEN WARGA</div><h3>${esc(b.nama)}</h3>
@@ -236,6 +244,7 @@ function kartuBangunan(b) {
     <p style="font-size:15px;line-height:1.5">Mancing gratis! Oleh iwak reno-reno: bandeng, lele, gurami, koi emas... sopo ngerti oleh <b>hiu</b> 😱</p>
     <div class="ktp-acts" style="justify-content:flex-start"><button class="btn oren" id="btnMancing">🎣 Mancing saiki</button></div>`;
   if (b.tipe === 'apartemen' && b.status === 'selesai') return kartuApartemen(b);
+  if (b.tipe === 'komplekapt' && b.status === 'selesai') return kartuKomplek(b);
   if (b.huni && b.status === 'selesai') return kartuRumah(b);
   if (b.papan) return `<div class="lab" style="color:var(--teal2);font-weight:800;font-size:12px">📌 PAPAN PENGUMUMAN</div><h3>${esc(b.nama)}</h3><p style="white-space:pre-line;font-size:15px;line-height:1.5">${esc(b.ket)}</p>`;
   const p = b.status === 'selesai' ? 100 : (+b.progres || 0);
@@ -283,6 +292,7 @@ function onPick(p, obj) {
   { const bmc = $('btnMancing'); if (bmc) bmc.onclick = () => { tutupCard(); bukaMancing({ nama: saya && saya.nama }); }; }
   { const bpn = $('btnPenalti'); if (bpn) bpn.onclick = () => { tutupCard(); bukaPenalti({ saya, pin: pinSaya }); }; }
   if (p.jenis === 'bangunan' && p.data.tipe === 'apartemen' && p.data.status === 'selesai') isiApartemen(p.data);
+  document.querySelectorAll('#cardBody [data-menara]').forEach(el => el.onclick = () => { const m = (kota.bangunan || []).find(x => x.id === el.dataset.menara); if (m) { world.fokusBangunan(m.id); onPick({ jenis: 'bangunan', data: m }); } });
   if (p.jenis === 'bangunan' && p.data.huni) {
     const bm = $('btnMasuk'); if (bm) bm.onclick = () => masukRumah(p.data);
     const ph = p.data.penghuni;   // detail penghuni diambil saat kartu dibuka (hemat kuota)

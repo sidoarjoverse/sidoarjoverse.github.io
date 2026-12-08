@@ -11,6 +11,7 @@ import { SDA } from './sidoarjo-data.js';
 const UNIT = new THREE.BoxGeometry(1, 1, 1);
 const MATS = new Map();
 const winMat = new THREE.MeshStandardMaterial({ color: '#c9e2ea', roughness: 0.35 });
+const kacaMenara = new THREE.MeshStandardMaterial({ color: '#79aecb', roughness: 0.12, metalness: 0.45 });   // kaca apartemen futuristik (murub bengi kaya winMat)
 const lampMat = new THREE.MeshStandardMaterial({ color: '#fff3c4', roughness: 0.5 });
 const waterMat = new THREE.MeshStandardMaterial({ color: '#7fb6c6', roughness: 0.18, transparent: true, opacity: 0.9 });
 const tambakMat = new THREE.MeshStandardMaterial({ color: '#86ada3', roughness: 0.25, transparent: true, opacity: 0.92 });
@@ -347,7 +348,7 @@ for (const h of JALAN_BARU.filter(j => j[1] === j[3])) for (const v of JALAN_BAR
 }
 // DALAN AKSES: saben bangunan/lahan sing nang tengah sawah oleh dalan cilik teko lawang ngarep (+z sakwise diputer) lurus nganti dalan paling cedak
 const AKSES_DINAMIS = [];
-const AKSES_LEWATI = ['baliho', 'tuguemas', 'rumah', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tugu', 'warung', 'posronda', 'perumahan'];
+const AKSES_LEWATI = ['apartemen', 'komplekapt', 'baliho', 'tuguemas', 'rumah', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tugu', 'warung', 'posronda', 'perumahan'];
 function gaweAkses(footprints) {
   AKSES_DINAMIS.length = 0;
   const seg = [...JALAN_ASLI.flatMap(j => j.p.slice(1).map((q, k) => [j.p[k], q])), ...JALAN_BARU.map(j => [[j[0], j[1]], [j[2], j[3]]])];
@@ -1022,32 +1023,126 @@ export const TIPE = {
       m.position.set(0, Y0 + 0.4 + H / 2 - 0.4, z); m.rotation.y = ry; ex.push(m);
     }
   } },
-  apartemen: { label: 'Apartemen (menara)', w: 26, d: 26, build(v, b, ex) {   // menara apartemen: podium lobi + b.lantai (25) lantai × b.unit (20) unit; papan jeneng nang pucuk; depan = +z
-    const LT = Math.max(5, Math.min(40, +b.lantai || 25)), TL = 2.6, Y0 = 6.3, W = 18, H = LT * TL;
-    const PAL = [['#f3ede2', '#2f6f91'], ['#efe6f3', '#7a4f9a'], ['#e8f1ea', '#2f7d5b'], ['#f6ebdf', '#c4622d']];
-    const [DND, AKS] = PAL[((String(b.id || '').charCodeAt(4) || 65) - 65) % PAL.length];
-    v.box(0, 0, 0, 26, 0.3, 26, '#d9d2c3');                                              // pelataran
-    v.box(0, 0.3, 0, 22, 6, 22, '#e7e1d6').box(0, 6.0, 0, 23, 0.3, 23, AKS);              // podium lobi
-    v.box(0, 0.3, 11.05, 8, 4.2, 0.12, 'win').box(0, 4.6, 12.2, 10, 0.3, 2.6, AKS);       // lawang kaca + kanopi
-    for (const sx of [-4.6, 4.6]) v.box(sx, 0.3, 13.2, 0.3, 4.3, 0.3, '#5b6168');
-    for (const sx of [-8, 8]) v.box(sx, 0.3, 11.1, 4.6, 3.2, 0.1, 'win');
-    v.box(0, Y0, 0, W, H, W, DND);                                                         // badan menara
-    for (let k = 0; k < LT; k++) {
-      const y = Y0 + k * TL;
-      v.box(0, y + TL - 0.18, 0, W + 0.5, 0.18, W + 0.5, '#d4ccbd');                       // plat lantai
-      for (let n = 0; n < 5; n++) { const o = -7 + n * 3.5;
-        v.box(o, y + 0.6, W / 2 + 0.02, 2.2, 1.5, 0.08, 'win').box(o, y + 0.6, -W / 2 - 0.02, 2.2, 1.5, 0.08, 'win')
-         .box(W / 2 + 0.02, y + 0.6, o, 0.08, 1.5, 2.2, 'win').box(-W / 2 - 0.02, y + 0.6, o, 0.08, 1.5, 2.2, 'win');
+  apartemen: { label: 'Apartemen futuristik (menara)', w: 26, d: 26, build(v, b, ex) {   // menara futuristik: podium kaca + b.lantai (25) lantai × b.unit (20) unit; gaya "puter" (A, D, …) utawa "tabung" (B, C, …); depan = +z
+    const LT = Math.max(5, Math.min(40, +b.lantai || 25)), TL = 2.6, Y0 = 5.2, H = LT * TL, huruf = String(b.id || 'apt-A').slice(4, 5).toUpperCase();
+    const PAL = { A: '#19c3d6', B: '#a66bff', C: '#2fd08a', D: '#ff8a3d', E: '#ff5c8a', F: '#ffd23d' };
+    const AKS = PAL[huruf] || '#19c3d6', PUTIH = '#f3f5f7', KACA = kacaMenara;
+    const neon = new THREE.MeshStandardMaterial({ color: AKS, emissive: AKS, emissiveIntensity: 0.6, roughness: 0.4 });
+    const putih = new THREE.MeshStandardMaterial({ color: PUTIH, roughness: 0.45 });
+    const kacaGelap = new THREE.MeshStandardMaterial({ color: '#4d7c93', roughness: 0.12, metalness: 0.55 });
+    const tambah = (geo, m, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; ex.push(o); return o; };
+    // pelataran + podium lobi kaca karo kanopi kantilever
+    v.box(0, 0, 0, 26, 0.25, 26, '#d7dbe0').box(0, 0.25, 0, 22, 0.4, 22, '#c4cad1');
+    tambah(new THREE.BoxGeometry(20, 4.4, 20), kacaGelap, 0, 2.85, 0);
+    v.box(0, 0.65, 10.05, 6, 3.4, 0.1, 'win').box(0, 4.6, 0, 22.5, 0.5, 22.5, PUTIH).box(0, 4.0, 12.4, 12, 0.35, 5, PUTIH);
+    for (const sx of [-5.6, 5.6]) v.box(sx, 0.65, 14.4, 0.25, 3.4, 0.25, '#2b2f36');
+    tambah(new THREE.BoxGeometry(12.2, 0.12, 5.2), neon, 0, 3.95, 12.4);
+    const bunder = (r, rad) => { const sh = new THREE.Shape(), h = r - rad; sh.moveTo(-h, -r); sh.lineTo(h, -r); sh.quadraticCurveTo(r, -r, r, -h); sh.lineTo(r, h); sh.quadraticCurveTo(r, r, h, r); sh.lineTo(-h, r); sh.quadraticCurveTo(-r, r, -r, h); sh.lineTo(-r, -h); sh.quadraticCurveTo(-r, -r, -h, -r); return sh; };
+    const dummy = new THREE.Object3D();
+    if ('ADEG'.includes(huruf) || !PAL[huruf]) {
+      // gaya PUTER: lantai bunder-kotak diputer 3,2° saben lantai (twisting tower)
+      const slab = new THREE.ExtrudeGeometry(bunder(9.2, 3.2), { depth: 0.32, bevelEnabled: false, curveSegments: 4 }).rotateX(-Math.PI / 2);
+      const kaca = new THREE.ExtrudeGeometry(bunder(8.4, 2.8), { depth: TL - 0.32, bevelEnabled: false, curveSegments: 4 }).rotateX(-Math.PI / 2);
+      const iS = new THREE.InstancedMesh(slab, putih, LT + 1), iK = new THREE.InstancedMesh(kaca, KACA, LT);
+      for (let k = 0; k <= LT; k++) {
+        dummy.position.set(0, Y0 + k * TL, 0); dummy.rotation.set(0, k * 0.056, 0); dummy.updateMatrix(); iS.setMatrixAt(k, dummy.matrix);
+        if (k < LT) { dummy.position.y += 0.32; dummy.updateMatrix(); iK.setMatrixAt(k, dummy.matrix); }
       }
-      if (k % 2 === 0) v.box(0, y + 0.02, W / 2 + 0.6, 14, 0.12, 1.2, AKS);                 // balkon ngarep
+      for (const m of [iS, iK]) { m.castShadow = m.receiveShadow = true; ex.push(m); }
+      const pucuk = Y0 + LT * TL + 0.32, ry = LT * 0.056;
+      tambah(new THREE.CylinderGeometry(4.2, 6.2, 3.2, 8), putih, 0, pucuk + 1.6, 0, ry);
+      tambah(new THREE.TorusGeometry(6.0, 0.22, 8, 24).rotateX(Math.PI / 2), neon, 0, pucuk + 0.5, 0);
+      tambah(new THREE.CylinderGeometry(0.12, 0.25, 7, 6), putih, 0, pucuk + 6.6, 0); tambah(new THREE.SphereGeometry(0.4, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff4d4d' }), 0, pucuk + 10.2, 0);
+      // garis neon vertikal nang pojok (melu muter ora, cukup lurus nang ngarep)
+      tambah(new THREE.BoxGeometry(0.28, H, 0.28), neon, 0, Y0 + H / 2, 9.3);
+    } else {
+      // gaya TABUNG: silinder kaca, cincin putih saben lantai, sirip vertikal, mahkota miring + taman langit
+      const R = 8.6;
+      tambah(new THREE.CylinderGeometry(R - 0.5, R - 0.5, H, 28, 1), KACA, 0, Y0 + H / 2, 0);
+      const cincin = new THREE.InstancedMesh(new THREE.CylinderGeometry(R + 0.35, R + 0.35, 0.3, 28), putih, LT + 1);
+      for (let k = 0; k <= LT; k++) { dummy.position.set(0, Y0 + k * TL, 0); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); cincin.setMatrixAt(k, dummy.matrix); }
+      cincin.castShadow = cincin.receiveShadow = true; ex.push(cincin);
+      const sirip = new THREE.InstancedMesh(new THREE.BoxGeometry(0.35, H, 1.2), putih, 12);
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; dummy.position.set(Math.sin(a) * (R + 0.2), Y0 + H / 2, Math.cos(a) * (R + 0.2)); dummy.rotation.set(0, a, 0); dummy.updateMatrix(); sirip.setMatrixAt(k, dummy.matrix); }
+      sirip.castShadow = true; ex.push(sirip);
+      const pucuk = Y0 + H + 0.15;
+      tambah(new THREE.CylinderGeometry(R + 0.6, R + 0.6, 0.6, 28), putih, 0, pucuk + 0.3, 0);
+      tambah(new THREE.CylinderGeometry(R - 1, R - 1, 0.5, 24), new THREE.MeshStandardMaterial({ color: '#6fbf5a', roughness: 0.9 }), 0, pucuk + 0.8, 0);
+      for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; tambah(new THREE.IcosahedronGeometry(1.1, 0), new THREE.MeshStandardMaterial({ color: '#3f8f4a', roughness: 0.9, flatShading: true }), Math.sin(a) * 5, pucuk + 2, Math.cos(a) * 5); }
+      const mahkota = tambah(new THREE.CylinderGeometry(R + 0.4, R + 0.4, 0.4, 28, 1, true, -1.2, 2.4), neon, 0, pucuk + 4.5, 0); mahkota.material = neon.clone(); mahkota.material.side = THREE.DoubleSide;
+      for (const a of [-1.15, 1.15]) tambah(new THREE.BoxGeometry(0.3, 4.4, 0.3), putih, Math.sin(a) * (R + 0.4), pucuk + 2.4, Math.cos(a) * (R + 0.4));
     }
-    for (const sx of [-W / 2, W / 2]) for (const sz of [-W / 2, W / 2]) v.box(sx, Y0, sz, 0.7, H + 0.6, 0.7, AKS);   // pilar pojok
-    v.box(0, Y0 + H, 0, W + 0.8, 0.6, W + 0.8, AKS).box(-4, Y0 + H + 0.6, -3, 5, 2.2, 5, '#c9c3b6').box(5, Y0 + H + 0.6, 4, 3, 1.4, 3, '#9aa3ab');
-    for (const [x, z] of [[-W / 2 + 0.6, -W / 2 + 0.6], [W / 2 - 0.6, W / 2 - 0.6], [W / 2 - 0.6, -W / 2 + 0.6], [-W / 2 + 0.6, W / 2 - 0.6]]) v.bola(x, Y0 + H + 0.6, z, 0.5, 0.5, 0.5, '#ff5a4d');
     const nama = (b.nama || 'APARTEMEN').toUpperCase();
-    const s1 = signMesh(nama, 15, 2.2, AKS, '#ffffff'); s1.position.set(0, Y0 + H - 2.2, W / 2 + 0.3); ex.push(s1);
-    const s2 = signMesh(nama, 15, 2.2, AKS, '#ffffff'); s2.position.set(0, Y0 + H - 2.2, -W / 2 - 0.3); s2.rotation.y = Math.PI; ex.push(s2);
-    const s3 = signMesh('🏢 ' + LT * (+b.unit || 20) + ' UNIT · TEMPATI GRATIS', 9, 1.1, '#ffd166', '#3d2a00'); s3.position.set(0, 5.0, 13.55); ex.push(s3);
+    const s1 = signMesh(nama, 11, 1.3, '#10161d', AKS); s1.position.set(0, 3.45, 10.32); ex.push(s1);
+    const s3 = signMesh('🏢 ' + LT * (+b.unit || 20) + ' UNIT', 4.6, 0.9, AKS, '#10161d'); s3.position.set(0, 4.42, 14.92); ex.push(s3);
+  } },
+  komplekapt: { label: 'Komplek Apartemen (aspal + gerbang + fasum)', w: 78, d: 108, build(v, b, ex) {   // lahan aspal kabeh: boulevard tengah, gerbang futuristik + pos satpam + 2 palang otomatis (depan = +z), fasum: puskesmas, gym, taman + air mancur, balai, lapangan basket, kolam renang
+    const W = 78, D = 108, AS = '#3b3f46', TROT = '#c9ced6', PUTIH = '#f3f5f7', AKS = '#19c3d6';
+    const neon = new THREE.MeshStandardMaterial({ color: AKS, emissive: AKS, emissiveIntensity: 0.7, roughness: 0.4 });
+    const putih = new THREE.MeshStandardMaterial({ color: PUTIH, roughness: 0.45 });
+    const tambah = (geo, m, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; ex.push(o); return o; };
+    v.box(0, 0, 0, W, 0.14, D, AS);                                                              // aspal full
+    for (const sx of [-W / 2 + 1, W / 2 - 1]) v.box(sx, 0.14, 0, 2, 0.12, D, TROT);              // trotoar pinggir
+    v.box(0, 0.14, -D / 2 + 1, W, 0.12, 2, TROT);
+    for (const sx of [-7, 7]) v.box(sx, 0.14, 4, 0.5, 0.14, D - 10, TROT);                        // kerb boulevard
+    for (let z = D / 2 - 6; z > -6; z -= 5) v.box(0, 0.145, z, 0.22, 0.02, 2.4, '#f2f2f2');      // marka tengah
+    for (let z = D / 2 - 10; z > -4; z -= 12) { v.box(-7.6, 0.26, z, 0.2, 5.2, 0.2, '#2b2f36').bola(-7.6, 5.4, z, 0.6, 0.3, 0.6, 'lamp'); v.box(7.6, 0.26, z, 0.2, 5.2, 0.2, '#2b2f36').bola(7.6, 5.4, z, 0.6, 0.3, 0.6, 'lamp'); }
+    // pager futuristik: tembok putih cendhek + kaca, bolong nang gerbang
+    const pager = (x, z, w, d) => { v.box(x, 0.14, z, w, 0.9, d, PUTIH).box(x, 1.04, z, w, 0.9, d, 'win'); };
+    pager(-W / 2 + 0.2, 0, 0.3, D); pager(W / 2 - 0.2, 0, 0.3, D); pager(0, -D / 2 + 0.2, W, 0.3);
+    pager(-(W / 2 + 10) / 2, D / 2 - 0.2, W / 2 - 10, 0.3); pager((W / 2 + 10) / 2, D / 2 - 0.2, W / 2 - 10, 0.3);
+    // GERBANG: 2 pilar miring + kanopi melengkung + papan neon
+    const gz = D / 2 - 1;
+    for (const sx of [-1, 1]) { const pl = tambah(new THREE.BoxGeometry(1.4, 10, 2.4), putih, sx * 9.2, 4.9, gz); pl.rotation.z = sx * 0.12; tambah(new THREE.BoxGeometry(0.25, 9, 0.25), neon, sx * 8.5, 4.9, gz + 1.25).rotation.z = sx * 0.12; }
+    tambah(new THREE.BoxGeometry(21.5, 2.4, 3.2), putih, 0, 9.6, gz); tambah(new THREE.BoxGeometry(24, 0.35, 5), putih, 0, 11.0, gz - 0.4);
+    const sg = signMesh('✦ ' + (b.nama || 'DELTA RESIDENCE').toUpperCase() + ' ✦', 15, 1.6, '#10161d', AKS); sg.position.set(0, 9.6, gz + 0.75); ex.push(sg);
+    tambah(new THREE.BoxGeometry(17, 0.18, 0.18), neon, 0, 8.6, gz + 0.72);
+    v.box(0, 0.14, gz - 3, 1.6, 0.5, 10, '#d7dbe0');                                              // pulau tengah (pemisah mlebu/metu)
+    // POS SATPAM: kotak kaca cilik + atap kantilever, nang pulau tengah
+    v.box(0, 0.64, gz - 6, 2.6, 2.6, 3.2, 'win').box(0, 3.24, gz - 5.6, 3.6, 0.3, 4.8, PUTIH).box(0, 0.64, gz - 6, 2.7, 0.9, 3.3, '#e9ecef');
+    const pos = signMesh('POS SATPAM', 2.4, 0.45, '#10161d', AKS); pos.position.set(0, 2.85, gz - 4.33); ex.push(pos);
+    const satpam = makeChar({ kulit: '#d9a273', baju: '#24324f', celana: '#1b1f2a', rambut: '#141414' }, {});
+    satpam.position.set(1.9, 0.64, gz - 3.2); satpam.scale.setScalar(0.95); ex.push(satpam);
+    // PALANG OTOMATIS: siji gawe mlebu, siji gawe metu; munggah-mudun gantian (userData.tick)
+    for (const [sx, fase] of [[-1, 0], [1, 4]]) {
+      v.box(sx * 1.4, 0.14, gz - 1.2, 0.7, 1.2, 0.7, '#ffd23d').box(sx * 1.4, 1.34, gz - 1.2, 0.5, 0.12, 0.5, '#2b2f36');
+      const piv = new THREE.Group(); piv.position.set(sx * 1.4, 1.1, gz - 1.2);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.18, 0.14), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5 })); bar.position.x = sx * 2.9; bar.castShadow = true; piv.add(bar);
+      for (let k = 0; k < 3; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.19, 0.15), new THREE.MeshStandardMaterial({ color: '#e63946' })); st.position.x = sx * (1.3 + k * 1.5); piv.add(st); }
+      const lmp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff3b3b' })); lmp.position.set(0, 0.42, 0);
+      const tiang = new THREE.Group(); tiang.position.set(sx * 1.4, 1.6, gz - 1.2); tiang.add(lmp); ex.push(tiang);
+      piv.userData.tick = t => { const c = (t + fase) % 8, u = c < 1 ? c : c < 4 ? 1 : c < 5 ? 5 - c : 0, e = u * u * (3 - 2 * u); piv.rotation.z = sx * e * 1.45; lmp.material.color.set(u > 0.02 ? '#3bff6a' : '#ff3b3b'); };
+      ex.push(piv);
+    }
+    // ZONA FASUM (mburi, z < -8)
+    // taman bunder + air mancur nang ujung boulevard
+    const tz = -24;
+    tambah(new THREE.CylinderGeometry(11, 11, 0.3, 40), new THREE.MeshStandardMaterial({ color: '#7cc46a', roughness: 0.95 }), 0, 0.29, tz);
+    tambah(new THREE.TorusGeometry(11, 0.35, 6, 40).rotateX(Math.PI / 2), putih, 0, 0.45, tz);
+    tambah(new THREE.CylinderGeometry(4.2, 4.6, 0.8, 32), putih, 0, 0.6, tz);
+    tambah(new THREE.CylinderGeometry(3.8, 3.8, 0.2, 32), new THREE.MeshStandardMaterial({ color: '#4fc3e8', roughness: 0.1, metalness: 0.2 }), 0, 0.95, tz);
+    tambah(new THREE.TorusKnotGeometry(1.1, 0.28, 64, 8, 2, 3), neon, 0, 3.4, tz);                 // patung futuristik
+    tambah(new THREE.CylinderGeometry(0.25, 0.5, 2, 8), putih, 0, 1.6, tz);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + 0.4; tambah(new THREE.IcosahedronGeometry(1.4, 0), new THREE.MeshStandardMaterial({ color: k % 2 ? '#3f8f4a' : '#5aa84f', roughness: 0.9, flatShading: true }), Math.sin(a) * 8, 2.4, tz + Math.cos(a) * 8); v.box(Math.sin(a) * 8, 0.4, tz + Math.cos(a) * 8, 0.3, 1.6, 0.3, '#6b4a2e'); }
+    const gedung = (x, z, w, d, h, warna, judul, ikon) => {
+      tambah(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: '#4d7c93', roughness: 0.12, metalness: 0.5 }), x, 0.14 + h / 2, z);
+      v.box(x, 0.14 + h, z, w + 1.2, 0.45, d + 1.2, PUTIH).box(x, 0.14, z + d / 2 + 0.05, w * 0.6, h * 0.7, 0.1, 'win');
+      tambah(new THREE.BoxGeometry(w + 1.25, 0.12, 0.12), new THREE.MeshStandardMaterial({ color: warna, emissive: warna, emissiveIntensity: 0.6 }), x, 0.14 + h + 0.5, z + d / 2 + 0.62);
+      const s = signMesh(ikon + ' ' + judul, Math.min(w - 1, 9), 1.1, '#10161d', warna); s.position.set(x, 0.14 + h - 0.9, z + d / 2 + 0.12); ex.push(s);
+    };
+    gedung(-25, -22, 22, 16, 6, '#ff5c8a', 'GYM & FITNESS', '🏋️');
+    for (let k = 0; k < 4; k++) v.box(-31 + k * 4, 0.14, -13.4, 1.6, 1.0, 0.6, '#2b2f36');           // treadmill ngarep kaca
+    gedung(25, -22, 22, 16, 6, '#2fd08a', 'PUSKESMAS', '🏥');
+    v.box(25, 6.6, -16, 1.6, 0.5, 0.3, '#e63946').box(25, 6.6, -16, 0.5, 1.6, 0.3, '#e63946');      // salib abang
+    gedung(0, -47, 28, 10, 5, '#ffd23d', 'BALAI WARGA', '🏛️');
+    // lapangan basket (kiwa mburi) + kolam renang (tengen mburi)
+    v.box(-27, 0.14, -46, 18, 0.06, 11, '#3a7bd5').box(-27, 0.2, -46, 0.12, 0.02, 11, '#ffffff');
+    for (const sx of [-35, -19]) v.box(sx, 0.2, -46, 0.2, 3.4, 0.2, '#2b2f36').box(sx + (sx < -27 ? 0.4 : -0.4), 3.3, -46, 0.1, 1.0, 1.6, '#ffffff');
+    v.box(27, 0.14, -46, 18, 0.35, 11, PUTIH);
+    tambah(new THREE.BoxGeometry(16, 0.1, 9), new THREE.MeshStandardMaterial({ color: '#35c4f0', roughness: 0.05, metalness: 0.2, emissive: '#0a4a66', emissiveIntensity: 0.3 }), 27, 0.46, -46);
+    for (let k = 0; k < 4; k++) v.box(20 + k * 4.6, 0.5, -52.6, 1.2, 0.3, 2.2, '#ffffff');           // kursi jemur
+    // papan nomer menara nang boulevard
+    for (const [sx, z, h] of [[-1, 34, 'A'], [1, 34, 'B'], [-1, 6, 'C'], [1, 6, 'D']]) { const s = signMesh('TOWER ' + h + (sx < 0 ? ' ←' : ' →'), 3.2, 0.7, '#10161d', AKS); s.position.set(sx * 3.5, 2.2, z + 9); ex.push(s); v.box(sx * 3.5, 0.14, z + 9 - 0.1, 0.15, 1.9, 0.15, '#2b2f36'); }
   } },
   tuguplakat: { label: 'Tugu Cilik + Plakat', w: 10, d: 10, build(v, b, ex) {   // tugu cilik putih-ijo + pucuk emas + plakat penyumbang (b.ket) nang ngarep; depan = +z
     const PUTIH = '#f4efe4', IJO = '#2f7d5b', EMAS = '#d9aa2b';
@@ -2087,6 +2182,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
 
   const statik = new THREE.Group(); scene.add(statik);
   const bangunanG = new THREE.Group(); scene.add(bangunanG);
+  const tickBangunan = [];   // bagean bangunan sing gerak (mis. palang otomatis): o.userData.tick(t)
   const charsG = new THREE.Group(); scene.add(charsG);
   const awanG = new THREE.Group(); scene.add(awanG);
 
@@ -2277,7 +2373,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
   }
   function buildBangunan() {
     rumahHolder.clear();
-    bangunanG.clear();
+    bangunanG.clear(); tickBangunan.length = 0;
     bangunanPos.clear();
     const fps = [];
     // rumah perumahan: posisi dihitung dari kavling + nomor rumah, digambar sekaligus per blok (ringan untuk 1000 rumah)
@@ -2316,7 +2412,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
       const rot = ((+b.rot || 0) % 360) * Math.PI / 180;
       const quarter = Math.round((+b.rot || 0) / 90) % 2 !== 0;
       const w = quarter ? T.d : T.w, d = quarter ? T.w : T.d;
-      fps.push({ x: +b.x, z: +b.z, w, d, b, lewat: b.status === 'lahan' || ['alunalun', 'alunalunsda', 'lapangan', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tamanpenghargaan', 'festivalmitra', 'tugu', 'baliho', 'tuguemas'].includes(b.tipe) });
+      fps.push({ x: +b.x, z: +b.z, w, d, b, lewat: b.status === 'lahan' || ['alunalun', 'alunalunsda', 'lapangan', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tamanpenghargaan', 'festivalmitra', 'tugu', 'baliho', 'tuguemas', 'komplekapt'].includes(b.tipe) });
       const holder = new THREE.Group();
       holder.position.set(+b.x, 0, +b.z);
       holder.userData.pick = { jenis: 'bangunan', data: b };
@@ -2336,6 +2432,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
         T.build(vb, b, ex, r);
         model = vb.build();
         ex.forEach(e => model.add(e));
+        model.traverse(o => { if (o.userData.tick) tickBangunan.push(o); });
         const p = b.status === 'dibangun' ? Math.max(0.15, Math.min(1, (+b.progres || 0) / 100)) : 1;
         if (p < 1) {
           const box = new THREE.Box3().setFromObject(model);
@@ -2582,7 +2679,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
     sun.position.copy(sunOff).add(sun.target.position);
     sun.color.set(h < 6 || h > 18.5 ? '#9fb4ff' : h < 8 || h > 16.5 ? '#ffc98f' : '#ffe3bd');
     const glow = malam ? '#ffcf6b' : '#000000';
-    winMat.emissive.set(glow); winMat.emissiveIntensity = malam ? 0.9 : 0;
+    winMat.emissive.set(glow); winMat.emissiveIntensity = malam ? 0.9 : 0; kacaMenara.emissive.set(glow); kacaMenara.emissiveIntensity = malam ? 0.55 : 0;
     const nyala = malam && !lampuMati;   // lampuMati: hanya untuk adegan video "sebelum ada lampu"
     lampMat.emissive.set(nyala ? '#ffe0a0' : '#000'); lampMat.emissiveIntensity = nyala ? 1.3 : 0;
     MAT_PENDAR.visible = MAT_SINAR.visible = nyala;
@@ -2736,6 +2833,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
   const timer = new THREE.Timer(); timer.connect(document);
   function langkah(dt, t, kameraManual) {
     for (const c of chars) { stepChar(c, dt, t); if (c.g.userData.tick) c.g.userData.tick(t); }
+    for (const o of tickBangunan) o.userData.tick(t);
     waktuKini = t;
     if (pemain) { stepPemain(dt, t); if (pemain.mudun > 0) { pemain.mudun = Math.max(0, pemain.mudun - dt * 5); pemain.g.position.y = pemain.mudun; } }
     stepTamu(dt, t);
