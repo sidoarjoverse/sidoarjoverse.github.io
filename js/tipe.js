@@ -33,3 +33,16 @@ export function kendaraanRumah(id) {
   for (const [j, k] of Object.entries(KENDARAAN)) { if ((x -= k.bobot) < 0) return j; }
   return 'mobil';
 }
+
+// KOMPLEK APARTEMEN: lebar 100 m, dowo gumantung jumlah baris menara (b.baris, default 4 → 8 menara: kiwa A,C,E,G · tengen B,D,F,H)
+// tata lokal (ngarep/gerbang = +z): gerbang 18 m, saben baris 32 m, fasum 58 m nang mburi
+export const KOMPLEK_W = 100;
+export function ukuranKomplek(b) { const n = Math.max(1, Math.min(8, +b.baris || 4)); return { W: KOMPLEK_W, D: 18 + n * 32 + 58, n }; }
+export function slotMenaraKomplek(b) {
+  const { D, n } = ukuranKomplek(b), r = (+b.rot || 0) * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r), hasil = [];
+  for (let k = 0; k < n; k++) for (const sisi of [-1, 1]) {
+    const lx = sisi * 26, lz = D / 2 - 18 - 16 - k * 32, huruf = String.fromCharCode(65 + k * 2 + (sisi > 0 ? 1 : 0));
+    hasil.push({ huruf, lx, lz, x: +b.x + lx * cs - lz * sn, z: +b.z + lx * sn + lz * cs, rot: ((+b.rot || 0) + (sisi < 0 ? 270 : 90)) % 360 });
+  }
+  return hasil;
+}

@@ -1,7 +1,7 @@
 import { createWorld, potretWarga } from './world.js';
 import * as D from './data.js';
 import { CONFIG } from './config.js';
-import { KENDARAAN, kendaraanRumah } from './tipe.js';
+import { KENDARAAN, kendaraanRumah, slotMenaraKomplek } from './tipe.js';
 import { lookFor, drawPortrait } from './avatar.js';
 import { bukaMancing } from './mancing.js';
 import { bukaPenalti } from './penalti.js';
@@ -126,7 +126,7 @@ async function masukRumah(b) {
 const ukuranApt = b => [Math.max(5, Math.min(40, +b.lantai || 25)), Math.max(1, Math.min(40, +b.unit || 20))];
 const nomorUnit = id => { const m = /-(\d{2})-(\d{2})$/.exec(id || ''); return m ? `Lantai ${+m[1]} · Unit ${m[2]}` : id; };
 function kartuKomplek(b) {
-  const menara = (kota.bangunan || []).filter(x => x.tipe === 'apartemen' && Math.abs(x.x - b.x) < 40 && Math.abs(x.z - b.z) < 55).sort((p, q) => String(p.id).localeCompare(q.id));
+  const slot = slotMenaraKomplek(b), menara = (kota.bangunan || []).filter(x => x.tipe === 'apartemen' && slot.some(q => Math.hypot(q.x - x.x, q.z - x.z) < 3)).sort((p, q) => String(p.id).localeCompare(q.id));
   const siap = menara.filter(x => x.status === 'selesai');
   return `<div class="lab" style="color:#0fa3b5;font-weight:800;font-size:12px">🏙️ KOMPLEK APARTEMEN</div><h3>${esc(b.nama)}</h3>
     <p style="font-size:15px;line-height:1.5">Komplek mewah gawe warga sing durung oleh omah: gerbang + <b>pos satpam 24 jam</b>, palang otomatis, lan fasum lengkap 🏥 Puskesmas · 🏋️ Gym · 🌳 Taman · 🏛️ Balai Warga · 🏀 Basket · 🏊 Kolam renang.</p>
