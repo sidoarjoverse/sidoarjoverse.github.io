@@ -499,6 +499,11 @@ function bangunKawasan(statik, kota, footprints, r) {
 
   // jalan lurus pusat kota (bermarka, trotoar, lampu) + zebra cross + bangjo
   const j = new VB();
+  // lampu PJU ora oleh ngadeg nang dalan mlebu komplek apartemen
+  const bebasLampu = (kota.bangunan || []).filter(b => b.tipe === 'komplekapt' && b.status !== 'lahan' && b.tampil !== false).map(b => {
+    const AP = Math.max(0, Math.min(40, b.apron ?? 6)), L = 54 + AP / 2, a = (+b.rot || 0) * Math.PI / 180;
+    return { x: +b.x - L * Math.sin(a), z: +b.z + L * Math.cos(a), r: 10 + AP / 2 };
+  });
   for (const [ax, az, bx, bz, garis, tiap] of JALAN_BARU) {
     const hor = az === bz, len = Math.abs(hor ? bx - ax : bz - az), cx = (ax + bx) / 2, cz = (az + bz) / 2;
     j.box(cx, 0, cz, hor ? len : ROAD_W, 0.06, hor ? ROAD_W : len, '#6e6b67');
@@ -513,7 +518,7 @@ function bangunKawasan(statik, kota, footprints, r) {
     }
     const dekatSimpang = (x, z) => SIMPANG.some(([px, pz]) => Math.abs(px - x) < 4.5 && Math.abs(pz - z) < 4.5) || (Math.abs(x) < 30 && Math.abs(z) < 30);
     for (let t = 1; t < len; t += 2.2) { const x = hor ? Math.min(ax, bx) + t : ax, z = hor ? az : Math.min(az, bz) + t; if (garis && !dekatSimpang(x, z)) j.box(x, 0.061, z, hor ? 1.1 : 0.14, 0.01, hor ? 0.14 : 1.1, '#f1f1f1'); }
-    for (let t = 6; t < len; t += tiap || 12) { const x = hor ? Math.min(ax, bx) + t : ax + ROAD_W / 2 + 0.6, z = hor ? az - ROAD_W / 2 - 0.6 : Math.min(az, bz) + t; if (dekatSimpang(x, z) || (Math.abs(x) < 33 && Math.abs(z) < 33)) continue; j.box(x, 0, z, 0.15, 2.8, 0.15, '#3a3a3a').box(x, 2.65, z, 0.4, 0.18, 0.4, 'lamp'); }
+    for (let t = 6; t < len; t += tiap || 12) { const x = hor ? Math.min(ax, bx) + t : ax + ROAD_W / 2 + 0.6, z = hor ? az - ROAD_W / 2 - 0.6 : Math.min(az, bz) + t; if (dekatSimpang(x, z) || (Math.abs(x) < 33 && Math.abs(z) < 33) || bebasLampu.some(q => Math.hypot(x - q.x, z - q.z) < q.r)) continue; j.box(x, 0, z, 0.15, 2.8, 0.15, '#3a3a3a').box(x, 2.65, z, 0.4, 0.18, 0.4, 'lamp'); }
   }
   for (const [px, pz] of PEREMPATAN) {
     j.box(px, 0.005, pz, ROAD_W + 0.4, 0.062, ROAD_W + 0.4, '#6e6b67');
@@ -1077,7 +1082,7 @@ export const TIPE = {
     const s3 = signMesh('🏢 ' + LT * (+b.unit || 20) + ' UNIT', 4.6, 0.9, AKS, '#10161d'); s3.position.set(0, 4.42, 14.92); ex.push(s3);
   } },
   komplekapt: { label: 'Komplek Apartemen (aspal + gerbang + fasum)', w: 78, d: 108, build(v, b, ex) {   // lahan aspal kabeh: boulevard tengah, gerbang futuristik + pos satpam + 2 palang otomatis (depan = +z), fasum: puskesmas, gym, taman + air mancur, balai, lapangan basket, kolam renang
-    const W = 78, D = 108, AS = '#6e6b67', TROT = '#d8d0bf', PUTIH = '#f3f5f7', AKS = '#19c3d6';
+    const W = 78, D = 108, AS = '#3b3f46', TROT = '#c9ced6', PUTIH = '#f3f5f7', AKS = '#19c3d6';
     const neon = new THREE.MeshStandardMaterial({ color: AKS, emissive: AKS, emissiveIntensity: 0.7, roughness: 0.4 });
     const putih = new THREE.MeshStandardMaterial({ color: PUTIH, roughness: 0.45 });
     const tambah = (geo, m, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; ex.push(o); return o; };
@@ -1087,7 +1092,7 @@ export const TIPE = {
     for (const sx of [-7, 7]) v.box(sx, 0.14, 4, 0.5, 0.14, D - 10, TROT);                        // kerb boulevard
     // dalan mlebu: aspal teko gerbang nganti dalan gedhe nang ngarep (b.apron meter, default 6) + trotoar dipotong
     const AP = Math.max(0, Math.min(40, b.apron ?? 6));
-    if (AP) { v.box(0, 0, D / 2 + AP / 2, 11, 0.15, AP, AS); for (const sx of [-5.75, 5.75]) v.box(sx, 0, D / 2 + AP / 2, 0.5, 0.2, AP, TROT); for (let z = D / 2 + 1; z < D / 2 + AP - 0.5; z += 2.2) v.box(0, 0.152, z, 0.14, 0.01, 1.1, '#f1f1f1'); }
+    if (AP) { v.box(0, 0, D / 2 + AP / 2, 17, 0.15, AP, AS); for (const sx of [-8.75, 8.75]) v.box(sx, 0, D / 2 + AP / 2, 0.5, 0.2, AP, TROT); for (let z = D / 2 + 1; z < D / 2 + AP - 0.5; z += 2.2) v.box(0, 0.152, z, 0.14, 0.01, 1.1, '#f1f1f1'); }
     for (let z = D / 2 - 6; z > -6; z -= 5) v.box(0, 0.145, z, 0.22, 0.02, 2.4, '#f2f2f2');      // marka tengah
     for (let z = D / 2 - 10; z > -4; z -= 12) { v.box(-7.6, 0.26, z, 0.2, 5.2, 0.2, '#2b2f36').bola(-7.6, 5.4, z, 0.6, 0.3, 0.6, 'lamp'); v.box(7.6, 0.26, z, 0.2, 5.2, 0.2, '#2b2f36').bola(7.6, 5.4, z, 0.6, 0.3, 0.6, 'lamp'); }
     // pager futuristik: tembok putih cendhek + kaca, bolong nang gerbang
@@ -1100,7 +1105,7 @@ export const TIPE = {
     tambah(new THREE.BoxGeometry(21.5, 2.4, 3.2), putih, 0, 9.6, gz); tambah(new THREE.BoxGeometry(24, 0.35, 5), putih, 0, 11.0, gz - 0.4);
     const sg = signMesh('✦ ' + (b.nama || 'DELTA RESIDENCE').toUpperCase() + ' ✦', 15, 1.6, '#10161d', AKS); sg.position.set(0, 9.6, gz + 0.75); ex.push(sg);
     tambah(new THREE.BoxGeometry(17, 0.18, 0.18), neon, 0, 8.6, gz + 0.72);
-    v.box(0, 0.14, gz - 3, 1.6, 0.5, 10, '#d7dbe0');                                              // pulau tengah (pemisah mlebu/metu)
+    v.box(0, 0.14, gz - 4.5, 1.6, 0.5, 8, '#d7dbe0');                                              // pulau tengah (pemisah mlebu/metu)
     // POS SATPAM: kotak kaca cilik + atap kantilever, nang pulau tengah
     v.box(0, 0.64, gz - 6, 2.6, 2.6, 3.2, 'win').box(0, 3.24, gz - 5.6, 3.6, 0.3, 4.8, PUTIH).box(0, 0.64, gz - 6, 2.7, 0.9, 3.3, '#e9ecef');
     const pos = signMesh('POS SATPAM', 2.4, 0.45, '#10161d', AKS); pos.position.set(0, 2.85, gz - 4.33); ex.push(pos);
