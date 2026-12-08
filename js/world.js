@@ -595,56 +595,129 @@ function bangunKawasan(statik, kota, footprints, r) {
 // ---------------------------------------------------------------- EASTER EGG: NOGO SEGORO (siji, nang segoro wetan)
 // awak = InstancedMesh bola (1 draw call) sing obah ombak; sirah = grup cilik. Iso diklik (pick jenis 'naga').
 function gaweNaga() {
-  const z0 = 40, x0 = PANTAI(z0) + 95, N = 64, JARAK = 1.25, L = N * JARAK;
+  // NOGO SEGORO v2: gedhe, lemu, peteng, bulu abang ngebak, rai galak, mripat murub abang (easter egg)
+  const z0 = 40, x0 = PANTAI(z0) + 120, N = 92, JARAK = 1.6, L = N * JARAK, GULU = 24;
   const g = new THREE.Group(); g.position.set(x0, 0, z0); g.name = 'nagaSegoro';
   g.userData.pick = { jenis: 'naga', data: { nama: 'Nogo Segoro' } };
-  const sisik = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.45, metalness: 0.25 });
-  const emas = new THREE.MeshStandardMaterial({ color: '#f2c14e', roughness: 0.3, metalness: 0.6, emissive: '#5a3c00', emissiveIntensity: 0.4 });
-  const awak = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), sisik, N);
-  const ri = new THREE.InstancedMesh(new THREE.ConeGeometry(0.5, 1.6, 5), emas, N);
-  const cl = new THREE.Color();
-  for (let i = 0; i < N; i++) awak.setColorAt(i, cl.set(i % 3 === 0 ? '#1f8a5b' : i % 3 === 1 ? '#26a36d' : '#1b7a50'));
-  for (const m of [awak, ri]) { m.castShadow = true; m.frustumCulled = false; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, L / 2), L); g.add(m); }
-  // SIRAH: moncong dowo, rahang, sungu emas, mripat murub, kumis, surai abang (ngadhep +x lokal → diputer ngadhep pantai)
-  const sirah = new THREE.Group(); g.add(sirah);
-  const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 });
-  const tambah = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; sirah.add(o); return o; };
-  const IJO = M('#1f8a5b');
-  tambah(new THREE.SphereGeometry(2.3, 16, 12).scale(1, 0.85, 1.1), IJO, 0, 0, 0);
-  tambah(new THREE.BoxGeometry(2.4, 1.3, 3.6), IJO, 0, -0.2, 2.6);                        // moncong
-  tambah(new THREE.BoxGeometry(2.2, 0.5, 3.3), M('#f2e3c0'), 0, -1.05, 2.3, 0.22);        // rahang ngisor (mangap)
-  tambah(new THREE.BoxGeometry(2.0, 0.25, 0.3), M('#ffffff'), 0, -0.75, 4.2);            // untu
+  const sisik = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5, metalness: 0.35, flatShading: true });
+  const bulu = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85, flatShading: true });
+  const balung = new THREE.MeshStandardMaterial({ color: '#d8c79a', roughness: 0.6, flatShading: true });
+  const weteng = new THREE.MeshStandardMaterial({ color: '#9c7f45', roughness: 0.6, metalness: 0.2, flatShading: true });
+  const PER = 5, NB = N * PER;
+  const geoBulu = new THREE.ConeGeometry(0.5, 1, 4); geoBulu.translate(0, 0.5, 0);
+  const geoEri = new THREE.ConeGeometry(0.45, 1, 5); geoEri.translate(0, 0.5, 0);
+  const awak = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), sisik, N);
+  const wet = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), weteng, N);
+  const bl = new THREE.InstancedMesh(geoBulu, bulu, NB);
+  const eri = new THREE.InstancedMesh(geoEri, balung, N);
+  const cl = new THREE.Color(), WA = ['#0f2b26', '#143630', '#0b221e', '#183b2f'], WB = ['#7a0c10', '#a3121a', '#4d0a0c', '#c21b22', '#5e0b12'];
+  for (let i = 0; i < N; i++) awak.setColorAt(i, cl.set(WA[i % 4]));
+  for (let i = 0; i < NB; i++) bl.setColorAt(i, cl.set(WB[(i * 7) % 5]));
+  for (const m of [awak, wet, bl, eri]) { m.castShadow = true; m.frustumCulled = false; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 10, L / 2), L); g.add(m); }
+  const M = (c, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, flatShading: true, ...x });
+  const IJO = M('#163b30', { metalness: 0.3 }), IJO2 = M('#0c2520'), ABANG = M('#8f0f14', { roughness: 0.85 });
+  const MURUB = new THREE.MeshBasicMaterial({ color: '#ff3b2f' });
+  const MANGAP = M('#5a0000', { emissive: '#ff2a10', emissiveIntensity: 1.1 });
+  const SUMUNAR = new THREE.SpriteMaterial({ map: TEX_PENDAR, color: '#ff3020', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  const UP = new THREE.Vector3(0, 1, 0), tv = new THREE.Vector3();
+  const tambah = (par, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; par.add(o); return o; };
+  const ruas = (par, p, q, r1, r2, m) => { tv.subVectors(q, p); const o = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, tv.length(), 6), m); o.position.copy(p).addScaledVector(tv, 0.5); o.quaternion.setFromUnitVectors(UP, tv.normalize()); o.castShadow = true; par.add(o); return o; };
+  const rantai = (par, pts, r0, r1, m) => { for (let k = 0; k < pts.length - 1; k++) ruas(par, pts[k], pts[k + 1], r0 + (r1 - r0) * k / (pts.length - 1), r0 + (r1 - r0) * (k + 1) / (pts.length - 1), m); const ujung = pts[pts.length - 1], sak = pts[pts.length - 2]; tv.subVectors(ujung, sak).normalize(); const c = new THREE.Mesh(new THREE.ConeGeometry(r1, r1 * 4, 6), m); c.position.copy(ujung).addScaledVector(tv, r1 * 2); c.quaternion.setFromUnitVectors(UP, tv); par.add(c); };
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  let sd = 7; const acak = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  // ---------- SIRAH (ngadhep +z lokal), diskala 2.4
+  const sirah = new THREE.Group(); sirah.name = 'sirahNaga'; sirah.scale.setScalar(2.4); g.add(sirah);
+  tambah(sirah, new THREE.SphereGeometry(2.3, 12, 9).scale(1.05, 0.8, 1.15), IJO, 0, 0, 0);
+  tambah(sirah, new THREE.BoxGeometry(2.7, 1.2, 4.2), IJO, 0, -0.05, 2.9);                     // moncong
+  tambah(sirah, new THREE.BoxGeometry(1.6, 0.7, 1.4), IJO2, 0, 0.6, 4.4, 0.25);                   // irung
   for (const sx of [-1, 1]) {
-    tambah(new THREE.ConeGeometry(0.35, 3.4, 6), emas, sx * 1.1, 2.3, -0.9, -0.7, 0, sx * -0.3);   // sungu
-    tambah(new THREE.SphereGeometry(0.45, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe066' }), sx * 1.2, 0.75, 1.4);   // mripat murub
-    tambah(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshBasicMaterial({ color: '#111' }), sx * 1.32, 0.78, 1.72);
-    tambah(new THREE.CylinderGeometry(0.06, 0.02, 5, 5), emas, sx * 1.6, -0.4, 4.6, 1.2, 0, sx * 0.9);   // kumis
-    tambah(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: '#111' }), sx * 0.55, 0.2, 4.42);   // bolongan irung
+    tambah(sirah, new THREE.BoxGeometry(1.7, 0.5, 1.1), IJO2, sx * 1.4, 1.3, 1.75, 0.25, 0, sx * -0.42);   // alis galak
+    tambah(sirah, new THREE.SphereGeometry(0.55, 10, 8), MURUB, sx * 1.5, 0.72, 1.95);                     // mripat
+    tambah(sirah, new THREE.BoxGeometry(0.1, 0.55, 0.1), new THREE.MeshBasicMaterial({ color: '#000' }), sx * 1.78, 0.72, 2.3);   // pupil sipit
+    const sp = new THREE.Sprite(SUMUNAR); sp.position.set(sx * 1.75, 0.75, 2.2); sp.scale.setScalar(3.2); sirah.add(sp);
+    tambah(sirah, new THREE.SphereGeometry(0.2, 6, 5), new THREE.MeshBasicMaterial({ color: '#1a0000' }), sx * 0.5, 0.85, 5.0);   // bolongan irung
+    for (let k = 0; k < 7; k++) tambah(sirah, new THREE.ConeGeometry(0.13, 0.6, 4), balung, sx * 1.15, -0.78, 1.4 + k * 0.5, Math.PI);   // untu nduwur
+    tambah(sirah, new THREE.ConeGeometry(0.22, 1.5, 5), balung, sx * 0.85, -1.15, 4.5, Math.PI);   // siung
+    // sungu: melengkung mburi, ono cabange
+    rantai(sirah, [V(sx * 1.0, 1.5, 0.2), V(sx * 1.5, 2.8, -0.8), V(sx * 1.9, 3.6, -2.4), V(sx * 1.7, 4.0, -4.3)], 0.42, 0.14, balung);
+    rantai(sirah, [V(sx * 1.5, 2.8, -0.8), V(sx * 2.5, 3.5, -0.6), V(sx * 3.1, 4.3, -1.2)], 0.2, 0.08, balung);
+    // eri pipi
+    for (let k = 0; k < 4; k++) tambah(sirah, new THREE.ConeGeometry(0.3, 2.2 - k * 0.3, 4), ABANG, sx * (2.0 + k * 0.1), -0.2 - k * 0.35, -0.3 - k * 0.5, -0.9, 0, sx * -1.1);
   }
-  for (let k = 0; k < 6; k++) tambah(new THREE.ConeGeometry(0.45, 1.8, 5), M('#d62828'), 0, 1.9 - k * 0.15, -0.6 - k * 0.7, -1.2);   // surai
-  // cipratan banyu nang ubenge
-  const ciprat = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshStandardMaterial({ color: '#e8f7ff', roughness: 0.2, transparent: true, opacity: 0.85 }), 24);
+  // rahang ngisor mangap (pivot)
+  const rahang = new THREE.Group(); rahang.position.set(0, -0.75, 0.9); sirah.add(rahang);
+  tambah(rahang, new THREE.BoxGeometry(2.4, 0.55, 4.0), IJO2, 0, -0.3, 2.0);
+  tambah(rahang, new THREE.BoxGeometry(2.0, 0.15, 3.6), MANGAP, 0, 0.0, 2.0);
+  tambah(rahang, new THREE.BoxGeometry(0.5, 0.12, 2.8), M('#c0303a'), 0, 0.12, 2.4, 0.12);             // ilat
+  for (const sx of [-1, 1]) { for (let k = 0; k < 6; k++) tambah(rahang, new THREE.ConeGeometry(0.12, 0.55, 4), balung, sx * 1.0, 0.2, 0.8 + k * 0.55); tambah(rahang, new THREE.ConeGeometry(0.2, 1.2, 5), balung, sx * 0.75, 0.5, 3.8); }
+  tambah(sirah, new THREE.BoxGeometry(2.2, 0.15, 3.4), MANGAP, 0, -0.68, 2.7);                        // langit-langit murub
+  // jenggot + surai sirah ngebak
+  for (let k = 0; k < 9; k++) { const c = tambah(rahang, new THREE.ConeGeometry(0.22, 1.6 + acak() * 1.2, 4), ABANG, (k - 4) * 0.25, -0.9, 0.6 + acak() * 1.2, Math.PI - 0.3, 0, (k - 4) * 0.08); }
+  const surai = [];
+  for (let k = 0; k < 46; k++) {
+    const a = (acak() - 0.5) * 2.6, el = 0.2 + acak() * 1.2, pj = 2.4 + acak() * 3;
+    const o = new THREE.Mesh(geoBulu, M(WB[k % 5], { roughness: 0.85 })); o.scale.set(0.9, pj, 0.9);
+    o.position.set(Math.sin(a) * 1.9, Math.cos(a) * 1.3 + 0.2, -0.8 - acak() * 1.4); o.rotation.set(-1.9 + el * 0.4, 0, -a * 0.9); o.castShadow = true; sirah.add(o); surai.push([o, o.rotation.x, acak() * 6]);
+  }
+  // kumis dowo obah
+  const kumis = [];
+  for (const sx of [-1, 1]) { const km = new THREE.Group(); km.position.set(sx * 1.3, -0.2, 4.6); sirah.add(km); kumis.push([km, sx]); rantai(km, [V(0, 0, 0), V(sx * 1.6, 0.2, 0.6), V(sx * 3.2, -0.6, 0), V(sx * 4.4, -1.8, -1.4), V(sx * 5.0, -3.2, -2.8)], 0.12, 0.04, balung); }
+  // ---------- TANGAN cakar (nang gulu)
+  const tangan = [];
+  for (const sx of [-1, 1]) {
+    const tg = new THREE.Group(); g.add(tg); tangan.push([tg, sx]);
+    ruas(tg, V(0, 0, 0), V(sx * 3.5, -3, -2), 1.3, 1.0, IJO); ruas(tg, V(sx * 3.5, -3, -2), V(sx * 4.5, -6.5, -5), 1.0, 0.8, IJO);
+    tambah(tg, new THREE.SphereGeometry(1.1, 8, 6), IJO2, sx * 4.5, -6.8, -5.2);
+    for (let k = 0; k < 4; k++) rantai(tg, [V(sx * (4.0 + k * 0.35), -7.2, -5.6), V(sx * (3.9 + k * 0.45), -8.4, -6.8), V(sx * (3.8 + k * 0.5), -9.6, -6.6)], 0.28, 0.1, balung);
+    for (let k = 0; k < 5; k++) { const c = tambah(tg, geoBulu, ABANG, sx * (1.5 + k * 0.6), -1.2 - k * 1.0, -0.6 - k * 0.8, 0.5, 0, sx * 1.6); c.scale.set(0.8, 2.2, 0.8); }
+  }
+  // ---------- pusaran segoro peteng + cipratan
+  const pus = new THREE.Mesh(new THREE.CircleGeometry(95, 40), new THREE.MeshBasicMaterial({ color: '#06222b', transparent: true, opacity: 0.5, depthWrite: false }));
+  pus.rotation.x = -Math.PI / 2; pus.position.set(0, 0.12, L * 0.45); g.add(pus);
+  const cincin = [];
+  for (let k = 0; k < 3; k++) { const rg = new THREE.Mesh(new THREE.RingGeometry(20 + k * 22, 20.8 + k * 22, 48, 1, 0, Math.PI * 1.4), new THREE.MeshBasicMaterial({ color: '#d8f0f5', transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide })); rg.rotation.x = -Math.PI / 2; rg.position.set(0, 0.18 + k * 0.01, L * 0.45); g.add(rg); cincin.push(rg); }
+  const NC = 48, ciprat = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.9, 0), new THREE.MeshStandardMaterial({ color: '#e8f7ff', roughness: 0.2, transparent: true, opacity: 0.85 }), NC);
   ciprat.frustumCulled = false; g.add(ciprat);
-  const o = new THREE.Object3D(), titik = [];
+  const o = new THREE.Object3D();
   // dalan awak: s = 0 (gulu/sirah) … L (buntut)
   const posisi = (s, t, out) => {
     let y;
-    if (s < 12) y = 1 + 9 * Math.cos(s / 12 * Math.PI / 2) + Math.sin(t * 1.1) * 0.6;     // gulu ngadeg
-    else y = 2.6 * Math.sin((s - 12) * 0.2 - t * 1.4) - 0.6;                                  // punuk-punuk ombak
-    out.set(Math.sin(s * 0.06 + t * 0.35) * 3, y, s);
+    if (s < GULU) y = 2 + 24 * Math.cos(s / GULU * Math.PI / 2) + Math.sin(t * 0.9) * 1.2;       // gulu ngadeg dhuwur
+    else y = 5.5 * Math.sin((s - GULU) * 0.1 - t * 1.1) - 1.4;                                      // punuk-punuk gedhe
+    out.set(Math.sin(s * 0.045 + t * 0.3) * 7, y, s);
     return out;
   };
+  const jari = s => s < GULU ? 2.9 + 1.0 * s / GULU : Math.max(0.8, 3.9 * Math.pow(1 - (s - GULU) / (L - GULU), 0.75));
   const a = new THREE.Vector3(), b = new THREE.Vector3();
+  const SISI = [[0, 0.95, 1.35], [-0.45, 0.85, 1.1], [0.45, 0.85, 1.1], [-0.95, 0.5, 0.8], [0.95, 0.5, 0.8]];
   g.userData.obah = t => {
     for (let i = 0; i < N; i++) {
-      const s = i * JARAK, r = Math.max(0.45, 2.1 - 1.6 * s / L);
+      const s = i * JARAK, r = jari(s);
       posisi(s, t, a); posisi(s + 0.6, t, b);
-      o.position.copy(a); o.scale.setScalar(r); o.lookAt(b); o.updateMatrix(); awak.setMatrixAt(i, o.matrix);
-      o.position.y += r * 0.95; o.scale.setScalar(r * 0.55); o.rotation.set(0, 0, 0); o.updateMatrix(); ri.setMatrixAt(i, o.matrix);
+      o.position.copy(a); o.scale.set(r, r * 0.92, r * 1.05); o.lookAt(b); o.updateMatrix(); awak.setMatrixAt(i, o.matrix);
+      const q = o.quaternion.clone();
+      o.translateY(-r * 0.42); o.scale.set(r * 0.78, r * 0.55, r * 0.95); o.updateMatrix(); wet.setMatrixAt(i, o.matrix);
+      for (let k = 0; k < PER; k++) {
+        const [sx, sy, pj] = SISI[k];
+        o.position.copy(a); o.quaternion.copy(q); o.translateX(sx * r * 0.75); o.translateY(sy * r * 0.85);
+        o.rotateZ(-sx * 0.9); o.rotateX(0.95 + 0.3 * Math.sin(t * 2.2 - i * 0.35 + k));
+        const pl = r * pj * (s < GULU ? 1.5 : 1.15); o.scale.set(r * 0.32, pl, r * 0.32); o.updateMatrix(); bl.setMatrixAt(i * PER + k, o.matrix);
+      }
+      o.position.copy(a); o.quaternion.copy(q); o.translateY(r * 0.9); o.rotateX(0.5); const e = i % 2 ? 0.001 : r * 0.55; o.scale.set(e, e * 3.2, e); o.updateMatrix(); eri.setMatrixAt(i, o.matrix);
     }
-    awak.instanceMatrix.needsUpdate = true; ri.instanceMatrix.needsUpdate = true;
-    posisi(0, t, a); sirah.position.set(a.x, a.y + 1.6, a.z - 1.2); sirah.rotation.set(0.25 + Math.sin(t * 1.1) * 0.08, Math.PI + Math.sin(t * 0.5) * 0.25, 0);
-    for (let k = 0; k < 24; k++) { const s = 12 + (k / 24) * (L - 14), ph = (s - 12) * 0.2 - t * 1.4, c = Math.cos(ph); posisi(s, t, a); o.position.set(a.x + Math.sin(k * 7) * 1.5, Math.max(-1, 0.1 + Math.abs(c) * 0.8 * (Math.abs(a.y) < 1 ? 1 : 0)), a.z); o.scale.setScalar(Math.abs(a.y) < 1 ? 0.6 + Math.random() * 0.3 : 0.001); o.rotation.set(t, k, 0); o.updateMatrix(); ciprat.setMatrixAt(k, o.matrix); }
+    for (const m of [awak, wet, bl, eri]) m.instanceMatrix.needsUpdate = true;
+    posisi(0, t, a); sirah.position.set(a.x, a.y + 3.2, a.z - 2.4);
+    sirah.rotation.set(0.32 + Math.sin(t * 0.9) * 0.08, Math.PI + Math.sin(t * 0.45) * 0.3, Math.sin(t * 0.7) * 0.06);
+    const ngamuk = Math.max(0, Math.sin(t * 0.6)); rahang.rotation.x = 0.25 + ngamuk * ngamuk * 0.45;
+    for (const [m, x0, ph] of surai) m.rotation.x = x0 + Math.sin(t * 2.4 + ph) * 0.12;
+    for (const [km, sx] of kumis) { km.rotation.z = sx * Math.sin(t * 1.6) * 0.18; km.rotation.x = Math.sin(t * 1.3 + sx) * 0.15; }
+    for (const [tg, sx] of tangan) { posisi(9, t, a); tg.position.set(a.x + sx * 2.6, a.y - 1, a.z); tg.rotation.set(Math.sin(t * 1.2 + sx) * 0.25, 0, sx * Math.sin(t * 0.9) * 0.1); }
+    cincin.forEach((rg, k) => { rg.rotation.z = t * (0.25 + k * 0.1) * (k % 2 ? -1 : 1); });
+    for (let k = 0; k < NC; k++) {
+      const s = GULU + (k / NC) * (L - GULU - 2); posisi(s, t, a); const cedhak = Math.abs(a.y) < jari(s) + 0.5;
+      o.position.set(a.x + Math.sin(k * 7.3) * (jari(s) + 1), 0.3 + Math.abs(Math.sin(t * 3 + k)) * 1.6, a.z + Math.cos(k * 3.1) * 1.5);
+      o.quaternion.identity(); o.rotation.set(t + k, k, 0); o.scale.setScalar(cedhak ? 0.6 + Math.abs(Math.sin(t * 5 + k)) * 0.7 : 0.001); o.updateMatrix(); ciprat.setMatrixAt(k, o.matrix);
+    }
     ciprat.instanceMatrix.needsUpdate = true;
   };
   g.rotation.y = Math.PI / 2 - 0.3;   // sirah ngadhep pantai, buntut nang tengah segoro
