@@ -2077,6 +2077,29 @@ export function buatAkuarium() {
 // Profil tetap Cak Darjo (dipakai peta, studio video, dan gambar profil)
 export const LOOK_DARJO = { kulit: '#ecc39b', baju: '#b7cdbf', celana: '#2e3440', rambut: '#2b211b', kacamata: true };
 export const OPT_DARJO = { gaya: 'genz', batik: 'navy', kaos: '#f6f4ef', jam: true, tongkat: true };
+// MOTOR MATIC sing iso ditumpaki pemain (mode Jalan-jalan). Ngarep = +z, sadel dhuwur 0,95.
+export function gaweMotor(warna = '#e63946') {
+  const g = new THREE.Group(), M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: c === '#c9ced6' ? 0.6 : 0.05 });
+  const tambah = (geo, m, x, y, z, rx = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.x = rx; o.castShadow = true; g.add(o); return o; };
+  const ban = new THREE.CylinderGeometry(0.36, 0.36, 0.2, 18).rotateZ(Math.PI / 2), velg = new THREE.CylinderGeometry(0.2, 0.2, 0.22, 12).rotateZ(Math.PI / 2);
+  const roda = [];
+  for (const z of [0.82, -0.78]) { const r = new THREE.Group(); r.position.set(0, 0.36, z); r.add(new THREE.Mesh(ban, M('#1d1f22')), new THREE.Mesh(velg, M('#c9ced6'))); r.children.forEach(o => o.castShadow = true); g.add(r); roda.push(r); }
+  const body = M(warna), ireng = M('#1b1b1f');
+  tambah(new THREE.BoxGeometry(0.5, 0.42, 1.0), body, 0, 0.72, -0.42);                 // bodi mburi
+  tambah(new THREE.BoxGeometry(0.46, 0.1, 0.78), ireng, 0, 0.98, -0.38);              // sadel
+  tambah(new THREE.BoxGeometry(0.4, 0.1, 0.7), M('#2b2f36'), 0, 0.42, 0.18);           // pijakan sikil
+  tambah(new THREE.BoxGeometry(0.42, 0.95, 0.24), body, 0, 0.85, 0.62, -0.32);         // tameng ngarep
+  tambah(new THREE.BoxGeometry(0.1, 0.7, 0.1), M('#c9ced6'), 0, 1.15, 0.6, -0.32);     // setang (garpu)
+  tambah(new THREE.BoxGeometry(0.86, 0.07, 0.07), ireng, 0, 1.5, 0.52);                 // stang
+  tambah(new THREE.BoxGeometry(0.3, 0.2, 0.18), body, 0, 1.38, 0.62);                   // kepala lampu
+  tambah(new THREE.BoxGeometry(0.4, 0.1, 0.9), body, 0, 0.62, 0.86);                    // spakbor ngarep
+  const lampu = new THREE.MeshStandardMaterial({ color: '#fffbe6', emissive: '#fff4c2', emissiveIntensity: 1.2 });
+  tambah(new THREE.BoxGeometry(0.2, 0.1, 0.04), lampu, 0, 1.38, 0.72);
+  tambah(new THREE.BoxGeometry(0.28, 0.08, 0.04), new THREE.MeshStandardMaterial({ color: '#ff3b3b', emissive: '#ff2020', emissiveIntensity: 0.9 }), 0, 0.86, -0.93);
+  tambah(new THREE.BoxGeometry(0.1, 0.1, 0.5), M('#c9ced6'), 0.2, 0.42, -0.85);         // knalpot
+  g.userData.roda = roda;
+  return g;
+}
 export function makeCharUmum(look, opt = {}) { return makeChar(look, opt); }
 // Foto avatar 3D warga (kepala + bahu) untuk KTP & kartu info. Satu renderer kecil dipakai ulang.
 let _potret = null;
@@ -2798,7 +2821,43 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
     c.g.add(sp); c.g.userData.gelembung = sp;
   }
 
+  let motor = null;   // { g, v, belok } nek pemain numpak motor
+  function numpakMotor(on) {
+    if (motor) { scene.remove(motor.g); motor.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); motor = null; }
+    if (pemain) { const a = pemain.g.userData.anim; a.legs.forEach(l => l.rotation.set(0, 0, 0)); a.arms.forEach(l => l.rotation.set(0, 0, 0)); pemain.g.position.y = 0; pemain.g.rotation.z = 0; }
+    if (!on || !pemain) return false;
+    const warna = ['#e63946', '#1d4e89', '#f4a261', '#2a9d8f', '#1b1b1f', '#f1f1f1'][[...String(pemainKode || '')].reduce((h, ch) => h + ch.charCodeAt(0), 0) % 6];
+    motor = { g: gaweMotor(warna), v: 0, belok: 0 }; scene.add(motor.g);
+    return true;
+  }
+  function stepMotor(dt, t) {
+    const c = pemain, a = c.g.userData.anim, p = c.g.position, m = motor;
+    const mag = Math.min(1, Math.hypot(masukan.x, masukan.y));
+    let target = 0, belok = 0;
+    if (mag > 0.08) {
+      _f.subVectors(controls.target, camera.position); _f.y = 0; _f.normalize();
+      const dx = _f.x * -masukan.y - _f.z * masukan.x, dz = _f.z * -masukan.y + _f.x * masukan.x;
+      let df = Math.atan2(dx, dz) - c.g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df));
+      const mundur = Math.abs(df) > 2.6 && m.v < 3;                       // joystick ngadhep mburi pas alon = mundur
+      if (mundur) target = -5 * mag;
+      else { target = 26 * mag * Math.max(0.35, Math.cos(df / 2)); belok = Math.max(-1, Math.min(1, df * 2)); }
+    }
+    const acc = target > m.v ? 9 : 16;
+    m.v += Math.max(-acc * dt, Math.min(acc * dt, target - m.v));
+    m.belok += (belok - m.belok) * Math.min(1, dt * 6);
+    c.g.rotation.y += m.belok * dt * (1.2 + Math.min(1, Math.abs(m.v) / 8) * 1.6) * Math.sign(m.v || 1) * (Math.abs(m.v) > 0.3 ? 1 : 0);
+    const ry = c.g.rotation.y, nx = p.x + Math.sin(ry) * m.v * dt, nz = p.z + Math.cos(ry) * m.v * dt;
+    if (!bisaDi(p.x, p.z) || bisaDi(nx, nz)) { p.x = nx; p.z = nz; } else if (bisaDi(nx, p.z)) { p.x = nx; m.v *= 0.6; } else if (bisaDi(p.x, nz)) { p.z = nz; m.v *= 0.6; } else m.v = 0;
+    const miring = -m.belok * Math.min(1, Math.abs(m.v) / 12) * 0.32;
+    m.g.position.set(p.x + Math.sin(ry) * 0.3, 0, p.z + Math.cos(ry) * 0.3); m.g.rotation.set(0, ry, 0); m.g.rotateZ(miring);
+    for (const r of m.g.userData.roda) r.rotation.x += m.v * dt / 0.36;
+    // pose numpak: lungguh nang sadel, sikil nang pijakan, tangan nyekel stang
+    p.y = 0.12 + (Math.abs(m.v) > 1 ? Math.sin(t * 30) * 0.008 : 0);
+    c.g.rotation.z = miring;
+    a.legs.forEach(l => l.rotation.set(-1.15, 0, 0)); a.arms.forEach((l, i) => l.rotation.set(-1.25, 0, (l.position.x > 0 ? 1 : -1) * 0.12));
+  }
   function stepPemain(dt, t) {
+    if (motor) { stepMotor(dt, t); return dekatBangunan(); }
     const c = pemain, a = c.g.userData.anim, p = c.g.position;
     const mag = Math.min(1, Math.hypot(masukan.x, masukan.y));
     let jalan = false;
@@ -2818,6 +2877,10 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
     a.legs[0].rotation.x = sw; a.legs[1].rotation.x = -sw; a.arms[0].rotation.x = -sw; a.arms[1].rotation.x = sw;
     const diJembatan = Math.abs(p.x) < 1.8 && p.z > 19.9 && p.z < 26.1;
     p.y = (diJembatan ? 0.3 : 0) + (jalan ? Math.abs(Math.cos(t * 11)) * 0.05 : 0);
+    dekatBangunan();
+  }
+  function dekatBangunan() {
+    const p = pemain.g.position;
     // bangunan terdekat
     let best = null, bd = 2;
     for (const f of rintangan) {
@@ -2938,6 +3001,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
       return true;
     },
     selesaiMain() {
+      numpakMotor(false);
       if (pemain) {
         const k = nearestNode(pemain.g.position.x, pemain.g.position.z);
         Object.assign(pemain, { dikontrol: false, from: k, to: null, path: [], wait: 1.5 });
@@ -2948,6 +3012,8 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
       if (dekatId !== null) { dekatId = null; onDekat && onDekat(null); }
     },
     gerak(x, y) { masukan.x = x; masukan.y = y; },
+    numpakMotor(on) { return numpakMotor(on); },
+    sedangNumpak: () => !!motor,
     sedangMain: () => !!pemain,
     setHujan, hujan: () => hujan,
     setLampuMati(v) { if (lampuMati !== !!v) { lampuMati = !!v; updateLangit(); } },

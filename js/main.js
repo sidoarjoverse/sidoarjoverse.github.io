@@ -650,6 +650,7 @@ function berhentiMain() {
   if (ramai) ramai.pamit();
   $('chatPal').hidden = true;
   world.selesaiMain();
+  { const b = $('motorBtn'); b.classList.remove('aktif'); b.textContent = '🛵'; }
   document.body.classList.remove('bermain');
   $('mainUI').hidden = true;
   onDekat(null);
@@ -665,6 +666,12 @@ $('chatBtn').onclick = () => {
 };
 $('chatPal').onclick = e => { const b = e.target.closest('button[data-i]'); if (!b) return; if (ramai) ramai.chat(+b.dataset.i); else world.gelembung(null, teksChat(+b.dataset.i, saya)); $('chatPal').hidden = true; };
 $('mainStop').onclick = berhentiMain;
+// numpak motor (mode Jalan-jalan): tombol 🛵 ganti numpak / mudun
+$('motorBtn').onclick = () => {
+  const on = !world.sedangNumpak(); world.numpakMotor(on);
+  const b = $('motorBtn'); b.classList.toggle('aktif', world.sedangNumpak()); b.textContent = world.sedangNumpak() ? '🚶' : '🛵';
+  b.setAttribute('aria-label', world.sedangNumpak() ? 'Mudun teko motor' : 'Numpak motor');
+};
 
 // joystick layar sentuh
 const joy = $('joy'), knob = $('knob');

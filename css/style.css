@@ -211,6 +211,9 @@ body.bermain .card { bottom: 180px; }
 body.bermain .online { top: 58px; }
 .chatbtn { position: absolute; right: 16px; bottom: 112px; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff;
   background: var(--teal); font-size: 26px; box-shadow: 0 4px 0 #082d36; z-index: 6; }
+.motorbtn { position: absolute; right: 84px; bottom: 112px; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff;
+  background: #f28c28; font-size: 26px; box-shadow: 0 4px 0 #8a4a0e; z-index: 6; }
+.motorbtn.aktif { background: #c62828; box-shadow: 0 4px 0 #6d1414; }
 .chatpal { position: absolute; right: 12px; bottom: 182px; width: min(320px, calc(100% - 24px)); max-height: 46vh; overflow: auto;
   background: var(--krem); border: 2px solid var(--teal); border-radius: 16px; padding: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.25); z-index: 7;
   display: flex; flex-wrap: wrap; gap: 6px; }
