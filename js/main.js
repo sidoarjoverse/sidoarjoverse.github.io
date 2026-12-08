@@ -280,6 +280,10 @@ function onPick(p, obj) {
     html = `<h3>★ ${esc(m.nama)}</h3><div class="meta">${esc(m.jabatan || 'Kepala Kota')} SidoarjoVerse</div>
       <div class="bubble">“${esc(bicaraMaskot())}”</div>
       <div class="ktp-acts" style="justify-content:flex-start"><button class="btn ghost" id="btnIkuti">🎥 Ikuti</button></div>`;
+  } else if (p.jenis === 'naga') {
+    html = `<div class="lab" style="color:#1f8a5b;font-weight:800;font-size:12px">🐉 EASTER EGG · LEGENDA SEGORO WETAN</div><h3>Nogo Segoro</h3>
+      <p style="font-size:15px;line-height:1.5">Jarene wong tambak, saben bengi onok sing <b>ngelangi nang segoro wetan</b>… gedhene ngalahno kapal. Selamat, kowe nemokno! 🎉</p>
+      <div class="meta">🤫 Ojok kandha-kandha. Screenshot, upload, terus tag <b>@sidoarjoverse</b> + tulis <b>#NogoSegoro</b></div>`;
   } else if (p.jenis === 'warga') {
     const w = p.data;
     const mine = w.kode && w.kode === kodeSaya;

@@ -592,6 +592,65 @@ function bangunKawasan(statik, kota, footprints, r) {
   statik.add(ph.build());
   return pos;
 }
+// ---------------------------------------------------------------- EASTER EGG: NOGO SEGORO (siji, nang segoro wetan)
+// awak = InstancedMesh bola (1 draw call) sing obah ombak; sirah = grup cilik. Iso diklik (pick jenis 'naga').
+function gaweNaga() {
+  const z0 = 40, x0 = PANTAI(z0) + 95, N = 64, JARAK = 1.25, L = N * JARAK;
+  const g = new THREE.Group(); g.position.set(x0, 0, z0); g.name = 'nagaSegoro';
+  g.userData.pick = { jenis: 'naga', data: { nama: 'Nogo Segoro' } };
+  const sisik = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.45, metalness: 0.25 });
+  const emas = new THREE.MeshStandardMaterial({ color: '#f2c14e', roughness: 0.3, metalness: 0.6, emissive: '#5a3c00', emissiveIntensity: 0.4 });
+  const awak = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), sisik, N);
+  const ri = new THREE.InstancedMesh(new THREE.ConeGeometry(0.5, 1.6, 5), emas, N);
+  const cl = new THREE.Color();
+  for (let i = 0; i < N; i++) awak.setColorAt(i, cl.set(i % 3 === 0 ? '#1f8a5b' : i % 3 === 1 ? '#26a36d' : '#1b7a50'));
+  for (const m of [awak, ri]) { m.castShadow = true; m.frustumCulled = false; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, L / 2), L); g.add(m); }
+  // SIRAH: moncong dowo, rahang, sungu emas, mripat murub, kumis, surai abang (ngadhep +x lokal → diputer ngadhep pantai)
+  const sirah = new THREE.Group(); g.add(sirah);
+  const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 });
+  const tambah = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; sirah.add(o); return o; };
+  const IJO = M('#1f8a5b');
+  tambah(new THREE.SphereGeometry(2.3, 16, 12).scale(1, 0.85, 1.1), IJO, 0, 0, 0);
+  tambah(new THREE.BoxGeometry(2.4, 1.3, 3.6), IJO, 0, -0.2, 2.6);                        // moncong
+  tambah(new THREE.BoxGeometry(2.2, 0.5, 3.3), M('#f2e3c0'), 0, -1.05, 2.3, 0.22);        // rahang ngisor (mangap)
+  tambah(new THREE.BoxGeometry(2.0, 0.25, 0.3), M('#ffffff'), 0, -0.75, 4.2);            // untu
+  for (const sx of [-1, 1]) {
+    tambah(new THREE.ConeGeometry(0.35, 3.4, 6), emas, sx * 1.1, 2.3, -0.9, -0.7, 0, sx * -0.3);   // sungu
+    tambah(new THREE.SphereGeometry(0.45, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe066' }), sx * 1.2, 0.75, 1.4);   // mripat murub
+    tambah(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshBasicMaterial({ color: '#111' }), sx * 1.32, 0.78, 1.72);
+    tambah(new THREE.CylinderGeometry(0.06, 0.02, 5, 5), emas, sx * 1.6, -0.4, 4.6, 1.2, 0, sx * 0.9);   // kumis
+    tambah(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: '#111' }), sx * 0.55, 0.2, 4.42);   // bolongan irung
+  }
+  for (let k = 0; k < 6; k++) tambah(new THREE.ConeGeometry(0.45, 1.8, 5), M('#d62828'), 0, 1.9 - k * 0.15, -0.6 - k * 0.7, -1.2);   // surai
+  // cipratan banyu nang ubenge
+  const ciprat = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshStandardMaterial({ color: '#e8f7ff', roughness: 0.2, transparent: true, opacity: 0.85 }), 24);
+  ciprat.frustumCulled = false; g.add(ciprat);
+  const o = new THREE.Object3D(), titik = [];
+  // dalan awak: s = 0 (gulu/sirah) … L (buntut)
+  const posisi = (s, t, out) => {
+    let y;
+    if (s < 12) y = 1 + 9 * Math.cos(s / 12 * Math.PI / 2) + Math.sin(t * 1.1) * 0.6;     // gulu ngadeg
+    else y = 2.6 * Math.sin((s - 12) * 0.2 - t * 1.4) - 0.6;                                  // punuk-punuk ombak
+    out.set(Math.sin(s * 0.06 + t * 0.35) * 3, y, s);
+    return out;
+  };
+  const a = new THREE.Vector3(), b = new THREE.Vector3();
+  g.userData.obah = t => {
+    for (let i = 0; i < N; i++) {
+      const s = i * JARAK, r = Math.max(0.45, 2.1 - 1.6 * s / L);
+      posisi(s, t, a); posisi(s + 0.6, t, b);
+      o.position.copy(a); o.scale.setScalar(r); o.lookAt(b); o.updateMatrix(); awak.setMatrixAt(i, o.matrix);
+      o.position.y += r * 0.95; o.scale.setScalar(r * 0.55); o.rotation.set(0, 0, 0); o.updateMatrix(); ri.setMatrixAt(i, o.matrix);
+    }
+    awak.instanceMatrix.needsUpdate = true; ri.instanceMatrix.needsUpdate = true;
+    posisi(0, t, a); sirah.position.set(a.x, a.y + 1.6, a.z - 1.2); sirah.rotation.set(0.25 + Math.sin(t * 1.1) * 0.08, Math.PI + Math.sin(t * 0.5) * 0.25, 0);
+    for (let k = 0; k < 24; k++) { const s = 12 + (k / 24) * (L - 14), ph = (s - 12) * 0.2 - t * 1.4, c = Math.cos(ph); posisi(s, t, a); o.position.set(a.x + Math.sin(k * 7) * 1.5, Math.max(-1, 0.1 + Math.abs(c) * 0.8 * (Math.abs(a.y) < 1 ? 1 : 0)), a.z); o.scale.setScalar(Math.abs(a.y) < 1 ? 0.6 + Math.random() * 0.3 : 0.001); o.rotation.set(t, k, 0); o.updateMatrix(); ciprat.setMatrixAt(k, o.matrix); }
+    ciprat.instanceMatrix.needsUpdate = true;
+  };
+  g.rotation.y = Math.PI / 2 - 0.3;   // sirah ngadhep pantai, buntut nang tengah segoro
+  g.userData.obah(0);
+  return g;
+}
 // ---------------------------------------------------------------- MAKHLUK HUTAN LARANGAN (fiktif & lucu): pocong, kuntilanak, tengkorak, macan, serigala, ula
 // saben makhluk = VB (sithik draw call), animasi mung obah grup (lompat, ngambang, mondar-mandir). Ngarep = +z.
 const JENIS_MAKHLUK = ['pocong', 'kuntilanak', 'tengkorak', 'macan', 'serigala', 'ula'];
@@ -2366,6 +2425,7 @@ export function createWorld(canvas, { onPick, onDekat, onMakhluk, manual = false
 
   const statik = new THREE.Group(); scene.add(statik);
   const bangunanG = new THREE.Group(); scene.add(bangunanG);
+  const nagaG = gaweNaga(); scene.add(nagaG);   // easter egg nogo segoro
   const tickBangunan = [];   // bagean bangunan sing gerak (mis. palang otomatis): o.userData.tick(t)
   const charsG = new THREE.Group(); scene.add(charsG);
   const awanG = new THREE.Group(); scene.add(awanG);
@@ -2884,7 +2944,7 @@ export function createWorld(canvas, { onPick, onDekat, onMakhluk, manual = false
     const rc = canvas.getBoundingClientRect();
     ptr.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);
-    const hits = ray.intersectObjects([charsG, bangunanG], true);
+    const hits = ray.intersectObjects([charsG, bangunanG, nagaG], true);
     for (const h of hits) {
       if (h.object.userData.pickList && h.instanceId != null) { const o = h.object.userData.pickList[h.instanceId]; onPick && onPick(o.userData.pick, o); return; }
       let o = h.object;
@@ -3104,6 +3164,7 @@ export function createWorld(canvas, { onPick, onDekat, onMakhluk, manual = false
   function langkah(dt, t, kameraManual) {
     for (const c of chars) { stepChar(c, dt, t); if (c.g.userData.tick) c.g.userData.tick(t); }
     for (const o of tickBangunan) o.userData.tick(t);
+    nagaG.userData.obah(t);
     waktuKini = t;
     if (pemain) { stepPemain(dt, t); if (pemain.mudun > 0) { pemain.mudun = Math.max(0, pemain.mudun - dt * 5); pemain.g.position.y = pemain.mudun; } }
     stepTamu(dt, t);
