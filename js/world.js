@@ -352,7 +352,7 @@ for (const h of JALAN_BARU.filter(j => j[1] === j[3])) for (const v of JALAN_BAR
 }
 // DALAN AKSES: saben bangunan/lahan sing nang tengah sawah oleh dalan cilik teko lawang ngarep (+z sakwise diputer) lurus nganti dalan paling cedak
 const AKSES_DINAMIS = [];
-const AKSES_LEWATI = ['apartemen', 'komplekapt', 'baliho', 'tuguemas', 'rumah', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tugu', 'warung', 'posronda', 'perumahan'];
+const AKSES_LEWATI = ['apartemen', 'komplekapt', 'tugudarjo', 'baliho', 'tuguemas', 'rumah', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tugu', 'warung', 'posronda', 'perumahan'];
 function gaweAkses(footprints) {
   AKSES_DINAMIS.length = 0;
   const seg = [...JALAN_ASLI.flatMap(j => j.p.slice(1).map((q, k) => [j.p[k], q])), ...JALAN_BARU.map(j => [[j[0], j[1]], [j[2], j[3]]])];
@@ -1138,6 +1138,29 @@ export const TIPE = {
     v.box(31, 0.14, zb, 20, 0.35, 12, PUTIH);
     tambah(new THREE.BoxGeometry(18, 0.1, 10), new THREE.MeshStandardMaterial({ color: '#35c4f0', roughness: 0.05, metalness: 0.2, emissive: '#0a4a66', emissiveIntensity: 0.3 }), 31, 0.46, zb);
     for (let k = 0; k < 4; k++) v.box(23 + k * 5, 0.5, zb - 7.2, 1.2, 0.3, 2.2, '#ffffff');
+  } },
+  tugudarjo: { label: 'Tugu Cak Darjo', w: 18, d: 18, build(v, b, ex) {   // patung Cak Darjo (makeCakDarjo, ukuran ×3,4) nang dhuwur umpak granit + plakat emas; depan = +z
+    const MARMER = '#f2eee6', GRANIT = '#16324f', EMAS = '#d9aa2b', U = 4.6, UH = 4.2;
+    v.bola(0, 0, 0, 18, 0.2, 18, '#e3dccd').bola(0, 0.2, 0, 16, 0.3, 16, '#6fb35a');                  // plataran + taman bunder
+    for (const [w, y] of [[10.4, 0.2], [8.8, 0.55], [7.2, 0.9]]) v.box(0, y, 0, w, 0.35, w, MARMER);   // undak-undakan
+    v.box(0, 1.25, 0, U + 0.6, 0.4, U + 0.6, EMAS).box(0, 1.65, 0, U, UH, U, GRANIT).box(0, 1.65 + UH, 0, U + 0.5, 0.35, U + 0.5, EMAS).box(0, 2.0 + UH, 0, U, 0.25, U, MARMER);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) v.box(sx * U / 2, 1.65, sz * U / 2, 0.22, UH, 0.22, EMAS);
+    for (const [x, z] of [[-6.5, 6.5], [6.5, 6.5], [-6.5, -6.5], [6.5, -6.5]]) v.box(x, 0.2, z, 0.5, 0.5, 0.5, '#2b2f36').bola(x, 0.7, z, 0.55, 0.4, 0.55, 'lamp');
+    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; v.bola(Math.sin(a) * 7.2, 0.5, Math.cos(a) * 7.2, 1, 0.75, 1, k % 2 ? '#e76f8a' : '#ffd166'); }
+    // PATUNG: Cak Darjo resmi (satu sumber), ngadeg nang umpak, tangan tengen melambai
+    const ch = makeCakDarjo(); ch.scale.setScalar(3.4); ch.position.set(0, 2.25 + UH, 0);
+    ch.userData.ekspresi && ch.userData.ekspresi('senang');
+    const tangan = (ch.userData.anim && ch.userData.anim.arms || []).find(a => a.position.x > 0); if (tangan) tangan.rotation.z = 2.5;
+    ch.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    ex.push(ch);
+    // lampu sorot patung (ora nggawe bayangan ben entheng)
+    const sorot = new THREE.SpotLight('#fff1d6', 160, 30, 0.42, 0.6, 1.6); sorot.position.set(0, 1.2, 9); sorot.target.position.set(0, 9.5, 0); ex.push(sorot, sorot.target);
+    // PLAKAT (ngarep) + jeneng nang sisih liyane
+    const zf = U / 2 + 0.03;
+    const p1 = signMesh(b.judulPlakat || 'CAK DARJO', 4.0, 1.0, GRANIT, '#ffd166'); p1.position.set(0, 4.75, zf); ex.push(p1);
+    const p2 = signMesh(b.ket || 'Pencipta Sidoarjo Digital No. 1', 4.0, 0.62, EMAS, GRANIT); p2.position.set(0, 3.85, zf); ex.push(p2);
+    const p3 = signMesh('🏙️ SIDOARJOVERSE', 3.2, 0.45, GRANIT, '#ffffff'); p3.position.set(0, 2.4, zf); ex.push(p3);
+    for (const ry of [Math.PI / 2, -Math.PI / 2, Math.PI]) { const ps = signMesh('CAK DARJO', 4.0, 1.0, GRANIT, '#ffd166'); ps.position.set(Math.sin(ry) * zf, 4.75, Math.cos(ry) * zf); ps.rotation.y = ry; ex.push(ps); }
   } },
   tuguplakat: { label: 'Tugu Cilik + Plakat', w: 10, d: 10, build(v, b, ex) {   // tugu cilik putih-ijo + pucuk emas + plakat penyumbang (b.ket) nang ngarep; depan = +z
     const PUTIH = '#f4efe4', IJO = '#2f7d5b', EMAS = '#d9aa2b';
@@ -2430,7 +2453,7 @@ export function createWorld(canvas, { onPick, onDekat, manual = false } = {}) {
       const rot = ((+b.rot || 0) % 360) * Math.PI / 180;
       const quarter = Math.round((+b.rot || 0) / 90) % 2 !== 0;
       const w = quarter ? T.d : T.w, d = quarter ? T.w : T.d;
-      fps.push({ x: +b.x, z: +b.z, w, d, b, lewat: b.status === 'lahan' || ['alunalun', 'alunalunsda', 'lapangan', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tamanpenghargaan', 'festivalmitra', 'tugu', 'baliho', 'tuguemas', 'komplekapt'].includes(b.tipe) });
+      fps.push({ x: +b.x, z: +b.z, w, d, b, lewat: b.status === 'lahan' || ['alunalun', 'alunalunsda', 'lapangan', 'gapura', 'gapuramegah', 'pohonbesar', 'tuguplakat', 'tamanpenghargaan', 'festivalmitra', 'tugu', 'baliho', 'tuguemas', 'komplekapt', 'tugudarjo'].includes(b.tipe) });
       const holder = new THREE.Group();
       holder.position.set(+b.x, 0, +b.z);
       holder.userData.pick = { jenis: 'bangunan', data: b };

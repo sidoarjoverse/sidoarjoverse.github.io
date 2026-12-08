@@ -245,6 +245,9 @@ function kartuBangunan(b) {
     <div class="ktp-acts" style="justify-content:flex-start"><button class="btn oren" id="btnMancing">🎣 Mancing saiki</button></div>`;
   if (b.tipe === 'apartemen' && b.status === 'selesai') return kartuApartemen(b);
   if (b.tipe === 'komplekapt' && b.status === 'selesai') return kartuKomplek(b);
+  if (b.tipe === 'tugudarjo' && b.status === 'selesai') return `<div class="lab" style="color:#b8860b;font-weight:800;font-size:12px">🗿 TUGU CAK DARJO</div><h3>${esc(b.nama)}</h3>
+    <p style="font-size:15px;line-height:1.5"><b>Cak Darjo</b> · ${esc(b.ket || 'Pencipta Sidoarjo Digital No. 1')} 👋 Wong sing pertama kali nyambut warga anyar nang SidoarjoVerse. Kutha iki dibangun teko komen-komen kalian, rek!</p>
+    <div class="meta">📸 Foto nang ngarep tugu, upload, terus tag <b>@sidoarjoverse</b></div>`;
   if (b.huni && b.status === 'selesai') return kartuRumah(b);
   if (b.papan) return `<div class="lab" style="color:var(--teal2);font-weight:800;font-size:12px">📌 PAPAN PENGUMUMAN</div><h3>${esc(b.nama)}</h3><p style="white-space:pre-line;font-size:15px;line-height:1.5">${esc(b.ket)}</p>`;
   const p = b.status === 'selesai' ? 100 : (+b.progres || 0);
