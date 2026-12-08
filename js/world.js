@@ -1077,7 +1077,7 @@ export const TIPE = {
     const s3 = signMesh('🏢 ' + LT * (+b.unit || 20) + ' UNIT', 4.6, 0.9, AKS, '#10161d'); s3.position.set(0, 4.42, 14.92); ex.push(s3);
   } },
   komplekapt: { label: 'Komplek Apartemen (aspal + gerbang + fasum)', w: 78, d: 108, build(v, b, ex) {   // lahan aspal kabeh: boulevard tengah, gerbang futuristik + pos satpam + 2 palang otomatis (depan = +z), fasum: puskesmas, gym, taman + air mancur, balai, lapangan basket, kolam renang
-    const W = 78, D = 108, AS = '#3b3f46', TROT = '#c9ced6', PUTIH = '#f3f5f7', AKS = '#19c3d6';
+    const W = 78, D = 108, AS = '#6e6b67', TROT = '#d8d0bf', PUTIH = '#f3f5f7', AKS = '#19c3d6';
     const neon = new THREE.MeshStandardMaterial({ color: AKS, emissive: AKS, emissiveIntensity: 0.7, roughness: 0.4 });
     const putih = new THREE.MeshStandardMaterial({ color: PUTIH, roughness: 0.45 });
     const tambah = (geo, m, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; ex.push(o); return o; };
@@ -1085,6 +1085,9 @@ export const TIPE = {
     for (const sx of [-W / 2 + 1, W / 2 - 1]) v.box(sx, 0.14, 0, 2, 0.12, D, TROT);              // trotoar pinggir
     v.box(0, 0.14, -D / 2 + 1, W, 0.12, 2, TROT);
     for (const sx of [-7, 7]) v.box(sx, 0.14, 4, 0.5, 0.14, D - 10, TROT);                        // kerb boulevard
+    // dalan mlebu: aspal teko gerbang nganti dalan gedhe nang ngarep (b.apron meter, default 6) + trotoar dipotong
+    const AP = Math.max(0, Math.min(40, b.apron ?? 6));
+    if (AP) { v.box(0, 0, D / 2 + AP / 2, 11, 0.15, AP, AS); for (const sx of [-5.75, 5.75]) v.box(sx, 0, D / 2 + AP / 2, 0.5, 0.2, AP, TROT); for (let z = D / 2 + 1; z < D / 2 + AP - 0.5; z += 2.2) v.box(0, 0.152, z, 0.14, 0.01, 1.1, '#f1f1f1'); }
     for (let z = D / 2 - 6; z > -6; z -= 5) v.box(0, 0.145, z, 0.22, 0.02, 2.4, '#f2f2f2');      // marka tengah
     for (let z = D / 2 - 10; z > -4; z -= 12) { v.box(-7.6, 0.26, z, 0.2, 5.2, 0.2, '#2b2f36').bola(-7.6, 5.4, z, 0.6, 0.3, 0.6, 'lamp'); v.box(7.6, 0.26, z, 0.2, 5.2, 0.2, '#2b2f36').bola(7.6, 5.4, z, 0.6, 0.3, 0.6, 'lamp'); }
     // pager futuristik: tembok putih cendhek + kaca, bolong nang gerbang
