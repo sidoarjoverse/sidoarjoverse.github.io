@@ -399,7 +399,7 @@ export async function penghuni(kodeSaya, paksa) {
     let rows = null;
     if (!paksa) { try { const c = JSON.parse(localStorage.getItem(KEY_PENGHUNI) || 'null'); if (c && Date.now() - c.t < 15 * 60e3) rows = c.rows; } catch (_) {} }
     if (!rows) {
-      rows = (await rest('/rest/v1/penghuni?select=rumah_id,nama')).map(r => [r.rumah_id, r.nama]);
+      rows = (await rest('/rest/v1/penghuni?rumah_id=like.rmh-*&select=rumah_id,nama')).map(r => [r.rumah_id, r.nama]);
       try { localStorage.setItem(KEY_PENGHUNI, JSON.stringify({ t: Date.now(), rows })); } catch (_) {}
     }
     const out = Object.fromEntries(rows.map(([id, nama]) => [id, { nama }]));
@@ -433,6 +433,28 @@ export async function tinggalkanRumah(kode, pin) {
   if (!DEMO) return rest('/rest/v1/rpc/tinggalkan_rumah', { method: 'POST', body: JSON.stringify({ p_kode: kode, p_pin: pin }) });
   const r = rumahDemo(); for (const id of Object.keys(r)) if (r[id].kode === kode) delete r[id];
   localStorage.setItem(KEY_RUMAH, JSON.stringify(r)); return { ok: true };
+}
+// ---------- APARTEMEN (07-apartemen.sql) ----------
+// unit: "apt-A-12-05" (menara apt-A, lantai 12, unit 5). Penghuni per menara diambil saat kartunya dibuka (maks 500 baris).
+export const idUnit = (menara, lt, no) => `${menara}-${String(lt).padStart(2, '0')}-${String(no).padStart(2, '0')}`;
+export async function unitApartemen(menaraId) {
+  if (DEMO) { const r = rumahDemo(), ws = wargaDemo(), out = {}; for (const [id, x] of Object.entries(r)) if (id.startsWith(menaraId + '-')) { const w = ws.find(w => w.kode === x.kode); out[id] = { nama: w ? w.nama : 'Warga' }; } return out; }
+  try {
+    const rows = await rest(`/rest/v1/penghuni?rumah_id=like.${encodeURIComponent(menaraId)}-*&select=rumah_id,nama&limit=1000`);
+    return Object.fromEntries((rows || []).map(r => [r.rumah_id, { nama: r.nama }]));
+  } catch (e) { if (/penghuni|404|PGRST/i.test(e.message)) return null; throw e; }
+}
+export async function tempatiUnit(kode, pin, unitId) {
+  kode = (kode || '').trim().toUpperCase(); pin = (pin || '').trim().toUpperCase();
+  if (!DEMO) return rest('/rest/v1/rpc/tempati_unit', { method: 'POST', body: JSON.stringify({ p_kode: kode, p_pin: pin, p_unit: unitId }) });
+  const w = wargaDemo().find(x => x.kode === kode);
+  if (!w || w.pin !== pin) throw new Error('KTP tidak dikenali. Tempati unit dari HP tempat KTP-mu dibuat.');
+  const r = rumahDemo();
+  if (r[unitId] && r[unitId].kode !== kode) throw new Error('Unit ini sudah ditempati warga lain.');
+  for (const id of Object.keys(r)) if (r[id].kode === kode) delete r[id];
+  r[unitId] = { kode, sejak: new Date().toISOString() };
+  localStorage.setItem(KEY_RUMAH, JSON.stringify(r));
+  return { ok: true, rumah: unitId };
 }
 // KTP lama (sebelum ada PIN): ambil PIN satu kali dari HP pemiliknya
 export async function klaimPin(kode) {

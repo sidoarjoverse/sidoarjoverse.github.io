@@ -1022,6 +1022,33 @@ export const TIPE = {
       m.position.set(0, Y0 + 0.4 + H / 2 - 0.4, z); m.rotation.y = ry; ex.push(m);
     }
   } },
+  apartemen: { label: 'Apartemen (menara)', w: 26, d: 26, build(v, b, ex) {   // menara apartemen: podium lobi + b.lantai (25) lantai × b.unit (20) unit; papan jeneng nang pucuk; depan = +z
+    const LT = Math.max(5, Math.min(40, +b.lantai || 25)), TL = 2.6, Y0 = 6.3, W = 18, H = LT * TL;
+    const PAL = [['#f3ede2', '#2f6f91'], ['#efe6f3', '#7a4f9a'], ['#e8f1ea', '#2f7d5b'], ['#f6ebdf', '#c4622d']];
+    const [DND, AKS] = PAL[((String(b.id || '').charCodeAt(4) || 65) - 65) % PAL.length];
+    v.box(0, 0, 0, 26, 0.3, 26, '#d9d2c3');                                              // pelataran
+    v.box(0, 0.3, 0, 22, 6, 22, '#e7e1d6').box(0, 6.0, 0, 23, 0.3, 23, AKS);              // podium lobi
+    v.box(0, 0.3, 11.05, 8, 4.2, 0.12, 'win').box(0, 4.6, 12.2, 10, 0.3, 2.6, AKS);       // lawang kaca + kanopi
+    for (const sx of [-4.6, 4.6]) v.box(sx, 0.3, 13.2, 0.3, 4.3, 0.3, '#5b6168');
+    for (const sx of [-8, 8]) v.box(sx, 0.3, 11.1, 4.6, 3.2, 0.1, 'win');
+    v.box(0, Y0, 0, W, H, W, DND);                                                         // badan menara
+    for (let k = 0; k < LT; k++) {
+      const y = Y0 + k * TL;
+      v.box(0, y + TL - 0.18, 0, W + 0.5, 0.18, W + 0.5, '#d4ccbd');                       // plat lantai
+      for (let n = 0; n < 5; n++) { const o = -7 + n * 3.5;
+        v.box(o, y + 0.6, W / 2 + 0.02, 2.2, 1.5, 0.08, 'win').box(o, y + 0.6, -W / 2 - 0.02, 2.2, 1.5, 0.08, 'win')
+         .box(W / 2 + 0.02, y + 0.6, o, 0.08, 1.5, 2.2, 'win').box(-W / 2 - 0.02, y + 0.6, o, 0.08, 1.5, 2.2, 'win');
+      }
+      if (k % 2 === 0) v.box(0, y + 0.02, W / 2 + 0.6, 14, 0.12, 1.2, AKS);                 // balkon ngarep
+    }
+    for (const sx of [-W / 2, W / 2]) for (const sz of [-W / 2, W / 2]) v.box(sx, Y0, sz, 0.7, H + 0.6, 0.7, AKS);   // pilar pojok
+    v.box(0, Y0 + H, 0, W + 0.8, 0.6, W + 0.8, AKS).box(-4, Y0 + H + 0.6, -3, 5, 2.2, 5, '#c9c3b6').box(5, Y0 + H + 0.6, 4, 3, 1.4, 3, '#9aa3ab');
+    for (const [x, z] of [[-W / 2 + 0.6, -W / 2 + 0.6], [W / 2 - 0.6, W / 2 - 0.6], [W / 2 - 0.6, -W / 2 + 0.6], [-W / 2 + 0.6, W / 2 - 0.6]]) v.bola(x, Y0 + H + 0.6, z, 0.5, 0.5, 0.5, '#ff5a4d');
+    const nama = (b.nama || 'APARTEMEN').toUpperCase();
+    const s1 = signMesh(nama, 15, 2.2, AKS, '#ffffff'); s1.position.set(0, Y0 + H - 2.2, W / 2 + 0.3); ex.push(s1);
+    const s2 = signMesh(nama, 15, 2.2, AKS, '#ffffff'); s2.position.set(0, Y0 + H - 2.2, -W / 2 - 0.3); s2.rotation.y = Math.PI; ex.push(s2);
+    const s3 = signMesh('🏢 ' + LT * (+b.unit || 20) + ' UNIT · TEMPATI GRATIS', 9, 1.1, '#ffd166', '#3d2a00'); s3.position.set(0, 5.0, 13.55); ex.push(s3);
+  } },
   tuguplakat: { label: 'Tugu Cilik + Plakat', w: 10, d: 10, build(v, b, ex) {   // tugu cilik putih-ijo + pucuk emas + plakat penyumbang (b.ket) nang ngarep; depan = +z
     const PUTIH = '#f4efe4', IJO = '#2f7d5b', EMAS = '#d9aa2b';
     v.box(0, 0, 0, 10, 0.3, 10, '#ddd3c0').bola(0, 0.3, 0, 9, 0.3, 9, '#6fb35a');

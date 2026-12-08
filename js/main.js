@@ -122,8 +122,67 @@ async function masukRumah(b) {
   } });
   bukaRumah({ rumah: b, p, aksi });
 }
+// ---------- APARTEMEN: 1 menara = b.lantai × b.unit unit, unit "apt-A-12-05"; data penghuni diambil saat kartu dibuka
+const ukuranApt = b => [Math.max(5, Math.min(40, +b.lantai || 25)), Math.max(1, Math.min(40, +b.unit || 20))];
+const nomorUnit = id => { const m = /-(\d{2})-(\d{2})$/.exec(id || ''); return m ? `Lantai ${+m[1]} · Unit ${m[2]}` : id; };
+function kartuApartemen(b) {
+  const [LT, UN] = ukuranApt(b);
+  return `<div class="lab" style="color:#2f6f91;font-weight:800;font-size:12px">🏢 APARTEMEN WARGA</div><h3>${esc(b.nama)}</h3>
+    <div class="meta">${LT} lantai × ${UN} unit = <b>${LT * UN} unit</b> · gratis gawe warga sing durung oleh omah 🔑</div>
+    <div id="aptIsi"><div class="meta">⏳ Ngecek unit kosong…</div></div><p class="err" id="rumahErr"></p>`;
+}
+async function isiApartemen(b, lantaiPilih) {
+  const box = $('aptIsi'); if (!box) return;
+  const [LT, UN] = ukuranApt(b);
+  let isi; try { isi = await D.unitApartemen(b.id); } catch (e) { box.innerHTML = `<div class="meta">⚠️ ${esc(e.message)}</div>`; return; }
+  if (!$('aptIsi') || $('aptIsi') !== box) return;
+  if (!isi) { box.innerHTML = '<div class="meta">🚧 Apartemen sik disiapno, sedhela maneh iso ditempati.</div>'; return; }
+  const kodeKu = saya && saya.kode;
+  const unitku = kodeKu && Object.entries(penghuniMap || {}).find(([id, x]) => x.kode === kodeKu && id.startsWith(b.id + '-'));
+  const omahLiyane = kodeKu && !unitku && Object.entries(penghuniMap || {}).find(([, x]) => x.kode === kodeKu);
+  if (unitku) isi[unitku[0]] = Object.assign({}, isi[unitku[0]], unitku[1]);
+  const terisi = Object.keys(isi).length, pct = Math.round(terisi / (LT * UN) * 100);
+  const kosongLt = lt => { let n = 0; for (let u = 1; u <= UN; u++) if (!isi[D.idUnit(b.id, lt, u)]) n++; return n; };
+  if (!lantaiPilih) { lantaiPilih = unitku ? +unitku[0].split('-').slice(-2)[0] : 0; if (!lantaiPilih) for (let lt = 1; lt <= LT && !lantaiPilih; lt++) if (kosongLt(lt)) lantaiPilih = lt; lantaiPilih ||= 1; }
+  let h = `<div class="bar"><i style="width:${pct}%"></i></div><div class="meta">Terisi <b>${terisi}</b> / ${LT * UN} unit (${pct}%)</div>`;
+  if (unitku) h += `<div class="meta" style="margin-top:6px">⭐ Unitmu: <b>${nomorUnit(unitku[0])}</b></div><div class="ktp-acts" style="justify-content:flex-start"><button class="btn oren" data-unit="${unitku[0]}">🚪 Masuk unitku</button></div>`;
+  else if (!saya) h += '<div class="ktp-acts" style="justify-content:flex-start"><button class="btn oren" id="btnBikinKtp">🪪 Bikin KTP dulu, terus pilih unit</button></div>';
+  else h += `<div class="meta" style="margin-top:6px">👇 Pilih lantai, terus klik unit sing <b>🔑 kosong</b>${omahLiyane ? ' (rumahmu sing lawas otomatis ditinggal)' : ''}</div>`;
+  h += '<div style="display:flex;gap:4px;overflow-x:auto;padding:6px 0 4px">';
+  for (let lt = 1; lt <= LT; lt++) { const k = kosongLt(lt); h += `<button type="button" data-lt="${lt}" style="flex:0 0 auto;min-width:44px;padding:4px 6px;border-radius:10px;border:2px solid ${lt === lantaiPilih ? '#2f6f91' : '#0001'};background:${lt === lantaiPilih ? '#2f6f91' : k ? '#fff' : '#eee'};color:${lt === lantaiPilih ? '#fff' : '#223'};font:700 12px system-ui;line-height:1.15">Lt ${lt}<br><small style="font-weight:600;opacity:.8">${k ? k + ' 🔑' : 'penuh'}</small></button>`; }
+  h += `</div><div class="meta"><b>Lantai ${lantaiPilih}</b></div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:4px">`;
+  for (let u = 1; u <= UN; u++) {
+    const id = D.idUnit(b.id, lantaiPilih, u), x = isi[id], mine = unitku && unitku[0] === id;
+    h += `<button type="button" data-unit="${id}" title="${x ? esc(x.nama) : 'Unit kosong'}" style="padding:5px 2px;border-radius:9px;border:1px solid #0002;background:${mine ? '#ffd166' : x ? '#dfe9f1' : '#e8f6ec'};font:600 11px system-ui;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer">${String(u).padStart(2, '0')}<br>${mine ? '⭐ Unitmu' : x ? '👤 ' + esc(String(x.nama).split(' ')[0]) : '🔑 kosong'}</button>`;
+  }
+  box.innerHTML = h + '</div>';
+  box.querySelectorAll('[data-lt]').forEach(el => el.onclick = () => isiApartemen(b, +el.dataset.lt));
+  { const sel = box.querySelector(`[data-lt="${lantaiPilih}"]`); if (sel) sel.parentElement.scrollLeft = sel.offsetLeft - sel.parentElement.offsetLeft - 60; }
+  const bk = $('btnBikinKtp'); if (bk) bk.onclick = () => buka('ktp');
+  box.querySelectorAll('[data-unit]').forEach(el => el.onclick = async () => {
+    const id = el.dataset.unit, x = isi[id];
+    if (x) return masukUnit(b, id, x);
+    if (!saya) return buka('ktp');
+    if (!confirm(`Tempati ${nomorUnit(id)} nang ${b.nama}?${omahLiyane ? '\nRumahmu sing lawas bakal ditinggal.' : ''}`)) return;
+    const err = $('rumahErr') || { textContent: '' };
+    if (!pinSaya) { err.textContent = 'Unit hanya bisa ditempati dari HP tempat KTP-mu dibuat.'; return; }
+    try { el.disabled = true; el.textContent = '⏳'; await D.tempatiUnit(kodeSaya, pinSaya, id); await muatPenghuni(true); isiApartemen(b, lantaiPilih); }
+    catch (e) { err.textContent = '⚠️ ' + e.message; el.disabled = false; isiApartemen(b, lantaiPilih); }
+  });
+}
+async function masukUnit(b, id, x) {
+  let p = Object.assign({}, x);
+  if (!p.pekerjaan) { try { const d = await D.detailPenghuni(id); if (d) Object.assign(p, d); } catch (_) {} }
+  p.pekerjaan ||= 'Warga'; p.kecamatan ||= '-';
+  const mine = saya && p.kode === saya.kode, aksi = [];
+  if (mine) aksi.push({ label: 'Tinggalkan unit', kelas: 'ghost', onClick: async t => {
+    if (!confirm('Tinggalkan unit iki? Unite dadi kosong lan iso ditempati warga liyane.')) return;
+    try { t.disabled = true; await D.tinggalkanRumah(kodeSaya, pinSaya); await muatPenghuni(true); tutupRumah(); isiApartemen(b); } catch (e) { t.textContent = '⚠️ ' + e.message; }
+  } });
+  bukaRumah({ rumah: { id, nama: `${b.nama} · ${nomorUnit(id)}` }, p, aksi });
+}
 async function muatPenghuni(paksa) {
-  if (!world || !(kota.bangunan || []).some(b => b.huni)) return;
+  if (!world || !(kota.bangunan || []).some(b => b.huni || b.tipe === 'apartemen')) return;
   try { const m = await D.penghuni(kodeSaya, paksa); const sk = JSON.stringify(m); if (paksa || sk !== muatPenghuni.sidik) { muatPenghuni.sidik = sk; penghuniMap = m; world.setPenghuni(m || {}, kodeSaya); } } catch (e) { console.warn('penghuni', e); }
 }
 // toko mitra: tombol Google Maps toko asli + chat WhatsApp (data ikut kota JSON, tanpa kuota Supabase tambahan)
@@ -176,6 +235,7 @@ function kartuBangunan(b) {
   if (b.tipe === 'kolampancing' && b.status === 'selesai') return `<div class="lab" style="color:var(--teal2);font-weight:800;font-size:12px">🎣 KOLAM PANCING</div><h3>${esc(b.nama)}</h3>
     <p style="font-size:15px;line-height:1.5">Mancing gratis! Oleh iwak reno-reno: bandeng, lele, gurami, koi emas... sopo ngerti oleh <b>hiu</b> 😱</p>
     <div class="ktp-acts" style="justify-content:flex-start"><button class="btn oren" id="btnMancing">🎣 Mancing saiki</button></div>`;
+  if (b.tipe === 'apartemen' && b.status === 'selesai') return kartuApartemen(b);
   if (b.huni && b.status === 'selesai') return kartuRumah(b);
   if (b.papan) return `<div class="lab" style="color:var(--teal2);font-weight:800;font-size:12px">📌 PAPAN PENGUMUMAN</div><h3>${esc(b.nama)}</h3><p style="white-space:pre-line;font-size:15px;line-height:1.5">${esc(b.ket)}</p>`;
   const p = b.status === 'selesai' ? 100 : (+b.progres || 0);
@@ -222,6 +282,7 @@ function onPick(p, obj) {
   { const bmu = $('btnMuseum'); if (bmu) bmu.onclick = () => { tutupCard(); bukaMuseum({ museum: p.data, saya, pin: pinSaya }); }; const bbp = $('btnBukuPuisi'); if (bbp) bbp.onclick = () => { tutupCard(); bukaBukuPuisi({ saya, pin: pinSaya }); }; }
   { const bmc = $('btnMancing'); if (bmc) bmc.onclick = () => { tutupCard(); bukaMancing({ nama: saya && saya.nama }); }; }
   { const bpn = $('btnPenalti'); if (bpn) bpn.onclick = () => { tutupCard(); bukaPenalti({ saya, pin: pinSaya }); }; }
+  if (p.jenis === 'bangunan' && p.data.tipe === 'apartemen' && p.data.status === 'selesai') isiApartemen(p.data);
   if (p.jenis === 'bangunan' && p.data.huni) {
     const bm = $('btnMasuk'); if (bm) bm.onclick = () => masukRumah(p.data);
     const ph = p.data.penghuni;   // detail penghuni diambil saat kartu dibuka (hemat kuota)

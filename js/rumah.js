@@ -61,7 +61,7 @@ export function adeganRumah(rumah, p) {
   const r = rng(rumah.id || 'rumah');
   const room = ruangan(rumah, r); room.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(room);
   // papan nama di dinding belakang
-  const papan = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.62), new THREE.MeshBasicMaterial({ map: teksPapan(p ? `Rumah ${p.nama}` : 'Rumah Kosong', rumah.nama || '') }));
+  const papan = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.62), new THREE.MeshBasicMaterial({ map: teksPapan(p ? `${/^apt-/.test(rumah.id || '') ? 'Unit' : 'Rumah'} ${p.nama}` : 'Kosong', rumah.nama || '') }));
   papan.position.set(-0.2, 1.75, -3.15); scene.add(papan);
   // penghuni
   let ch = null, tangan = null;
@@ -84,7 +84,8 @@ export function tutupRumah() { if (aktif) aktif(); }
 export function bukaRumah({ rumah, p, aksi = [] }) {
   tutupRumah();
   const el = document.createElement('div'); el.className = 'rumah-modal';
-  const judul = p ? `🏠 Rumah ${p.nama}` : '🔑 Rumah kosong';
+  const unit = /^apt-/.test(rumah.id || ''), jenis = unit ? 'Unit' : 'Rumah';
+  const judul = p ? `${unit ? '🏢' : '🏠'} ${jenis} ${p.nama}` : `🔑 ${jenis} kosong`;
   el.innerHTML = `<div class="rumah-kotak"><div class="rumah-atas"><div><b>${judul.replace(/</g, '&lt;')}</b><small>${(rumah.nama || '').replace(/</g, '&lt;')}${p ? ` · ${p.pekerjaan} · Kec. ${p.kecamatan}`.replace(/</g, '&lt;') : ''}</small></div>
     <button type="button" class="rumah-x" aria-label="Keluar">✕</button></div><canvas class="rumah-cv"></canvas><div class="rumah-aksi"></div></div>`;
   document.body.appendChild(el);
