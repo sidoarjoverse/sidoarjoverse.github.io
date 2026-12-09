@@ -2,7 +2,7 @@
 // Semua adegan dibaca dari naskah.json (kamera, pose, stiker, efek suara per baris).
 // Pakai: video.html?dir=video/<nama>&skala=1.5
 import * as THREE from 'three';
-import { VB, signMesh, createWorld, OPSI_DUNIA, WISATA_LUMPUR, makeCakDarjo, makeAyam, buatAkuarium, makeCharUmum, rng, REL, haluskan } from './world.js';
+import { VB, signMesh, createWorld, OPSI_DUNIA, WISATA_LUMPUR, makeCakDarjo, makeAyam, buatAkuarium, makeCharUmum, rng, REL, haluskan, gaweMotor } from './world.js';
 import { adeganRumah } from './rumah.js';
 import { adeganSekolah } from './sekolah.js';
 import { adeganMuseum } from './museum.js';
@@ -242,7 +242,7 @@ if (kamu) { pasang(kamu, TITIK_W.x, TITIK_W.z, 0.35); kamu._s = kamu.g.scale.x; 
 
 // label bangunan (bukan label warga) disembunyikan bila terlalu dekat kamera
 const labelBangunan = [];
-const kumpulLabel = () => { labelBangunan.length = 0; scene.traverse(o => { if (o.isSprite && o.material.blending !== THREE.AdditiveBlending && !world.karakter().some(ch => ch.g === o.parent)) labelBangunan.push(o); }); };
+const kumpulLabel = () => { labelBangunan.length = 0; scene.traverse(o => { if (o.isSprite && !o.userData.dudukLabel && o.material.blending !== THREE.AdditiveBlending && !world.karakter().some(ch => ch.g === o.parent)) labelBangunan.push(o); }); };
 kumpulLabel();
 
 // ---------- proyek perumahan (video): rumah tumbuh per baris, ganti model lama → baru, mobil gratis muncul
@@ -848,10 +848,50 @@ const BB = (() => {
     iB.instanceMatrix.needsUpdate = iS.instanceMatrix.needsUpdate = true;
   }, balPada };
 })();
+// ---- Cak Deny keturon nang meja (naskah "denyTuru": [x, z, ry]; baris "turu": true → katon)
+const TURU = (() => {
+  const P = NASKAH.denyTuru; if (!P) return null;
+  const g = new THREE.Group(); g.position.set(P[0], 0, P[1]); g.rotation.y = P[2] || 0; g.visible = false; scene.add(g);
+  const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 });
+  const kotak = (w, h, d, c, x, y, z, ry = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof c === 'string' ? M(c) : c); m.position.set(x, y + h / 2, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+  kotak(2.6, 0.08, 1.2, '#8a5a3c', 0, 1.2, 1.05); for (const [x, z] of [[-1.2, 0.55], [1.2, 0.55], [-1.2, 1.55], [1.2, 1.55]]) kotak(0.08, 1.2, 0.08, '#5a3a26', x, 0, z);
+  kotak(0.9, 0.04, 0.6, '#c9ccd2', -0.8, 1.28, 1.15, 0.4);
+  const lap = kotak(0.9, 0.6, 0.03, '#1b1f27', -0.93, 1.3, 1.45, 0.4); lap.rotation.x = 0.2;
+  const layar = kotak(0.82, 0.5, 0.01, new THREE.MeshBasicMaterial({ color: '#2f6fe0' }), -0.92, 1.34, 1.43, 0.4); layar.rotation.x = 0.2;
+  [[0.9, 0.9, '#f4f1ea', 0], [0.65, 1.3, '#e05a47', 0], [1.05, 1.25, '#5b8def', 1], [0.2, 1.4, '#f2c14e', 0], [0.4, 0.75, '#f4f1ea', 1]].forEach(([x, z, c, ambruk]) => {
+    const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.065, 0.22, 14), M(c)); gl.castShadow = true; gl.position.set(x, ambruk ? 1.37 : 1.39, z); if (ambruk) gl.rotation.set(0, x, Math.PI / 2); g.add(gl); });
+  for (const [x, z, r] of [[0.75, 1.45, 0.4], [-0.25, 1.4, -0.3]]) { kotak(0.4, 0.05, 0.3, '#e8d7b0', x, 1.28, z, r); kotak(0.34, 0.01, 0.24, '#f1ece0', x + 0.03, 1.33, z, r + 0.4); }
+  kotak(0.8, 0.08, 0.75, '#2b2f38', 0, 0.72, -0.1); kotak(0.8, 1.0, 0.08, '#2b2f38', 0, 0.8, -0.5); kotak(0.09, 0.72, 0.09, '#555', 0, 0, -0.1);
+  const deny = makeCharUmum({ kulit: '#e0ac69', baju: '#0f4c5c', celana: '#2b2d42', rambut: '#1a1a1a' }, { kaos: '#f6f4ef' });
+  deny.position.set(0, -0.08, -0.05); deny.rotation.x = 0.45; g.add(deny);
+  const A = deny.userData.anim; A.legs.forEach(l => l.rotation.set(-1.9, 0, 0)); A.arms[0].rotation.set(-1.75, 0, 0.5); A.arms[1].rotation.set(-1.75, 0, -0.5);
+  A.head.rotation.set(0.35, 0, 0.55); deny.userData.ekspresi('tidur');
+  const zz = [0, 1, 2].map(k => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d');
+    c.font = '900 110px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 12; c.strokeStyle = '#16324f'; c.strokeText('Z', 64, 68); c.fillStyle = '#ffffff'; c.fillText('Z', 64, 68);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false })); sp.userData.dudukLabel = true; g.add(sp); return sp; });
+  return { g, update(t) { zz.forEach((sp, k) => { const u = ((t * 0.45 + k / 3) % 1); sp.position.set(0.3 - u * 0.5 + Math.sin(u * 6 + k) * 0.12, 2.3 + u * 1.5, 0.6); sp.scale.setScalar(0.5 + u * 0.5); sp.material.opacity = Math.min(1, u * 4) * (1 - u); }); } };
+})();
+// ---- Cak Darjo numpak motor (baris "motor": true | "#warna", karo "aktor": {"darjo": [[x,z],...]})
+let MOTOR_V = null;
+function aturMotor(t, s, pd) {
+  if (s.motor && pd && !pd.inCar) {
+    if (!MOTOR_V) { MOTOR_V = gaweMotor(typeof s.motor === 'string' ? s.motor : '#e63946'); MOTOR_V.scale.setScalar(1.6); }
+    scene.add(MOTOR_V); const ry = pd.ry;
+    MOTOR_V.position.set(pd.x + Math.sin(ry) * 0.48, pd.y, pd.z + Math.cos(ry) * 0.48); MOTOR_V.rotation.set(0, ry, 0);
+    for (const r of MOTOR_V.userData.roda) r.rotation.x = pd.langkah / 0.58;
+    darjo.position.y = pd.y + 0.2 + (pd.gerak ? Math.sin(t * 30) * 0.012 : 0);
+    const a = darjo.userData.anim; a.legs.forEach(l => l.rotation.set(-1.15, 0, 0));
+    a.arms.forEach(l => l.rotation.set(-1.25, 0, (l.position.x > 0 ? 1 : -1) * 0.12));
+  } else if (MOTOR_V && MOTOR_V.parent) {
+    MOTOR_V.parent.remove(MOTOR_V); const a = darjo.userData.anim; a.legs.forEach(l => l.rotation.set(0, 0, 0));
+  }
+}
 // pasang Darjo/Deny miturut "aktor" (dipanggil sakwise posisi Darjo standar)
 function aturVlog(t, s, i) {
   if (BB) BB.update(t, s, i, !!s.malamGor);
+  if (TURU) { TURU.g.visible = !!s.turu; if (s.turu) TURU.update(t); }
   lampuVlog.intensity = 0;
+  if (!s.aktor) aturMotor(t, s, null);
   if (DENY && DENY.parent && !s.aktor) DENY.parent.remove(DENY);
   if (!s.aktor) return;
   const V2 = s.vlog || {}, modeKam = V2.mode, A = s.aktor;
@@ -868,7 +908,8 @@ function aturVlog(t, s, i) {
     return p;
   };
   const pd = pasang(darjo, 'darjo');
-  if (pd && !pd.inCar) {
+  aturMotor(t, s, pd);
+  if (pd && !pd.inCar && !s.motor) {
     if (pd.gerak && s.pose == null) { tangan.rotation.set(-Math.sin(pd.langkah * 2.2) * 0.4, tanganAwal.y, tanganAwal.z); if (tanganKiri) tanganKiri.rotation.x = Math.sin(pd.langkah * 2.2) * 0.4; }
     if (A.tunjuk != null && pd.fr >= A.tunjuk) tangan.rotation.set(-1.45, 0, -0.35);
     if (A.jingkrak) { tangan.rotation.set(0, 0, 2.7 + Math.sin(t * 10) * 0.2); if (tanganKiri) tanganKiri.rotation.set(0, 0, -2.7 - Math.sin(t * 10) * 0.2); }
