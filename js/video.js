@@ -1629,7 +1629,7 @@ window.video = {
     aturIwak(t); aturBleduk(t); aturKelas(t, s); aturPemancing(t, s); aturPenonton(t, s); aturHiu(t);
     const wp = wipePada(t, i); BOKEH.wipe(wp && !SHOT[i].dalam ? wp.u : null, wp && (wp.s.wipe === true ? 'cagak' : wp.s.wipe), wp ? (wp.s.wipeArah ?? 1) : 1);
     world.frame(Math.min(dt, 0.05) || 1 / FPS, t);
-    { const kb = Math.max(s.bokeh ?? NASKAH.bokeh ?? 0, wp ? 0.9 : 0);
+    { const kb = Math.max(s.bokeh ?? NASKAH.bokeh ?? 0, wp ? 0.6 : 0);
       if (kb > 0.01 && !(DALAM && SHOT[i].dalam)) BOKEH.terap(kb, jarakFokus(s)); }
     if (diDalam) {
       if (DALAM.knot) DALAM.knot.rotation.y = t * 0.4;
