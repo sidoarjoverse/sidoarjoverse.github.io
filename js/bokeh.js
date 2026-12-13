@@ -27,17 +27,17 @@ export function pasangBokeh(renderer, scene, camera) {
         return clamp(r * kuat * maks, 0., maks);
       }
       void main(){
-        float c0 = coc(jero(vUv));
+        float z0 = jero(vUv), c0 = coc(z0);
         vec3 acc = texture2D(tCol, vUv).rgb; float w = 1.;
-        const int N = 64; const float GA = 2.39996323;
+        const int N = 36; const float GA = 2.39996323;
         for (int k = 1; k < N; k++) {
           float fk = float(k), r = sqrt(fk / float(N)) * maks;
           vec2 o = vec2(cos(fk * GA), sin(fk * GA)) * r / res;
           vec2 uv = clamp(vUv + o, vec2(0.001), vec2(0.999));
-          float cs = coc(jero(uv));
+          float zs = jero(uv), cs = coc(zs);
           // sampel melu nek blur e dhewe tekan kene (latar ora "bocor" nang obyek sing tajam), utawa piksel iki blur
           float m = smoothstep(r - 1.5, r + 1.5, min(cs, c0 + 0.5 * cs)) ;
-          m = max(m, smoothstep(r - 1.5, r + 1.5, cs) * step(jero(uv), jero(vUv) - 0.5));   // obyek ngarep sing blur nutupi sing mburi
+          m = max(m, smoothstep(r - 1.5, r + 1.5, cs) * step(zs, z0 - 0.5));   // obyek ngarep sing blur nutupi sing mburi
           vec3 col = texture2D(tCol, uv).rgb;
           acc += col * m * (1. + dot(col, vec3(.3,.5,.2)) * 1.2); w += m * (1. + dot(col, vec3(.3,.5,.2)) * 1.2);   // titik padhang rodok kuat (bokeh bunder)
         }
