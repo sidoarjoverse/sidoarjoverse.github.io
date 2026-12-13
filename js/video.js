@@ -8,6 +8,7 @@ import { adeganSekolah } from './sekolah.js';
 import { adeganMuseum } from './museum.js';
 import { lebarkanRumah } from './data.js';
 import { lookFor } from './avatar.js';
+import { pasangBokeh } from './bokeh.js';
 
 const W = 720, H = 1280;
 const q = new URLSearchParams(location.search);
@@ -61,6 +62,26 @@ renderer.setPixelRatio(SKALA);
 renderer.setSize(W, H, false);
 camera.fov = 40; camera.aspect = W / H; camera.updateProjectionMatrix();
 
+// ---- BOKEH & WIPE: baris "bokeh": 0..1 (kuat blur, NASKAH.bokeh = default kabeh baris), "fokus": jarak meter (default: Cak Darjo / titik sing didelok kamera)
+//      "wipe": "cagak"|"wit"|"tembok"|"godhong" → transisi MLEBU baris iki: kamera lewat nang mburi obyek blur (kayak film), "wipeArah": 1|-1
+const BOKEH = pasangBokeh(renderer, scene, camera);
+let LIHAT = new THREE.Vector3();
+{ const la = camera.lookAt.bind(camera); camera.lookAt = (x, y, z) => { if (x && x.isVector3) LIHAT.copy(x); else LIHAT.set(x, y, z); la(x, y, z); }; }
+const WIPE_D = 0.38;
+function wipePada(t, i) {
+  if (SEG[i].wipe && t - mulai(i) < WIPE_D) return { u: (t - mulai(i)) / WIPE_D, s: SEG[i] };
+  if (i + 1 < n && SEG[i + 1].wipe && mulai(i + 1) - t < WIPE_D) return { u: -(mulai(i + 1) - t) / WIPE_D, s: SEG[i + 1] };
+  return null;
+}
+const _pf = new THREE.Vector3();
+function jarakFokus(s) {
+  if (s.fokus != null) return s.fokus;
+  if (darjo.parent === scene && darjo.visible && s.darjo !== 'tidak') {
+    darjo.getWorldPosition(_pf); _pf.y += 1.3; const d = _pf.distanceTo(camera.position); _pf.project(camera);
+    if (_pf.z < 1 && Math.abs(_pf.x) < 1.05 && Math.abs(_pf.y) < 1.05 && d < 60) return d;
+  }
+  return Math.max(1, LIHAT.distanceTo(camera.position));
+}
 const darjo = makeCakDarjo(NASKAH.darjoOpt || {});   // mis. {"helm": "#ffd166"} → Cak Darjo jadi mandor
 const senter = new THREE.SpotLight('#fff3d0', 0, 16, 0.32, 0.5, 1.2); senter.position.set(0.35, 1.25, 0.3); darjo.add(senter); darjo.add(senter.target); senter.target.position.set(0.2, 0.2, 6);
 const lampuDarjo = new THREE.PointLight('#ffe7c2', 0, 9, 1.4); lampuDarjo.position.set(0.9, 2.7, 3.4); scene.add(lampuDarjo);   // lampu muka Cak Darjo saat malam
@@ -1606,7 +1627,10 @@ window.video = {
     const nIsi = aturPenghuni(t); window._nIsi = nIsi;
     if (NASKAH.tanpaPapan && !s.papanRumah) scene.traverse(o => { if (o.userData && o.userData.papanRumah) o.userData.papanRumah.visible = false; });
     aturIwak(t); aturBleduk(t); aturKelas(t, s); aturPemancing(t, s); aturPenonton(t, s); aturHiu(t);
+    const wp = wipePada(t, i); BOKEH.wipe(wp && !SHOT[i].dalam ? wp.u : null, wp && (wp.s.wipe === true ? 'cagak' : wp.s.wipe), wp ? (wp.s.wipeArah ?? 1) : 1);
     world.frame(Math.min(dt, 0.05) || 1 / FPS, t);
+    { const kb = Math.max(s.bokeh ?? NASKAH.bokeh ?? 0, wp ? 0.9 : 0);
+      if (kb > 0.01 && !(DALAM && SHOT[i].dalam)) BOKEH.terap(kb, jarakFokus(s)); }
     if (diDalam) {
       if (DALAM.knot) DALAM.knot.rotation.y = t * 0.4;
       if (DALAM.ch) { DALAM.ch.position.y = Math.abs(Math.sin(t * 2.2)) * 0.02; if (DALAM.tangan) DALAM.tangan.rotation.z = t % 5 < 1.8 ? 2.4 + Math.sin(t * 12) * 0.35 : 0; }
