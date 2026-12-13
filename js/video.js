@@ -68,9 +68,10 @@ const BOKEH = pasangBokeh(renderer, scene, camera);
 let LIHAT = new THREE.Vector3();
 { const la = camera.lookAt.bind(camera); camera.lookAt = (x, y, z) => { if (x && x.isVector3) LIHAT.copy(x); else LIHAT.set(x, y, z); la(x, y, z); }; }
 const WIPE_D = 0.38;
+const wipeD = w => (w === 'godhongTibo' || w === 'manuk') ? 0.65 : WIPE_D;   // godhong/manuk luwih suwe ben ketok
 function wipePada(t, i) {
-  if (SEG[i].wipe && t - mulai(i) < WIPE_D) return { u: (t - mulai(i)) / WIPE_D, s: SEG[i] };
-  if (i + 1 < n && SEG[i + 1].wipe && mulai(i + 1) - t < WIPE_D) return { u: -(mulai(i + 1) - t) / WIPE_D, s: SEG[i + 1] };
+  if (SEG[i].wipe && t - mulai(i) < wipeD(SEG[i].wipe)) return { u: (t - mulai(i)) / wipeD(SEG[i].wipe), s: SEG[i] };
+  if (i + 1 < n && SEG[i + 1].wipe && mulai(i + 1) - t < wipeD(SEG[i + 1].wipe)) return { u: -(mulai(i + 1) - t) / wipeD(SEG[i + 1].wipe), s: SEG[i + 1] };
   return null;
 }
 const _pf = new THREE.Vector3();

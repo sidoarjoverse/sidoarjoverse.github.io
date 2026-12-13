@@ -89,6 +89,6 @@ Supaya video urip & ora monoton (referensi: shot cendhak, sudut gonta-ganti, bok
     Urutan apik: low angle teko ngisor → muter/geser sisih → closeup detail.
   - Shot aktor (`vlog`): `"potong": [{"mulai": 0.36, "mode": "rendah", ...}, {"mulai": 0.68, "mode": "mburi", ...}]`.
     Mode: samping, ngarep, selfie, pov, **rendah** (ngisor ngarep, ndangak), **mburi** (ngetutno), **orbit** (`"dari"`/`"ke"` derajat).
-- **Transisi lewat obyek** (`"wipe": "cagak" | "wit" | "tembok" | "godhong"`, `"wipeArah": 1|-1`) nang 3–4 pergantian adegan per video. Baris sing nganggo wipe ora usah `fade`.
+- **Transisi lewat obyek** (`"wipe": "cagak" | "wit" | "tembok" | "godhong" | "godhongTibo" (siji godhong gedhe tibo) | "manuk" (siji manuk mabur)`, `"wipeArah": 1|-1`) nang 3–4 pergantian adegan per video. Baris sing nganggo wipe ora usah `fade`.
 - Variasi ukuran shot sak video: wide/drone, medium, closeup, low angle, ngetutno mburi, detail.
 - Uji disik 10 detik (`node alat/render.js video/<nama> <daftar frame>`), lagek render full.
