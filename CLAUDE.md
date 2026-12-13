@@ -80,3 +80,15 @@ Di naskah, baris itu diberi stiker `{"jenis": "kenalan"}` (kartu "🏙️ KENALA
 
 ## Tata kota anyar (Des 2026)
 Peta ora nurut OSM maneh: `js/sidoarjo-data.js` digawe `alat/tata-anyar.py` (input: data asli lawas, cek git history). Dalan kotak-kotak (protokol x=0 & z=0, kisi 240, dalan kota ±120 njero ring ±240, tol x=360), rel x=-180 + cabang Krian z=-180, mung kali gedhe (lebar ≥14). Kota lama mung prapatan protokol (LINES=[0], ora onok kali). Bangunan khusus: alun-alun (-70,-80), Festival Mitra (76,80), Benang Merah (180,80), Kantor Pembangun (-76,76), GOR (180,-180), Stasiun (-167,-150, rot 90), gapura nyabrang dalan (rot 90 = dalan kulon-wetan).
+
+## Aturan video: sinematik (WAJIB sejak EP32, Des 2026)
+Supaya video urip & ora monoton (referensi: shot cendhak, sudut gonta-ganti, bokeh, transisi lewat obyek):
+- **Bokeh alus** (`js/bokeh.js`): saben baris `"bokeh"` **0.2–0.35** (closeup 0.3, motor/aktor 0.35, drone 0.2). Ojok luwih teko 0.35. Fokus otomatis nang Cak Darjo / titik sing didelok; `"fokus": meter` gawe ngatur dhewe.
+- **Variasi kamera**: saben kalimat **2–3 sudut** (±1,5–3 detik per shot), ojok siji shot dowo.
+  - Shot `kam`: pakai `"kamSeq": [[pos,lihat,pos2,lihat2], ...]` + `"kamBagi": [0, 0.34, 0.67]` (gerak alus) + `"kamFov": [52, 42, 34]`.
+    Urutan apik: low angle teko ngisor → muter/geser sisih → closeup detail.
+  - Shot aktor (`vlog`): `"potong": [{"mulai": 0.36, "mode": "rendah", ...}, {"mulai": 0.68, "mode": "mburi", ...}]`.
+    Mode: samping, ngarep, selfie, pov, **rendah** (ngisor ngarep, ndangak), **mburi** (ngetutno), **orbit** (`"dari"`/`"ke"` derajat).
+- **Transisi lewat obyek** (`"wipe": "cagak" | "wit" | "tembok" | "godhong"`, `"wipeArah": 1|-1`) nang 3–4 pergantian adegan per video. Baris sing nganggo wipe ora usah `fade`.
+- Variasi ukuran shot sak video: wide/drone, medium, closeup, low angle, ngetutno mburi, detail.
+- Uji disik 10 detik (`node alat/render.js video/<nama> <daftar frame>`), lagek render full.
