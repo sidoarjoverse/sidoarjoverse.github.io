@@ -737,8 +737,12 @@ function kamera(t) {
   const i = segPada(t), sh = SHOT[i];
   if (SEG[i].vlog) { kameraVlog(t, i); return; }
   if (sh.seq) {   // montase: baris "kamSeq": [[posA, lihatA, posB, lihatB], ...] → potongan kamera sama panjang dalam satu kalimat
-    const n = sh.seq.length, u = Math.min(0.9999, Math.max(0, (t - mulai(i)) / Math.max(0.01, selesai(i) - mulai(i)))), k = Math.floor(u * n), lu = u * n - k, q = sh.seq[k];
-    aturFov(SEG[i].fov ?? 46); camera.position.copy(q.a.pos).lerp(q.b.pos, lu);
+    const n = sh.seq.length, u = Math.min(0.9999, Math.max(0, (t - mulai(i)) / Math.max(0.01, selesai(i) - mulai(i))));
+    let k = Math.floor(u * n), lu = u * n - k;
+    const bagi = SEG[i].kamBagi;   // "kamBagi": [0, 0.4, 0.7] → wektu mulai saben shot (fraksi), gerak alus (ease)
+    if (bagi) { k = 0; bagi.forEach((b, j) => { if (u >= b) k = j; }); const b1 = bagi[k + 1] ?? 1; lu = ease((u - bagi[k]) / Math.max(0.01, b1 - bagi[k])); }
+    const q = sh.seq[k];
+    aturFov((SEG[i].kamFov && SEG[i].kamFov[k]) ?? SEG[i].fov ?? 46); camera.position.copy(q.a.pos).lerp(q.b.pos, lu);
     const L = q.a.look.clone().lerp(q.b.look, lu); if (SEG[i].goyang) { const gy = goyangTangan(t, SEG[i].goyang); camera.position.x += gy.px; camera.position.y += gy.py; L.x += gy.lx; L.y += gy.ly; } camera.lookAt(L); if (SEG[i].goyang) camera.rotateZ(goyangTangan(t, SEG[i].goyang).roll); if (NASKAH.kabutIkut) world.ikutKamera(L.x, L.z); return;
   }
   if (sh.jalur) { kameraJalur(t, i, sh); return; }
@@ -944,8 +948,17 @@ function aturVlog(t, s, i) {
   if (s.lampuWajah && pd && !pd.inCar) { lampuVlog.intensity = s.lampuWajah === true ? 4 : s.lampuWajah; lampuVlog.position.copy(camera.position).lerp(darjo.position.clone().add(V(0, 1.8, 0)), 0.4); }
 }
 const ARAH = ry => V(Math.sin(ry), 0, Math.cos(ry));
+// "potong": [{"mulai": fraksi, ...setelan vlog}, ...] → siji baris dipecah dadi pirang shot (ganti sudut tanpa ganti baris)
+// mode tambahan: "rendah" (kamera ngisor ngarep, ndangak), "mburi" (ngetutno teko mburi), "orbit" (muter alon: "dari"/"ke" derajat)
+function vlogPada(K, fr) {
+  if (!K.potong) return { K, sub: fr };
+  let k = -1; K.potong.forEach((p, j) => { if (fr >= p.mulai) k = j; });
+  const m0 = k < 0 ? 0 : K.potong[k].mulai, m1 = k + 1 < K.potong.length ? K.potong[k + 1].mulai : 1;
+  return { K: k < 0 ? K : Object.assign({}, K, K.potong[k]), sub: (fr - m0) / Math.max(0.01, m1 - m0) };
+}
 function kameraVlog(t, i) {
-  const s = SEG[i], K = s.vlog, T0 = mulai(i), T1 = selesai(i), fr = Math.min(1, Math.max(0, (t - T0) / Math.max(0.01, T1 - T0)));
+  const s = SEG[i], T0 = mulai(i), T1 = selesai(i), fr = Math.min(1, Math.max(0, (t - T0) / Math.max(0.01, T1 - T0)));
+  const { K, sub } = vlogPada(s.vlog, fr);
   const g = K.goyang ?? 1;
   let pos, look, fov = K.fov ?? 50, langkah = null;
   const pd = aktorPada(t, i, 'darjo'), pn = aktorPada(t, i, 'deny');
@@ -964,6 +977,14 @@ function kameraVlog(t, i) {
   } else if (K.mode === 'samping' && pd) {
     const f = ARAH(pd.ry), r = V(f.z, 0, -f.x).multiplyScalar(K.sisi ?? 1);
     pos = P(pd).add(r.multiplyScalar(K.jarak ?? 3.4)).add(f.clone().multiplyScalar(0.9)).add(V(0, K.dhuwur ?? 2.0, 0)); look = P(pd).add(f.multiplyScalar(1.1)).add(V(0, 1.6, 0)); fov = K.fov ?? 46; if (pd.gerak) langkah = pd.langkah;
+  } else if (K.mode === 'rendah' && pd) {
+    const f = ARAH(pd.ry), r = V(f.z, 0, -f.x).multiplyScalar(K.sisi ?? 1.2);
+    pos = P(pd).add(f.clone().multiplyScalar((K.jarak ?? 4.2) - sub * (K.maju ?? 0.8))).add(r).add(V(0, K.dhuwur ?? 0.45, 0)); look = P(pd).add(V(0, K.lihatY ?? 1.9, 0)); fov = K.fov ?? 56; if (pd.gerak) langkah = pd.langkah;
+  } else if (K.mode === 'mburi' && pd) {
+    const f = ARAH(pd.ry); pos = P(pd).add(f.clone().multiplyScalar(-(K.jarak ?? 5))).add(V(K.sisi ?? 0.6, K.dhuwur ?? 2.3, 0)); look = P(pd).add(f.multiplyScalar(K.maju ?? 8)).add(V(0, 1.3, 0)); fov = K.fov ?? 50; if (pd.gerak) langkah = pd.langkah;
+  } else if (K.mode === 'orbit' && pd) {
+    const a = (pd.ry + ((K.dari ?? 40) + ((K.ke ?? 110) - (K.dari ?? 40)) * ease(sub)) * Math.PI / 180), R = K.jarak ?? 6;
+    pos = P(pd).add(V(Math.sin(a) * R, K.dhuwur ?? 2.2, Math.cos(a) * R)); look = P(pd).add(V(0, K.lihatY ?? 1.5, 0)); fov = K.fov ?? 44; if (pd.gerak) langkah = pd.langkah;
   } else if (K.mode === 'pov') {
     const src = pn || pd, f = ARAH(src.ry); pos = P(src).add(V(0, K.dhuwur ?? 2.05, 0)); look = pos.clone().add(f.multiplyScalar(10)).add(V(0, -0.5, 0)); fov = K.fov ?? 58;
     if (K.toleh) { const a = K.toleh * Math.PI / 180, dx = look.x - pos.x, dz = look.z - pos.z; look.x = pos.x + dx * Math.cos(a) + dz * Math.sin(a); look.z = pos.z - dx * Math.sin(a) + dz * Math.cos(a); }
