@@ -45,6 +45,14 @@ export function bukaPenalti({ saya, pin } = {}) {
     g.strokeStyle = '#ffd166'; g.lineWidth = 9; g.beginPath(); g.moveTo(-18, -24); g.lineTo(-44, -54); g.moveTo(18, -24); g.lineTo(44, -54); g.stroke();
     g.fillStyle = '#2a9d8f'; g.beginPath(); g.arc(-46, -57, 8, 0, 7); g.arc(46, -57, 8, 0, 7); g.fill();
     g.restore();
+    papanJeneng(kx, ky - 86, '🧤 ' + jenengKiper(), '#16324f');
+    // penendang (didelok teko mburi) + jenenge
+    const pu = anim ? Math.min(1, (t - anim.t0) / 260) : 0, px = W / 2 - 74 + pu * 40, py = 548;
+    g.fillStyle = '#16324f'; g.fillRect(px - 12, py - 40, 10, 40); g.fillRect(px + 2, py - 40 + pu * 8, 10, 40 - pu * 8);   // sikil
+    g.fillStyle = '#e63946'; g.fillRect(px - 18, py - 92, 36, 54);                                                        // kaos
+    g.fillStyle = '#fff'; g.font = '900 22px system-ui'; g.textAlign = 'center'; g.fillText('10', px, py - 56);
+    g.fillStyle = '#e0ac69'; g.beginPath(); g.arc(px, py - 106, 15, 0, 7); g.fill(); g.fillStyle = '#2b1d14'; g.beginPath(); g.arc(px, py - 110, 15, Math.PI, 0); g.fill();
+    papanJeneng(px, py - 136, jenengPenendang(), '#e63946');
     // bal
     let bx = W / 2, by = 470, br = 18;
     if (anim) { const u = Math.min(1, (t - anim.t0) / 560); let [tx, ty] = titikZona(anim.arah); if (anim.meleset) { tx += (tx < W / 2 ? -90 : 90); ty -= 80; }
@@ -53,6 +61,22 @@ export function bukaPenalti({ saya, pin } = {}) {
     for (let k = 0; k < 5; k++) { const a = k * 1.26 + (anim ? (t - anim.t0) / 60 : 0); g.beginPath(); g.arc(bx + Math.cos(a) * br * 0.55, by + Math.sin(a) * br * 0.55, br * 0.22, 0, 7); g.fill(); }
     if (anim && t - anim.t0 > 650) { const tx = anim.gol ? 'GOOOL!' : anim.meleset ? 'MELESET!' : 'DITEPIS!'; g.font = '900 72px system-ui'; g.textAlign = 'center'; g.lineWidth = 10; g.strokeStyle = '#16324f'; g.strokeText(tx, W / 2, 300); g.fillStyle = anim.gol ? '#ffd166' : '#ff6b6b'; g.fillText(tx, W / 2, 300); }
     if (latihan) { g.font = '800 20px system-ui'; g.textAlign = 'left'; g.fillStyle = 'rgba(22,50,79,.85)'; g.fillRect(10, 98, 196, 30); g.fillStyle = '#fff'; g.fillText('🏃 LATIHAN · ora dietung', 18, 120); }
+  }
+  function papanJeneng(x, y, teks, warna) {
+    g.font = '800 17px system-ui'; g.textAlign = 'center';
+    const w = Math.min(300, g.measureText(teks).width + 22); x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x));
+    g.fillStyle = warna; g.beginPath(); g.roundRect(x - w / 2, y - 14, w, 28, 14); g.fill();
+    g.fillStyle = '#fff'; g.fillText(teks, x, y + 6, w - 14);
+  }
+  const potong = (s, n) => (s = String(s || '')).length > n ? s.slice(0, n - 1) + '…' : s;
+  function jenengPenendang() {
+    const nm = potong(saya && saya.nama ? saya.nama : 'Sampeyan', 16);
+    return saya && saya.kecamatan ? `${nm} · ${potong(saya.kecamatan, 12)}` : nm;
+  }
+  function jenengKiper() {
+    if (!tandingKu || !saya) return 'Kiper Latihan';
+    const lawan = tandingKu.tim_a === saya.kecamatan ? tandingKu.tim_b : tandingKu.tim_a;
+    return lawan ? `Kiper Kec. ${potong(lawan, 14)}` : 'Kiper';
   }
   const loop = t => { gambar(t); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
 
