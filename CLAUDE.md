@@ -92,3 +92,7 @@ Supaya video urip & ora monoton (referensi: shot cendhak, sudut gonta-ganti, bok
 - **Transisi lewat obyek** (`"wipe": "cagak" | "wit" | "tembok" | "godhong" | "godhongTibo" (siji godhong gedhe tibo) | "manuk" (siji manuk mabur)`, `"wipeArah": 1|-1`) nang 3–4 pergantian adegan per video. Baris sing nganggo wipe ora usah `fade`.
 - Variasi ukuran shot sak video: wide/drone, medium, closeup, low angle, ngetutno mburi, detail.
 - Uji disik 10 detik (`node alat/render.js video/<nama> <daftar frame>`), lagek render full.
+
+## Aturan video: jeneng pemain (WAJIB nang video bal-balan / Piala Delta, sejak EP34)
+Saben pemain sing ketok nang video kudu ono papan jeneng nang dhuwur sirahe: `"pemain": [{"pos": [x,z], "hadap": [x,z], "jeneng": "@username", "kec": "Balongbendo", "kaos": "#e63946", "nendang": 0.5}, {"pos": [...], "jeneng": "Kiper", "kec": "Tarik", "kiper": true, "loncat": 0.55, "arah": -1}]` + bal opsional `"bal": {"dari": [x,z], "ke": [x,y,z], "mulai": 0.5}`.
+Papan jeneng ukurane tetep nang layar lan dirender sakwise bokeh (tetep cetha). Pemain jupuk teko penendang asli (username acak normal yen ora onok). GOR: gawang x=180±17.4, z=-180; titik penalti ±11 m teko gawang. Conto: `video/uji-pemain/`.
