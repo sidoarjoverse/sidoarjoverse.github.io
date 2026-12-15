@@ -2,7 +2,7 @@
 // Semua adegan dibaca dari naskah.json (kamera, pose, stiker, efek suara per baris).
 // Pakai: video.html?dir=video/<nama>&skala=1.5
 import * as THREE from 'three';
-import { VB, signMesh, createWorld, OPSI_DUNIA, WISATA_LUMPUR, makeCakDarjo, makeAyam, buatAkuarium, makeCharUmum, rng, REL, haluskan, gaweMotor } from './world.js';
+import { VB, signMesh, createWorld, OPSI_DUNIA, WISATA_LUMPUR, makeCakDarjo, makeAyam, buatAkuarium, makeCharUmum, rng, REL, haluskan, gaweMotor, gaweMoge } from './world.js';
 import { adeganRumah } from './rumah.js';
 import { adeganSekolah } from './sekolah.js';
 import { adeganMuseum } from './museum.js';
@@ -157,6 +157,7 @@ function aturPemain(t, i) {
     const { ch, d } = p, A = ch.userData.anim || {}; ch.visible = true;
     if (A.legs) A.legs.forEach(l => { l.rotation.x = 0; }); if (A.arms) A.arms.forEach((a, j) => { a.rotation.x = 0; a.rotation.z = 0; });
     ch.position.y = (d.y || 0) + Math.abs(Math.sin(t * 2.4 + d.pos[0])) * 0.015; ch.rotation.z = 0;
+    if (d.sorak && A.arms) { A.arms.forEach((a, j) => { a.rotation.z = (j ? -1 : 1) * 2.7 + Math.sin(t * 9 + j) * 0.25; }); ch.position.y = (d.y || 0) + Math.abs(Math.sin(t * 7)) * 0.35; }   // sorak: tangan munggah + lompat
     if (d.kiper && A.arms) A.arms.forEach((a, j) => { a.rotation.z = (j ? -1 : 1) * 2.3 + Math.sin(t * 6) * 0.1; });
     if (d.nendang != null && A.legs) {
       const tk = dt - d.nendang * (T1 - T0);                      // detik wiwit nendang
@@ -961,8 +962,10 @@ const TURU = (() => {
 // ---- Cak Darjo numpak motor (baris "motor": true | "#warna", karo "aktor": {"darjo": [[x,z],...]})
 let MOTOR_V = null;
 function aturMotor(t, s, pd) {
-  if (s.motor && pd && !pd.inCar) {
-    if (!MOTOR_V) { MOTOR_V = gaweMotor(typeof s.motor === 'string' ? s.motor : '#e63946'); MOTOR_V.scale.setScalar(1.6); }
+  if ((s.motor || s.moge) && pd && !pd.inCar) {
+    const jenis = s.moge ? 'moge' : 'motor';   // baris "moge": true | "#warna" → Cak Darjo numpak motor gedhe
+    if (!MOTOR_V || MOTOR_V.userData.jenis !== jenis) { if (MOTOR_V && MOTOR_V.parent) MOTOR_V.parent.remove(MOTOR_V);
+      MOTOR_V = s.moge ? gaweMoge(typeof s.moge === 'string' ? s.moge : '#111318') : gaweMotor(typeof s.motor === 'string' ? s.motor : '#e63946'); MOTOR_V.userData.jenis = jenis; MOTOR_V.scale.setScalar(1.6); }
     scene.add(MOTOR_V); const ry = pd.ry;
     MOTOR_V.position.set(pd.x + Math.sin(ry) * 0.48, pd.y, pd.z + Math.cos(ry) * 0.48); MOTOR_V.rotation.set(0, ry, 0);
     for (const r of MOTOR_V.userData.roda) r.rotation.x = pd.langkah / 0.58;
@@ -996,7 +999,7 @@ function aturVlog(t, s, i) {
   };
   const pd = pasang(darjo, 'darjo');
   aturMotor(t, s, pd);
-  if (pd && !pd.inCar && !s.motor) {
+  if (pd && !pd.inCar && !s.motor && !s.moge) {
     if (pd.gerak && s.pose == null) { tangan.rotation.set(-Math.sin(pd.langkah * 2.2) * 0.4, tanganAwal.y, tanganAwal.z); if (tanganKiri) tanganKiri.rotation.x = Math.sin(pd.langkah * 2.2) * 0.4; }
     if (A.tunjuk != null && pd.fr >= A.tunjuk) tangan.rotation.set(-1.45, 0, -0.35);
     if (A.jingkrak) { tangan.rotation.set(0, 0, 2.7 + Math.sin(t * 10) * 0.2); if (tanganKiri) tanganKiri.rotation.set(0, 0, -2.7 - Math.sin(t * 10) * 0.2); }

@@ -2385,6 +2385,30 @@ export function gaweMotor(warna = '#e63946') {
   g.userData.roda = roda;
   return g;
 }
+// MOGE (motor gedhe): tangki, mesin krom, ban gendut, knalpot kembar. Arah ngarep = +z, sadel ±y 1.0 (podo karo gaweMotor).
+export function gaweMoge(warna = '#111318') {
+  const g = new THREE.Group(), M = (c, met = 0.1, ro = 0.4) => new THREE.MeshStandardMaterial({ color: c, roughness: ro, metalness: met });
+  const krom = M('#d7dbe0', 0.85, 0.22), ireng = M('#17181b', 0.2, 0.6), body = M(warna, 0.35, 0.28);
+  const tambah = (geo, m, x, y, z, rx = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); o.castShadow = true; g.add(o); return o; };
+  const ban = new THREE.CylinderGeometry(0.44, 0.44, 0.32, 22).rotateZ(Math.PI / 2), velg = new THREE.CylinderGeometry(0.27, 0.27, 0.34, 14).rotateZ(Math.PI / 2);
+  const roda = [];
+  for (const z of [1.0, -0.92]) { const r = new THREE.Group(); r.position.set(0, 0.44, z); r.add(new THREE.Mesh(ban, M('#1a1b1e', 0, 0.8)), new THREE.Mesh(velg, krom)); r.children.forEach(o => o.castShadow = true); g.add(r); roda.push(r); }
+  tambah(new THREE.BoxGeometry(0.5, 0.46, 0.66), krom, 0, 0.66, 0.08);                         // mesin
+  tambah(new THREE.CylinderGeometry(0.16, 0.16, 0.56, 12).rotateZ(Math.PI / 2), krom, 0, 0.9, 0.26);  // silinder V
+  tambah(new THREE.SphereGeometry(0.3, 16, 10).scale(0.85, 0.55, 1.35), body, 0, 1.0, 0.5);    // tangki bunder
+  tambah(new THREE.BoxGeometry(0.06, 0.02, 0.62), M('#ffd166', 0.6, 0.25), 0, 1.165, 0.5);       // garis emas nang dhuwur tangki
+  tambah(new THREE.BoxGeometry(0.46, 0.12, 0.62), ireng, 0, 0.9, -0.36, 0.06);                   // sadel
+  tambah(new THREE.BoxGeometry(0.48, 0.12, 0.7), body, 0, 0.98, -0.95, -0.25);                  // spakbor mburi
+  tambah(new THREE.BoxGeometry(0.42, 0.08, 0.5), body, 0, 0.94, 1.05, 0.35);                    // spakbor ngarep
+  for (const x of [-0.17, 0.17]) tambah(new THREE.CylinderGeometry(0.045, 0.045, 1.1, 8), krom, x, 0.98, 0.84, -0.42); // garpu
+  tambah(new THREE.BoxGeometry(1.05, 0.06, 0.06), ireng, 0, 1.46, 0.66);                        // stang
+  tambah(new THREE.SphereGeometry(0.17, 14, 10), krom, 0, 1.3, 0.92);                          // rumah lampu
+  tambah(new THREE.CylinderGeometry(0.13, 0.13, 0.04, 16).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#fffbe6', emissive: '#fff4c2', emissiveIntensity: 1.3 }), 0, 1.3, 1.08);
+  tambah(new THREE.BoxGeometry(0.24, 0.07, 0.04), new THREE.MeshStandardMaterial({ color: '#ff3b3b', emissive: '#ff2020', emissiveIntensity: 0.9 }), 0, 1.02, -1.3);
+  for (const x of [-0.3, 0.3]) tambah(new THREE.CylinderGeometry(0.07, 0.08, 1.2, 10).rotateX(Math.PI / 2), krom, x, 0.5, -0.62, 0.08); // knalpot kembar
+  g.userData.roda = roda;
+  return g;
+}
 export function makeCharUmum(look, opt = {}) { return makeChar(look, opt); }
 // Foto avatar 3D warga (kepala + bahu) untuk KTP & kartu info. Satu renderer kecil dipakai ulang.
 let _potret = null;

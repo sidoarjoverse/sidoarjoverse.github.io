@@ -96,3 +96,7 @@ Supaya video urip & ora monoton (referensi: shot cendhak, sudut gonta-ganti, bok
 ## Aturan video: jeneng pemain (WAJIB nang video bal-balan / Piala Delta, sejak EP34)
 Saben pemain sing ketok nang video kudu ono papan jeneng nang dhuwur sirahe: `"pemain": [{"pos": [x,z], "hadap": [x,z], "jeneng": "@username", "kec": "Balongbendo", "kaos": "#e63946", "nendang": 0.5}, {"pos": [...], "jeneng": "Kiper", "kec": "Tarik", "kiper": true, "loncat": 0.55, "arah": -1}]` + bal opsional `"bal": {"dari": [x,z], "ke": [x,y,z], "mulai": 0.5}`.
 Papan jeneng ukurane tetep nang layar lan dirender sakwise bokeh (tetep cetha). Pemain jupuk teko penendang asli (username acak normal yen ora onok). GOR: gawang x=180±17.4, z=-180; titik penalti ±11 m teko gawang. Conto: `video/uji-pemain/`.
+
+## Aturan video: opening Cak Darjo numpak MOGE (WAJIB sejak EP34, Des 2026)
+Baris pertama (hook) saben video: Cak Darjo numpak **moge** (`gaweMoge()` nang `js/world.js`) **mlaku alon** (dalan ±25 m sak baris) karo shot sinematik:
+`"aktor": {"darjo": [[58,3.5],[84,3.5]]}, "moge": "#111318", "bokeh": 0.35, "vlog": {"mode": "samping", ..., "potong": [{"mulai": 0.3, "mode": "rendah", ...}, {"mulai": 0.62, "mode": "orbit", "dari": 60, "ke": -30, ...}]}` + judul EPISODE nang kono. Conto: `video/ep34-hasil-kualifikasi/gen.py`.
