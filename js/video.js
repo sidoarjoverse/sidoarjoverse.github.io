@@ -882,13 +882,13 @@ function gaweKabin(k) {
 const BB = (() => {
   const P = NASKAH.balbalan; if (!P) return null;
   const X = P.x, Z = P.z, Y = 0.4, r = rng('balbalan'), pemain = [];
-  for (let k = 0; k < 12; k++) {
+  for (let k = 0; k < (P.pemain === false ? 0 : 12); k++) {   // "pemain": false → mung stadion + penonton (tanpa 12 pemain acak)
     const tim = k % 2, kiper = k >= 10;
     const ch = makeCharUmum({ kulit: ['#f1c6a0', '#e0ac85', '#c98d5a', '#a8714a'][Math.floor(r() * 4)], baju: kiper ? (tim ? '#06d6a0' : '#9b5de5') : tim ? '#1f6fb2' : '#ffd166', celana: tim ? '#ffffff' : '#16324f', rambut: '#1a1a1a' });
     ch.scale.setScalar(0.72); scene.add(ch);
     pemain.push({ ch, tim, kiper, hx: (tim ? 1 : -1) * (3 + r() * 9), hz: (r() - 0.5) * 14, ox: (r() - 0.5) * 6, oz: (r() - 0.5) * 5, ph: r() * 6.28, k: 0.35 + r() * 0.35 });
   }
-  const bal = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4, emissive: '#ffffff', emissiveIntensity: 0.25 })); bal.castShadow = true; scene.add(bal);
+  const bal = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4, emissive: '#ffffff', emissiveIntensity: 0.25 })); bal.castShadow = true; if (P.pemain !== false) scene.add(bal);
   // penonton tribun (instanced, entheng)
   const posP = [];
   for (const s of [-1, 1]) for (let k = 0; k < 6; k++) for (let x = -21; x <= 21; x += 0.95) if (r() < 0.8 && !(P.kosong || []).some(([kx, kz, kr]) => Math.hypot(X + x - kx, Z + s * (15 + k * 0.9) - kz) < kr)) posP.push([X + x + (r() - 0.5) * 0.3, 0.3 + 0.8 + k * 0.8 + 0.2, Z + s * (15 + k * 0.9), s]);
@@ -899,10 +899,11 @@ const BB = (() => {
   posP.forEach((p, k) => { iB.setColorAt(k, col.set(WARNA[Math.floor(r() * WARNA.length)])); iS.setColorAt(k, col.set(KULIT[Math.floor(r() * 4)])); p.push(r() * 6.28, r() < 0.6); });
   scene.add(iB, iS);
   // lampu sorot: SpotLight 4 pojok + cahya glow
-  const sorot = [];
+  const sorot = [], glow = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,246,200,0.8)'); g.addColorStop(1, 'rgba(255,240,190,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const L = new THREE.SpotLight('#fff4d6', 0, 90, 0.75, 0.6, 1.1); L.position.set(X + sx * 28, 19.5, Z + sz * 18.5); L.target.position.set(X - sx * 4, 0, Z - sz * 3); scene.add(L, L.target); sorot.push(L);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ color: '#fff6c8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); sp.position.set(X + sx * 28, 19.6, Z + sz * 18.2); sp.scale.set(9, 6, 1); scene.add(sp); sorot.push(sp);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#fff6c8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); sp.position.set(X + sx * 28, 19.6, Z + sz * 18.2); sp.scale.set(9, 6, 1); scene.add(sp); sorot.push(sp);
   }
   const o = new THREE.Object3D();
   function balPada(t, s, i) {
@@ -916,7 +917,7 @@ const BB = (() => {
     return { bx, bz, by, gol };
   }
   return { update(t, s, i, aktif) {
-    const malam = aktif; for (const L of sorot) { if (L.isSpotLight) L.intensity = malam ? 200 : 0; else L.material.opacity = malam ? 0.85 : 0; }
+    const malam = aktif || P.lampu; for (const L of sorot) { if (L.isSpotLight) L.intensity = malam ? 200 : 0; else L.material.opacity = malam ? 0.85 : 0; }
     const { bx, bz, by, gol } = balPada(t, s, i); bal.position.set(bx, by, bz); bal.rotation.x = t * 6; bal.rotation.z = t * 3;
     for (const p of pemain) {
       const a = p.ch.userData.anim; let x, z, lari = true, jingkrak = false;
@@ -930,8 +931,8 @@ const BB = (() => {
       const sw = lari && !jingkrak ? Math.sin(t * 11 + p.ph) * 0.8 : 0; a.legs[0].rotation.x = sw; a.legs[1].rotation.x = -sw;
       if (jingkrak) { a.arms[0].rotation.x = a.arms[1].rotation.x = -2.8; } else { a.arms[0].rotation.x = -sw; a.arms[1].rotation.x = sw; }
     }
-    const sorak = gol && gol.u > 0.3 ? 1 : 0;
-    posP.forEach((p, k) => { const [x, y, z, sisi, ph, aktifS] = p, h = (aktifS || sorak) ? Math.abs(Math.sin(t * (6 + sorak * 4) + ph)) * (0.12 + sorak * 0.25) : 0;
+    const sorak = (gol && gol.u > 0.3) || (s && s.sorakGor) ? 1 : 0;
+    posP.forEach((p, k) => { const [x, y, z, sisi, ph, aktifS] = p, h = (aktifS || sorak || P.rame) ? Math.abs(Math.sin(t * (6 + sorak * 4) + ph)) * (0.12 + sorak * 0.25) : 0;
       o.position.set(x, y + h, z); o.rotation.set(0, Math.abs(sisi) === 2 ? -Math.sign(sisi) * Math.PI / 2 : sisi > 0 ? Math.PI : 0, 0); o.updateMatrix(); iB.setMatrixAt(k, o.matrix); iS.setMatrixAt(k, o.matrix); });
     iB.instanceMatrix.needsUpdate = iS.instanceMatrix.needsUpdate = true;
   }, balPada };

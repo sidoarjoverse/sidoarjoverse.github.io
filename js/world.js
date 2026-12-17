@@ -2078,7 +2078,8 @@ function makeChar(look, opt = {}) {
     const m = new THREE.Mesh(geo, typeof c === 'string' ? M(c) : c); m.scale.set(sx, sy, sz); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
   };
   const baju = opt.baju || look.baju, celana = opt.celana || look.celana;
-  const kain = opt.batik ? matBatik(opt.batik) : baju;
+  const jer = opt.jersey;   // klambi bal: {warna, garis, nomer, jeneng} (mung video khusus)
+  const kain = jer ? M(jer.warna || '#1f6fb2') : opt.batik ? matBatik(opt.batik) : baju;
   const legs = [], arms = [];
   // kaki jenjang + sepatu sneakers
   for (const s of [-0.14, 0.14]) {
@@ -2101,6 +2102,16 @@ function makeChar(look, opt = {}) {
     }
     for (const y of [1.5, 1.32, 1.14, 0.97]) mesh(GEO.bolaKecil, '#f4ecd8', 0.028, 0.028, 0.015, -0.135, y, 0.217);   // kancing
   }
+  if (jer) {   // klambi bal: kerah V, garis sisih, nomer + jeneng nang mburi, nomer cilik nang dhadha
+    const gr = jer.garis || '#ffd166';
+    mesh(GEO.tabung, gr, 0.2, 0.025, 0.1, 0, 1.69, 0.13).rotation.x = Math.PI / 2 - 0.3;
+    for (const sx of [-1, 1]) mesh(GEO.badan, gr, 0.035, 0.78, 0.39, sx * 0.29, 1.3, 0);
+    const tulis = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); f(x); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({ map: tx, transparent: true }); };
+    const mb = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.5), tulis(256, 280, x => { x.fillStyle = gr; x.textAlign = 'center'; x.font = '800 52px sans-serif'; x.fillText(jer.jeneng || '', 128, 58); x.font = '900 190px sans-serif'; x.fillText(jer.nomer || '10', 128, 255); }));
+    mb.position.set(0, 1.36, -0.197); mb.rotation.y = Math.PI; g.add(mb);
+    const md = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.12), tulis(128, 128, x => { x.fillStyle = gr; x.textAlign = 'center'; x.font = '900 100px sans-serif'; x.fillText(jer.nomer || '10', 64, 102); }));
+    md.position.set(0.14, 1.5, 0.198); g.add(md);
+  }
   if (opt.rompi) {   // rompi proyek: warna terang + 2 garis reflektif, bagian depan terbuka
     for (const sx of [-1, 1]) mesh(GEO.badan, opt.rompi, 0.27, 0.66, 0.41, sx * 0.175, 1.33, 0);
     mesh(GEO.badan, opt.rompi, 0.62, 0.66, 0.2, 0, 1.33, -0.105);
@@ -2110,12 +2121,16 @@ function makeChar(look, opt = {}) {
     const t = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.04, 8, 48), M(opt.selempang));
     t.rotation.order = 'ZYX'; t.rotation.set(0, Math.PI / 2, 0.9); t.scale.set(0.5, 1.0, 0.93); t.position.set(0, 1.32, 0); g.add(t);
   }
-  if (!opt.akuarium && !opt.batik) for (const y of [1.45, 1.25, 1.05]) mesh(GEO.bolaKecil, '#ffffff', 0.04, 0.04, 0.02, 0, y, 0.225);
+  if (!opt.akuarium && !opt.batik && !jer) for (const y of [1.45, 1.25, 1.05]) mesh(GEO.bolaKecil, '#ffffff', 0.04, 0.04, 0.02, 0, y, 0.225);
   mesh(GEO.tabung, look.kulit, 0.17, 0.12, 0.17, 0, 1.73, 0);                          // leher
   // lengan + tangan
   for (const s of [-1, 1]) {
     const p = new THREE.Group(); p.position.set(s * 0.38, 1.6, 0); g.add(p);
-    mesh(GEO.kapsul, kain, 0.16, 0.3, 0.16, 0, -0.32, 0, p);
+    if (jer) {   // lengen cendhak: lengen kulit + lengen klambi + garis
+      mesh(GEO.kapsul, look.kulit, 0.13, 0.3, 0.13, 0, -0.36, 0, p);
+      mesh(GEO.kapsul, kain, 0.165, 0.16, 0.165, 0, -0.14, 0, p);
+      mesh(GEO.tabung, jer.garis || '#ffd166', 0.17, 0.025, 0.17, 0, -0.27, 0, p);
+    } else mesh(GEO.kapsul, kain, 0.16, 0.3, 0.16, 0, -0.32, 0, p);
     mesh(GEO.bola, look.kulit, 0.15, 0.17, 0.15, 0, -0.7, 0, p);
     if (opt.batik) mesh(GEO.tabung, kain.userData.manset, 0.165, 0.04, 0.165, 0, -0.6, 0, p);   // manset lengan panjang
     if (opt.tongkat && s < 0) {   // tongkat komando di tangan kiri
