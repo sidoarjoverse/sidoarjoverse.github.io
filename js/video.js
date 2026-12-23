@@ -176,7 +176,7 @@ function aturPemain(t, i) {
     if (!b) { b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5, flatShading: true })); b.castShadow = true; scene.add(b); BAL.set(i, b); }
     const B = s.bal, t0 = (B.mulai ?? 0) * (T1 - T0), u = Math.min(1, Math.max(0, (dt - t0) / (B.suwe ?? 0.55))), ke = B.ke;
     b.visible = true; b.position.set(B.dari[0] + (ke[0] - B.dari[0]) * u, 0.17 + (ke[1] - 0.17) * u + Math.sin(u * Math.PI) * (B.lengkung ?? 0.6), B.dari[1] + (ke[2] - B.dari[1]) * u);
-    b.rotation.x = u * 14;
+    b.position.y += B.y0 || 0; b.rotation.x = u * 14;   // "y0": dhuwur lemah (GOR = 0.4)
   }
 }
 function aturPemancing(t, s) {
@@ -898,6 +898,10 @@ const BB = (() => {
   const WARNA = ['#ffd166', '#ffd166', '#1f6fb2', '#1f6fb2', '#e63946', '#ffffff', '#2a9d8f', '#f28c28'], KULIT = ['#f1c6a0', '#e0ac85', '#c98d5a', '#a8714a'], col = new THREE.Color();
   posP.forEach((p, k) => { iB.setColorAt(k, col.set(WARNA[Math.floor(r() * WARNA.length)])); iS.setColorAt(k, col.set(KULIT[Math.floor(r() * 4)])); p.push(r() * 6.28, r() < 0.6); });
   scene.add(iB, iS);
+  // tangan munggah (V) gawe baris "lompatGor": true — penonton loncat-loncat kegirangan
+  const gTgn = s => new THREE.BoxGeometry(0.11, 0.5, 0.11).translate(0, 0.25, 0).rotateZ(s * 0.45).translate(s * 0.19, 0.55, 0);
+  const matT = new THREE.MeshStandardMaterial({ roughness: 0.8 }), iT = [gTgn(1), gTgn(-1)].map(g => { const m = new THREE.InstancedMesh(g, matT, nP); m.visible = false; scene.add(m); return m; });
+  posP.forEach((p, k) => iT.forEach(m => m.setColorAt(k, col.set(KULIT[k % 4]))));
   // lampu sorot: SpotLight 4 pojok + cahya glow
   const sorot = [], glow = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
     g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,246,200,0.8)'); g.addColorStop(1, 'rgba(255,240,190,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
@@ -931,11 +935,106 @@ const BB = (() => {
       const sw = lari && !jingkrak ? Math.sin(t * 11 + p.ph) * 0.8 : 0; a.legs[0].rotation.x = sw; a.legs[1].rotation.x = -sw;
       if (jingkrak) { a.arms[0].rotation.x = a.arms[1].rotation.x = -2.8; } else { a.arms[0].rotation.x = -sw; a.arms[1].rotation.x = sw; }
     }
-    const sorak = (gol && gol.u > 0.3) || (s && s.sorakGor) ? 1 : 0;
-    posP.forEach((p, k) => { const [x, y, z, sisi, ph, aktifS] = p, h = (aktifS || sorak || P.rame) ? Math.abs(Math.sin(t * (6 + sorak * 4) + ph)) * (0.12 + sorak * 0.25) : 0;
-      o.position.set(x, y + h, z); o.rotation.set(0, Math.abs(sisi) === 2 ? -Math.sign(sisi) * Math.PI / 2 : sisi > 0 ? Math.PI : 0, 0); o.updateMatrix(); iB.setMatrixAt(k, o.matrix); iS.setMatrixAt(k, o.matrix); });
-    iB.instanceMatrix.needsUpdate = iS.instanceMatrix.needsUpdate = true;
+    const sorak = (gol && gol.u > 0.3) || (s && s.sorakGor) ? 1 : 0, lompat = !!(s && s.lompatGor);
+    iT.forEach(m => { m.visible = lompat; });
+    posP.forEach((p, k) => { const [x, y, z, sisi, ph, aktifS] = p, h = lompat ? Math.abs(Math.sin(t * 8.5 + ph)) * 0.6 : (aktifS || sorak || P.rame) ? Math.abs(Math.sin(t * (6 + sorak * 4) + ph)) * (0.12 + sorak * 0.25) : 0;
+      o.position.set(x, y + h, z); o.rotation.set(0, Math.abs(sisi) === 2 ? -Math.sign(sisi) * Math.PI / 2 : sisi > 0 ? Math.PI : 0, Math.sin(t * 5 + ph) * (lompat ? 0.12 : 0)); o.updateMatrix(); iB.setMatrixAt(k, o.matrix); iS.setMatrixAt(k, o.matrix);
+      if (lompat) { iT[0].setMatrixAt(k, o.matrix); iT[1].setMatrixAt(k, o.matrix); } });
+    iB.instanceMatrix.needsUpdate = iS.instanceMatrix.needsUpdate = true; if (lompat) iT.forEach(m => { m.instanceMatrix.needsUpdate = true; });
   }, balPada };
+})();
+// ---- PERAYAAN JUARA (naskah "podiumJuara": {"x", "z", "ry", "judul", "sub"}): panggung bunder nang tengah lapangan + podium 1-2-3 + gapura banner
+//  baris "piala": [[fraksi, x, y, z] | [fraksi, "darjo"] | [fraksi, "pemain", k], ...] → piala emas pindah alus antar titik (darjo = nang tangane, pemain k = diangkat nang dhuwur sirah)
+//  baris "serah": [f0, f1] → tangan Cak Darjo maju (nyerahno piala); pemain "angkat": true → tangan munggah nyekel piala
+//  baris "kembangApi": true | {"pusat": [x,y,z], "r": radius, "tiap": detik, "y": [min,max]} → kembang api mbledhos terus nang langit
+const JUARA = (() => {
+  const P = NASKAH.podiumJuara;
+  const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o));
+  const emas = M('#ffc93c', { roughness: 0.28, metalness: 0.55, emissive: '#7a5200', emissiveIntensity: 0.35 });
+  const tekstur = (teks, sub, w, h, bg, fg) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d');
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, bg[0]); g.addColorStop(1, bg[1]); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.strokeStyle = '#ffd166'; c.lineWidth = h * 0.05; c.strokeRect(h * 0.04, h * 0.04, w - h * 0.08, h - h * 0.08);
+    c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${h * (sub ? 0.36 : 0.5)}px system-ui, sans-serif, "Noto Color Emoji"`; c.fillText(teks, w / 2, h * (sub ? 0.4 : 0.52));
+    if (sub) { c.font = `800 ${h * 0.2}px system-ui, sans-serif`; c.fillStyle = '#ffd166'; c.fillText(sub, w / 2, h * 0.76); }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  let g = null, tinggi = {};
+  if (P) {
+    g = new THREE.Group(); g.position.set(P.x, 0.4, P.z); g.rotation.y = P.ry || 0; scene.add(g);
+    const mesh = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+    mesh(new THREE.CylinderGeometry(5.2, 5.4, 0.7, 40), M('#16324f'), 0, 0.35, 0);              // panggung
+    mesh(new THREE.CylinderGeometry(5.25, 5.25, 0.1, 40), emas, 0, 0.72, 0);
+    mesh(new THREE.CylinderGeometry(4.9, 4.9, 0.06, 40), M('#b8202f'), 0, 0.78, 0);             // karpet abang
+    for (let k = 0; k < 3; k++) mesh(new THREE.BoxGeometry(2.6, 0.23, 0.5), M('#e9e3d6'), 0, 0.115 + k * 0.23, 5.55 + (2 - k) * 0.45 - 0.45);   // undhak-undhakan ngarep
+    const karpet = mesh(new THREE.BoxGeometry(1.6, 0.03, 9), M('#b8202f'), 0, 0.02, 10.4);       // karpet abang nang lapangan
+    // podium 1-2-3
+    const POD = [[0, 1.3, '1'], [-2.3, 0.85, '2'], [2.3, 0.55, '3']];
+    for (const [x, h, n] of POD) { tinggi[n] = 0.81 + h;
+      mesh(new THREE.BoxGeometry(2.1, h, 1.7), M('#f6f3ec'), x, 0.81 + h / 2, -0.6);
+      mesh(new THREE.BoxGeometry(2.14, 0.08, 1.74), emas, x, 0.81 + h, -0.6);
+      const nm = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: tekstur(n, '', 128, 128, ['#ffd166', '#f4a300'], '#16324f') })); nm.position.set(x, 0.81 + h * 0.5, 0.26); g.add(nm); }
+    // gapura banner nang mburi
+    for (const x of [-4.6, 4.6]) { mesh(new THREE.BoxGeometry(0.5, 6.4, 0.5), emas, x, 0.8 + 3.2, -2.4); mesh(new THREE.SphereGeometry(0.42, 16, 12), emas, x, 7.4, -2.4); }
+    const ban = new THREE.Mesh(new THREE.PlaneGeometry(8.7, 2.1), new THREE.MeshBasicMaterial({ map: tekstur(P.judul || '🏆 JUARA PIALA DELTA', P.sub || 'SIDOARJOVERSE · 2026', 1740, 420, ['#16324f', '#0b1d33'], '#ffffff'), side: THREE.DoubleSide }));
+    ban.position.set(0, 6.1, -2.4); g.add(ban);
+    for (const x of [-3.9, 3.9]) { const pl = mesh(new THREE.CylinderGeometry(0.28, 0.36, 0.5, 12), M('#2b2b2b'), x, 1.05, 3.6);   // pancuran kembang api cilik
+      pl.userData.pancur = true; }
+    g.userData.pod = POD;
+  }
+  // piala emas
+  const piala = new THREE.Group();
+  { const add = (geo, y, mat = emas) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = true; piala.add(m); return m; };
+    add(new THREE.CylinderGeometry(0.2, 0.24, 0.12, 20), 0.06, M('#2b2b2b', { roughness: 0.4 }));
+    add(new THREE.CylinderGeometry(0.05, 0.08, 0.22, 14), 0.23); add(new THREE.SphereGeometry(0.09, 14, 10), 0.36);
+    const cup = add(new THREE.SphereGeometry(0.22, 22, 14, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.58), 0.6); cup.rotation.x = Math.PI; cup.scale.set(1, 1.25, 1);
+    for (const sx of [-1, 1]) { const k = add(new THREE.TorusGeometry(0.1, 0.022, 8, 18, Math.PI * 1.3), 0.58); k.position.x = sx * 0.21; k.rotation.z = sx > 0 ? -Math.PI * 0.65 : Math.PI * 0.35; }
+    add(new THREE.SphereGeometry(0.05, 10, 8), 0.84);
+    piala.scale.setScalar(1.35); piala.visible = false; scene.add(piala); }
+  // kembang api: pool Points, mbledhos deterministik (gumantung t)
+  const glow = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const NP = 160, NB = 16, WARNA = ['#ffd166', '#ff4d6d', '#4cc9f0', '#80ffdb', '#f72585', '#ffffff', '#ffb703', '#9b5de5'];
+  const pool = [...Array(NB)].map(() => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NP * 3), 3));
+    const m = new THREE.Points(geo, new THREE.PointsMaterial({ map: glow, size: 1.1, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false, sizeAttenuation: true }));
+    m.frustumCulled = false; m.visible = false; scene.add(m); return m; });
+  const arahP = [...Array(NP)].map((_, k) => { const y = 1 - 2 * (k + 0.5) / NP, rr = Math.sqrt(1 - y * y), a = k * 2.39996; return [Math.cos(a) * rr, y, Math.sin(a) * rr]; });
+  const acak = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  function update(t, s, i) {
+    // piala
+    const kf = s.piala; piala.visible = !!kf;
+    if (kf) {
+      const fr = (t - mulai(i)) / Math.max(0.01, selesai(i) - mulai(i)), L = gawePemain(i);
+      const titik = e => { if (e[1] === 'darjo') { const q = V(0.0, 1.32, 0.55).applyAxisAngle(V(0, 1, 0), darjo.rotation.y); return darjo.position.clone().add(q); }
+        if (e[1] === 'pemain') { const p = L[e[2]]; if (!p) return V(0, -99, 0); return p.ch.position.clone().add(V(0, 2.25, 0)); }
+        return V(e[1], e[2], e[3]); };
+      let k = 0; while (k + 1 < kf.length && fr >= kf[k + 1][0]) k++;
+      let pos;
+      if (k + 1 < kf.length) { const a = kf[k], b = kf[k + 1], u = ease(Math.min(1, (fr - a[0]) / Math.max(0.01, (b[0] - a[0]) * 0.35))); pos = titik(a).lerp(titik(b), u); } else pos = titik(kf[k]);
+      piala.position.copy(pos); piala.rotation.y = t * 0.6;
+    }
+    // Cak Darjo nyerahno piala
+    if (s.serah) { const fr = (t - mulai(i)) / Math.max(0.01, selesai(i) - mulai(i)); if (fr >= s.serah[0] && fr <= s.serah[1]) { tangan.rotation.set(-1.25, 0, -0.25); if (tanganKiri) tanganKiri.rotation.set(-1.25, 0, 0.25); } }
+    // pemain ngangkat piala
+    if (g) g.visible = !!s.podium;
+    const frA = (t - mulai(i)) / Math.max(0.01, selesai(i) - mulai(i));
+    for (const p of PEMAIN.get(i) || []) if (p.d.angkat != null && p.d.angkat !== false && (p.d.angkat === true || frA >= p.d.angkat) && p.ch.visible) { const A = p.ch.userData.anim; if (A && A.arms) A.arms.forEach((a, j) => { a.rotation.set(0, 0, (j ? -1 : 1) * 2.85); }); }
+    // pancuran kembang api cilik nang panggung + kembang api langit
+    const ka = s.kembangApi;
+    pool.forEach(m => { m.visible = false; });
+    if (!ka) return;
+    const o = typeof ka === 'object' ? ka : {}, c = o.pusat || (P ? [P.x, 0, P.z] : [0, 0, 0]), R = o.r ?? 26, iv = o.tiap ?? 0.32, Y = o.y || [22, 34], umur = 2.3;
+    const dt = t - mulai(i) + 1.6;                                             // +1.6: wis onok sing mbledhos pas baris mulai
+    const b1 = Math.floor(dt / iv); let slot = 0;
+    for (let b = Math.max(0, b1 - Math.ceil(umur / iv)); b <= b1 && slot < NB; b++) {
+      const age = dt - b * iv; if (age < 0 || age > umur) continue;
+      const sd = b * 7.13 + (i + 1) * 101, m = pool[slot++];
+      const cx = c[0] + (acak(sd) - 0.5) * 2 * R, cz = c[2] + (acak(sd + 1) - 0.5) * 2 * R * 0.7, cy = Y[0] + acak(sd + 2) * (Y[1] - Y[0]), sp = 7 + acak(sd + 3) * 5;
+      const ar = m.geometry.attributes.position.array, rad = sp * (1 - Math.exp(-age * 2.6)) / 2.6 * 2.6, jt = age * age * 1.1;
+      for (let k = 0; k < NP; k++) { const d = arahP[k], wob = 0.85 + acak(sd + k) * 0.3; ar[k * 3] = cx + d[0] * rad * wob; ar[k * 3 + 1] = cy + d[1] * rad * wob - jt; ar[k * 3 + 2] = cz + d[2] * rad * wob; }
+      m.geometry.attributes.position.needsUpdate = true;
+      m.material.color.set(WARNA[Math.floor(acak(sd + 4) * WARNA.length)]); m.material.opacity = Math.pow(1 - age / umur, 1.6) * (age < 0.08 ? age / 0.08 : 1); m.material.size = (o.ukuran ?? 3.2) * (1 - age * 0.22); m.visible = true;
+    }
+  }
+  return { update, tinggi, piala };
 })();
 // ---- Cak Deny keturon nang meja (naskah "denyTuru": [x, z, ry]; baris "turu": true → katon)
 const TURU = (() => {
@@ -1087,7 +1186,8 @@ function animDarjo(t, f) {
   head.rotation.x = bicara ? -amp * 0.06 : 0;
   head.rotation.y = s.pose === 'menoleh' ? Math.sin((t - mulai(i)) * 2.4) * 0.55 : 0;
   darjo.position.y = Math.abs(Math.sin(t * 2.2)) * 0.02;
-  const lambai = s.pose === 'melambai' && t >= mulai(i) && t < s.start + Math.min(2.2, s.dur);
+  const frL = (t - mulai(i)) / Math.max(0.01, selesai(i) - mulai(i));
+  const lambai = s.pose === 'melambai' && (s.lambai ? frL >= s.lambai[0] && frL <= s.lambai[1] : t >= mulai(i) && t < s.start + Math.min(2.2, s.dur));   // "lambai": [f0, f1] = wektu melambai
   if (lambai) tangan.rotation.set(0, 0, 2.4 + Math.sin(t * 14) * 0.35); else tangan.rotation.copy(tanganAwal);
   const pakaiAkua = s.prop === 'akuarium';
   akua.group.visible = pakaiAkua; if (tongkat) tongkat.visible = !pakaiAkua;
@@ -1594,7 +1694,7 @@ function overlay(t) {
   }
   const i = segPada(t), s = SEG[i];
   let slot = 0;
-  for (const st of s.stiker || []) { if (t >= st._t0) gambarStiker(st, s, i, t, slot); if (['pil', 'papan'].includes(st.jenis)) slot++; }
+  for (const st of s.stiker || []) { if (t >= st._t0 && !(st.sampai != null && t > s.start + st.sampai)) gambarStiker(st, s, i, t, slot); if (['pil', 'papan'].includes(st.jenis)) slot++; }
   // krik-krik di jeda setelah baris
   if (i > 0 && SEG[i - 1].sfx === 'krik' && t < s.start) {
     const u = t - (SEG[i - 1].start + SEG[i - 1].dur);
@@ -1713,7 +1813,7 @@ window.video = {
     world.setLampuMati(!!s.lampuMati || (s.kedip && (Math.sin(t * 29) + Math.sin(t * 13.7) > 0.4 || (t * 7) % 3 < 0.5)));
     const nIsi = aturPenghuni(t); window._nIsi = nIsi;
     if (NASKAH.tanpaPapan && !s.papanRumah) scene.traverse(o => { if (o.userData && o.userData.papanRumah) o.userData.papanRumah.visible = false; });
-    aturIwak(t); aturBleduk(t); aturKelas(t, s); aturPemancing(t, s); aturPemain(t, i); aturPenonton(t, s); aturHiu(t);
+    aturIwak(t); aturBleduk(t); aturKelas(t, s); aturPemancing(t, s); aturPemain(t, i); JUARA.update(t, s, i); aturPenonton(t, s); aturHiu(t);
     const wp = wipePada(t, i); BOKEH.wipe(wp && !SHOT[i].dalam ? wp.u : null, wp && (wp.s.wipe === true ? 'cagak' : wp.s.wipe), wp ? (wp.s.wipeArah ?? 1) : 1);
     world.frame(Math.min(dt, 0.05) || 1 / FPS, t);
     { const kb = Math.max(s.bokeh ?? NASKAH.bokeh ?? 0, wp ? 0.6 : 0);

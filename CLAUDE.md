@@ -104,3 +104,8 @@ Baris pertama (hook) saben video: Cak Darjo **mlaku alon** (±1,5 m/detik, ±9 m
 ## Aturan video: bal-balan / GOR (sejak EP35)
 - Suasana **sore** (`jam` ±16.8), **ora bengi**. Lampu stadion **murup** lan tribun **kebak suporter**: naskah `"balbalan": {"x": 180, "z": -180, "pemain": false, "lampu": true, "rame": true}`; baris gol: `"sorakGor": true`.
 - Cak Darjo oleh nganggo **klambi bal** mung nek pemilik njaluk (video iku tok): naskah `"darjoOpt": {"batik": null, "kaos": null, "jersey": {"warna": "#1f6fb2", "garis": "#ffd166", "nomer": "10", "jeneng": "DARJO"}}`.
+
+## Aturan video: perayaan juara (sejak EP37)
+Naskah `"podiumJuara": {"x":180,"z":-180,"judul":"🏆 JUARA PIALA DELTA","sub":"SIDOARJOVERSE · 2026"}` → panggung bunder + podium 1-2-3 + gapura banner (katon mung nang baris `"podium": true`; lantai panggung y=1.21, podium 1/2/3 = 2.55/2.1/1.8).
+Baris: `"kembangApi": {"r":24,"tiap":0.3,"pusat":[x,y,z]}`, `"lompatGor": true` (tribun loncat + tangan munggah), `"piala": [[0,"darjo"],[0.3,"darjo"],[0.42,"pemain",0]]`, `"serah": [0,0.42]` (Cak Darjo nyerahno), pemain `"angkat": 0.42`.
+Stiker oleh `"sampai": detik` (ilang). Bal nang GOR: `"bal": {..., "y0": 0.4}`. Melambai: `"lambai": [f0,f1]`. Conto: `video/ep37-juara/gen.py`.
