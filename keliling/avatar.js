@@ -5,15 +5,15 @@ import { posePenumpak, gaweHelm } from './wong.js';
 
 export const AVATAR = [
   { id: 'darjo', n: 'Cak Darjo', k: 'Kepala Kota SidoarjoVerse', tetep: true },
-  { id: 'bayu', n: 'Bayu', k: 'Arek motor teko Candi', L: .181, w: ['asli', '#7a1f2b', '#1d3557', '#2f5d43', '#c9a227', '#3a3d42'] },
-  { id: 'sari', n: 'Sari', k: 'Pegawe kantor nang Sidokare', cewek: true, L: .616, w: ['asli', '#e7b7b7', '#9cc3c9', '#e6d3a3', '#b9a5d0', '#d9dee2'] },
-  { id: 'nabila', n: 'Nabila', k: 'Mahasiswi teko Krian', cewek: true, L: .284, Ls: .856, kr: '#efe3c8', w: ['asli', '#5b2333', '#27435f', '#3f5d3a', '#6a4a7c', '#2c2f36'] },
-  { id: 'rio', n: 'Rio', k: 'Kurir paling banter sak Waru', L: .153, w: ['asli', '#a52a2a', '#1f6f64', '#d07a1e', '#5a3d8a', '#23272c'] },
+  { id: 'bayu', n: 'Bayu', k: 'Anak motor dari Candi', L: .181, w: ['asli', '#7a1f2b', '#1d3557', '#2f5d43', '#c9a227', '#3a3d42'] },
+  { id: 'sari', n: 'Sari', k: 'Pegawai kantor di Sidokare', cewek: true, L: .616, w: ['asli', '#e7b7b7', '#9cc3c9', '#e6d3a3', '#b9a5d0', '#d9dee2'] },
+  { id: 'nabila', n: 'Nabila', k: 'Mahasiswi dari Krian', cewek: true, L: .284, Ls: .856, kr: '#efe3c8', w: ['asli', '#5b2333', '#27435f', '#3f5d3a', '#6a4a7c', '#2c2f36'] },
+  { id: 'rio', n: 'Rio', k: 'Kurir paling ngebut se-Waru', L: .153, w: ['asli', '#a52a2a', '#1f6f64', '#d07a1e', '#5a3d8a', '#23272c'] },
   { id: 'amin', n: 'Cak Amin', k: 'Takmir masjid, juragan sarung', L: .77, w: ['asli', '#f4f1e8', '#bcd3c4', '#c9d6e8', '#d8cbb0', '#8c9aa5'] },
-  { id: 'tia', n: 'Tia', k: 'Penari teko Tulangan', cewek: true, L: .284, w: ['asli', '#b3345a', '#1f7a84', '#d38a1c', '#3f5fa8', '#40704a'] },
+  { id: 'tia', n: 'Tia', k: 'Penari dari Tulangan', cewek: true, L: .284, w: ['asli', '#b3345a', '#1f7a84', '#d38a1c', '#3f5fa8', '#40704a'] },
   { id: 'arif', n: 'Arif', k: 'Tukang foto keliling', L: .553, w: ['asli', '#e9e4d6', '#7fa68b', '#d8a08a', '#6f8fb8', '#55585e'] }];
 export const avatarNe = id => AVATAR.find(a => a.id === id) || AVATAR[0];
-export const EMOTE = [['nglambai', 'Nglambai', '👋'], ['joget', 'Joget', '🕺'], ['sorak', 'Sorak', '🙌'], ['foto', 'Moto', '📸']];
+export const EMOTE = [['nglambai', 'Lambai', '👋'], ['joget', 'Joget', '🕺'], ['sorak', 'Sorak', '🙌'], ['foto', 'Foto', '📸']];
 
 const saring = (c, k) => { const q = c.clone(); q.tracks = q.tracks.filter(t => /quaternion$/.test(t.name) || /(Bip01|Bip01_Pelvis)\.position$/.test(t.name)); if (k && k !== 1) q.tracks.forEach(t => { if (/^Bip01\.position$|\.Bip01\.position$/.test(t.name)) { t.values = t.values.slice(); for (let i = 1; i < t.values.length; i += 3) t.values[i] *= k; } }); return q; };
 let gerak = null; const simpen = new Map();

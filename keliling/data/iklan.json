@@ -13,13 +13,13 @@
    ],
    "fg": "#ffd166",
    "label": "PAPAN KOSONG",
-   "ket": "Papan iki isih kosong. Akun, warung, utawa usahamu iso mejeng nang kene. DM Instagram @sidoarjoverse.",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
    "id": "kosong1",
-   "judul": "PASANG IKLAN\nNANG KENE!",
-   "sub": "Usahamu ketok saben wong keliling kutha",
+   "judul": "PASANG IKLAN\nDI SINI!",
+   "sub": "Usahamu terlihat tiap orang keliling kota",
    "akun": "@sidoarjoverse",
    "bg": [
     "#0f4c5c",
@@ -27,7 +27,7 @@
    ],
    "fg": "#ffd166",
    "label": "PAPAN KOSONG",
-   "ket": "Papan iki isih kosong. Akun, warung, utawa usahamu iso mejeng nang kene. DM Instagram @sidoarjoverse.",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
@@ -41,21 +41,21 @@
    ],
    "fg": "#fff6e0",
    "label": "PAPAN KOSONG",
-   "ket": "Papan iki isih kosong. Akun, warung, utawa usahamu iso mejeng nang kene. DM Instagram @sidoarjoverse.",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
    "id": "conto1",
    "judul": "Bandeng Presto\nBu Tambak Oso",
-   "sub": "Duri empuk, sambele nendang!",
+   "sub": "Duri empuk, sambalnya nendang!",
    "akun": "",
    "bg": [
     "#7d2222",
     "#5a1416"
    ],
    "fg": "#ffe9b8",
-   "label": "CONTO IKLAN",
-   "ket": "Iki conto tok, tokone karangan. Ngene iki ketoke yen usahamu pasang papan."
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
   },
   {
    "id": "buka3",
@@ -68,21 +68,21 @@
    ],
    "fg": "#1a2630",
    "label": "PAPAN KOSONG",
-   "ket": "Papan iki isih kosong. Akun, warung, utawa usahamu iso mejeng nang kene. DM Instagram @sidoarjoverse.",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
    "id": "warga1",
-   "judul": "Komen saiki,\nsesuk dibangun",
-   "sub": "Komen paling akeh like-e sing menang",
+   "judul": "Komen sekarang,\nbesok dibangun",
+   "sub": "Komen dengan like terbanyak menang",
    "akun": "@sidoarjoverse",
    "bg": [
     "#f4c14a",
     "#ee9f2d"
    ],
    "fg": "#12324a",
-   "label": "INFO KUTHA",
-   "ket": "Kutha iki dibangun teko komen-komen kalian. Tulisen usulmu nang postingan paling anyar.",
+   "label": "INFO KOTA",
+   "ket": "Kota ini dibangun dari komen-komen kalian. Tulis usulmu di postingan terbaru.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
@@ -96,13 +96,13 @@
    ],
    "fg": "#eaf4ff",
    "label": "PAPAN KOSONG",
-   "ket": "Papan iki isih kosong. Akun, warung, utawa usahamu iso mejeng nang kene. DM Instagram @sidoarjoverse.",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
    "id": "kosong2",
-   "judul": "USAHAMU\nIso nang kene",
-   "sub": "Papan gedhe pinggir dalan rame",
+   "judul": "USAHAMU\nBISA DI SINI",
+   "sub": "Papan besar pinggir jalan ramai",
    "akun": "@sidoarjoverse",
    "bg": [
     "#1d6b4c",
@@ -110,13 +110,13 @@
    ],
    "fg": "#fff3d0",
    "label": "PAPAN KOSONG",
-   "ket": "Papan iki isih kosong. DM Instagram @sidoarjoverse kanggo pasang iklan.",
+   "ket": "Papan ini masih kosong. DM Instagram @sidoarjoverse untuk pasang iklan.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
    "id": "buka5",
-   "judul": "IKLANMU\nNANG KENE, REK!",
-   "sub": "Sing ndelok akeh, tenan!",
+   "judul": "IKLANMU\nDI SINI, REK!",
+   "sub": "Yang lihat banyak, lho!",
    "akun": "@sidoarjoverse",
    "bg": [
     "#1b7a5a",
@@ -124,26 +124,26 @@
    ],
    "fg": "#fff3d0",
    "label": "PAPAN KOSONG",
-   "ket": "Papan iki isih kosong. Akun, warung, utawa usahamu iso mejeng nang kene. DM Instagram @sidoarjoverse.",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
    "id": "warga2",
-   "judul": "Alon-alon wae rek,\nsing penting tekan",
-   "sub": "Helm dienggo, HP disimpen",
+   "judul": "Pelan-pelan saja,\nyang penting sampai",
+   "sub": "Helm dipakai, HP disimpan",
    "akun": "",
    "bg": [
     "#f2e3bf",
     "#e4cc93"
    ],
    "fg": "#8f2f22",
-   "label": "INFO KUTHA",
-   "ket": "Pesen kanggo kabeh sing numpak: ati-ati nang dalan."
+   "label": "INFO KOTA",
+   "ket": "Pesan untuk semua pengendara: hati-hati di jalan."
   },
   {
    "id": "buka6",
    "judul": "MAU VIRAL?\nPASANG DI SINI",
-   "sub": "Papan gede, pinggir jalan rame",
+   "sub": "Papan besar, pinggir jalan ramai",
    "akun": "@sidoarjoverse",
    "bg": [
     "#5a2a82",
@@ -151,7 +151,7 @@
    ],
    "fg": "#ffe08a",
    "label": "PAPAN KOSONG",
-   "ket": "Papan iki isih kosong. Akun, warung, utawa usahamu iso mejeng nang kene. DM Instagram @sidoarjoverse.",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
@@ -165,7 +165,7 @@
    ],
    "fg": "#b3262c",
    "label": "PAPAN KOSONG",
-   "ket": "Papan iki isih kosong. Akun, warung, utawa usahamu iso mejeng nang kene. DM Instagram @sidoarjoverse.",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   }
  ],
@@ -181,12 +181,12 @@
    ],
    "fg": "#14202b",
    "label": "PAPAN KOSONG",
-   "ket": "Papan gedhe iki isih kosong. Katon saka adoh, diliwati saben dina. Pengen mejeng nang kene? DM Instagram @sidoarjoverse.",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
    "id": "gedhe2",
-   "judul": "PAPAN PALING\nGEDE SAK KOTA",
+   "judul": "PAPAN PALING\nBESAR SEKOTA",
    "sub": "Lampu merah = penonton setia",
    "akun": "@sidoarjoverse",
    "bg": [
@@ -195,7 +195,7 @@
    ],
    "fg": "#ffe9b0",
    "label": "PAPAN KOSONG",
-   "ket": "Papan gedhe iki isih kosong. Katon saka adoh, diliwati saben dina. Pengen mejeng nang kene? DM Instagram @sidoarjoverse.",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
@@ -209,7 +209,7 @@
    ],
    "fg": "#ffd166",
    "label": "PAPAN KOSONG",
-   "ket": "Papan gedhe iki isih kosong. Katon saka adoh, diliwati saben dina. Pengen mejeng nang kene? DM Instagram @sidoarjoverse.",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
@@ -223,7 +223,7 @@
    ],
    "fg": "#7fe0b0",
    "label": "PAPAN KOSONG",
-   "ket": "Papan gedhe iki isih kosong. Katon saka adoh, diliwati saben dina. Pengen mejeng nang kene? DM Instagram @sidoarjoverse.",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   }
  ],
@@ -239,7 +239,7 @@
    ],
    "fg": "#1a2630",
    "label": "PAPAN KOSONG",
-   "ket": "Papan gedhe iki isih kosong. Katon saka adoh, diliwati saben dina. Pengen mejeng nang kene? DM Instagram @sidoarjoverse.",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
@@ -253,7 +253,7 @@
    ],
    "fg": "#fff3d0",
    "label": "PAPAN KOSONG",
-   "ket": "Papan gedhe iki isih kosong. Katon saka adoh, diliwati saben dina. Pengen mejeng nang kene? DM Instagram @sidoarjoverse.",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
@@ -267,7 +267,7 @@
    ],
    "fg": "#ffe08a",
    "label": "PAPAN KOSONG",
-   "ket": "Papan gedhe iki isih kosong. Katon saka adoh, diliwati saben dina. Pengen mejeng nang kene? DM Instagram @sidoarjoverse.",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
@@ -281,7 +281,7 @@
    ],
    "fg": "#b3262c",
    "label": "PAPAN KOSONG",
-   "ket": "Papan gedhe iki isih kosong. Katon saka adoh, diliwati saben dina. Pengen mejeng nang kene? DM Instagram @sidoarjoverse.",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   }
  ],

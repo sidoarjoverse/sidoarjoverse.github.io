@@ -208,5 +208,5 @@ function alunalun(sc, lm, paving, wk, wkTx) {
   for (let i = 0; i < 14; i++) { const [x, y] = lok(-52 + i * 7.2, -58); if (jarakDalan(x, y) > 2.5 && Math.abs(-52 + i * 7.2) > 7) TEMBOK.push([x, y, 1.4]); }
   for (let i = 0; i < 8; i++) { const [x, y] = lok(58, -36 + i * 8); if (jarakDalan(x, y) > 2.5) TEMBOK.push([x, y, 1.4]); }
   { const o = wk.scene.getObjectByProperty('isMesh', true); wkTx.flipY = false; o.material = bahanPanggang({ map: wkTx, color: new THREE.Color(1.5, 1.5, 1.5), side: THREE.DoubleSide }); o.castShadow = true; const g = new THREE.Group(); g.position.copy(P(-60, -60, .06)); g.rotation.y = Math.PI; g.add(wk.scene); sc.add(g); TEMBOK.push([-60, -60.3, 2], [-58.4, -60.3, 1.4], [-61.6, -60.3, 1.4]); }
-  const pp = teks('Pengen onok opo nang kene?\nKomen nang @sidoarjoverse', '#12324a', '#ffd166', 6, 2); pp.position.copy(P(-48, -22, 2.5)); pp.rotation.y = .4; sc.add(pp); for (const s of [-2.6, 2.6]) sc.add(boks(.12, 1.6, .12, bahanTiang('#444444'), -48 + s * Math.cos(.4), 0, 22 - s * Math.sin(.4)));
+  const pp = teks('Mau ada apa di sini?\nKomen di @sidoarjoverse', '#12324a', '#ffd166', 6, 2); pp.position.copy(P(-48, -22, 2.5)); pp.rotation.y = .4; sc.add(pp); for (const s of [-2.6, 2.6]) sc.add(boks(.12, 1.6, .12, bahanTiang('#444444'), -48 + s * Math.cos(.4), 0, 22 - s * Math.sin(.4)));
 }

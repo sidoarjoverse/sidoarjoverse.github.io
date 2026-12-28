@@ -6,12 +6,12 @@ import { Darjo, mulaiAksi } from './wong.js';
 import { avatarNe, muatAvatar, klonAvatar } from './avatar.js';
 import { gaweWahana, muatSiji, MODEL, RODA, MOTORE } from './kendaraan.js';
 
-export const KANDHA = ['Halo rek! 👋', 'Ayo balapan! 🏁', 'Melu aku, rek!', 'Enteni sik!', 'Wkwkwk 😂', 'Ngopi nang warkop yuk ☕'];
+export const KANDHA = ['Halo semua! 👋', 'Ayo balapan! 🏁', 'Ikut aku, yuk!', 'Tunggu dulu!', 'Wkwkwk 😂', 'Ngopi di warkop yuk ☕'];
 const KEND = ['skuter', 'bebek', 'astri', 'maxi', 'mobil', 'mpv', 'lyn', 'boks', 'becak', 'heli'], LAKU = ['pukul', 'tendang', 'sapa', 'tiba', 'kandha', 'oleng'], MAKS = 12;
 const teksBersih = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g, '').trim().slice(0, n), angka = (v, a, b) => Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : 0, warna = s => /^#[0-9a-f]{6}$/i.test(s) ? s : null;
 // jeneng sing saru, nomer telpon utawa link ora ditampilno nang layare wong liya
 const SARU = /(ko?nto?l|me?me?k(?!ar)|jem?bu?t|nge?nto?t|pe?ler|to?lol|go?blo?[kg]|a?njing|ba?ngsat|ja?nco?[kx]|cu?k(?:i)|lo?nte|pe?pek|itil|bo?kep|porno|fuck|shit|bitch|pussy|nigg|seks|judi|slot)/i;
-export const jenengAman = s => { const n = teksBersih(s, 16), p = n.toLowerCase().replace(/[@4]/g, 'a').replace(/0/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/5/g, 's').replace(/[^a-z]/g, ''); return !n || SARU.test(p) || /\d[\d\s.-]{6,}\d/.test(n) || /https?:|www\.|\.(com|id|net|me|xyz)\b/i.test(n) ? 'Kanca' : n; };
+export const jenengAman = s => { const n = teksBersih(s, 16), p = n.toLowerCase().replace(/[@4]/g, 'a').replace(/0/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/5/g, 's').replace(/[^a-z]/g, ''); return !n || SARU.test(p) || /\d[\d\s.-]{6,}\d/.test(n) || /https?:|www\.|\.(com|id|net|me|xyz)\b/i.test(n) ? 'Teman' : n; };
 export const kodeBersih = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
 
 export class Kanca {
@@ -44,7 +44,7 @@ export class Kanca {
     const e = Array.isArray(d.e) ? d.e : [0]; if (k.evN === null) k.evN = +e[0] || 0; else if (+e[0] !== k.evN) { k.evN = +e[0] || 0; if (LAKU.includes(e[1])) this.lakon(k, e[1], String(e[2] || ''), e[3] | 0); }
   }
   lakon(k, j, tuju, n) {
-    if (j === 'kandha') { if (KANDHA[n]) this.c.omong(k.o, KANDHA[n]); return; } if (k.d && ['pukul', 'tendang', 'sapa', 'tiba', 'oleng'].includes(j)) mulaiAksi(k.d, j); if (j === 'sapa' && k.d) this.c.omong(k.o, 'Halo rek! 👋');
+    if (j === 'kandha') { if (KANDHA[n]) this.c.omong(k.o, KANDHA[n]); return; } if (k.d && ['pukul', 'tendang', 'sapa', 'tiba', 'oleng'].includes(j)) mulaiAksi(k.d, j); if (j === 'sapa' && k.d) this.c.omong(k.o, 'Halo semua! 👋');
     if ((j === 'pukul' || j === 'tendang') && tuju && this.akuIki(tuju)) setTimeout(() => this.c.kenaAku(k, j), 120);
   }
   akuIki(t) { return t === this.id; }
