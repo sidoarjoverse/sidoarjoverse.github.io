@@ -6,12 +6,15 @@ export const TUGAS = {
   paket: { n: 'Kurir Paket Delta', ik: 'paket', d: 'Jupuk 3 paket nang PKL, terno kabeh sakdurunge waktune entek.', up: 'Rp 45.000', v: 'motor' },
   balap: { n: 'Balap Muter Alun-alun', ik: 'balap', d: 'Liwati kabeh gerbang. Sing banter oleh piala emas.', up: 'Rp 40.000', v: 'motor' },
   foto: { n: 'Juru Foto Kutha', ik: 'kamera', d: 'Moto 5 panggonan apik. Asile mlebu album.', up: 'Rp 6.000 saben foto', v: 'mlaku' },
-  lyn: { n: 'Sopir Lyn', ik: 'lyn', d: 'Mandheg nang 4 halte, angkut penumpang sak akehe.', up: 'Rp 5.000 saben wong', v: 'lyn' },
-  langit: { n: 'Cincin Langit', ik: 'heli', d: 'Mabur nganggo heli, mlebu 8 cincin emas.', up: 'Rp 50.000', v: 'heli' } };
+  lyn: { n: 'Sopir Angkot', ik: 'lyn', d: 'Karo kernet: jemput penumpang nang pinggir dalan, terus mudhunno pas njaluk kiri.', up: 'Rp 5.000 saben wong', v: 'lyn', urip: true },
+  langit: { n: 'Cincin Langit', ik: 'heli', d: 'Mabur nganggo heli, mlebu 8 cincin emas.', up: 'Rp 50.000', v: 'heli' },
+  sandera: { n: 'Slametno Sandera', ik: 'pelampung', d: 'Ono wong disekap. Kalahno 3 penjaga, uculno, terno nang Pos Polisi.', up: 'Rp 75.000', v: 'mlaku', urip: true },
+  resik: { n: 'Petugas Kebersihan', ik: 'sapu', d: 'Kerja publik: jupuk 10 sampah nang Alun-alun, buwak nang TPS.', up: 'Rp 30.000', v: 'mlaku', urip: true },
+  tambal: { n: 'Tukang Tambal Dalan', ik: 'kerucut', d: 'Kerja publik: tambal 4 bolongan ben ora ono sing tiba.', up: 'Rp 45.000', v: 'mlaku', urip: true } };
 export const SPOT = [['Monumen Jayandaru', -28, -26, -28, 0], ['Pendopo', -13, 64, -13, 86], ['Masjid Agung', -140, 34, -170, 41], ['Warkop Cak Darjo', -60, -50, -60, -60], ['Alun-alun teko kulon', -78, 2, -28, 0]];
 export const PANGKAT = [[0, 'Warga Anyar'], [80, 'Arek Kampung'], [200, 'Tukang Ojek'], [400, 'Kurir Delta'], [700, 'Juragan Kupang'], [1100, 'Ketua RT'], [1700, 'Lurah Verse'], [2600, 'Camat Verse'], [4000, 'Legenda Delta']];
 export const pangkat = xp => { let i = 0; while (i < PANGKAT.length - 1 && xp >= PANGKAT[i + 1][0]) i++; const a = PANGKAT[i][0], b = PANGKAT[i + 1]?.[0]; return { i: i + 1, n: PANGKAT[i][1], f: b ? (xp - a) / (b - a) : 1, sisa: b ? b - xp : 0 }; };
-const HARIAN = [['terno', 3, 'Terno 3 penumpang', 'penumpang'], ['paket', 3, 'Terno 3 paket', 'paket'], ['foto', 2, 'Moto 2 panggonan', 'kamera'], ['jajan', 2, 'Jajan ping 2', 'kupang'], ['mlaku', 400, 'Mlaku sikil 400 meter', 'sepatu'], ['joget', 1, 'Joget nang Alun-alun', 'monumen'], ['balap', 1, 'Rampungno balap', 'balap'], ['cincin', 5, 'Mlebu 5 cincin langit', 'heli'], ['lyn', 6, 'Angkut 6 penumpang lyn', 'lyn']];
+const HARIAN = [['terno', 3, 'Terno 3 penumpang', 'penumpang'], ['paket', 3, 'Terno 3 paket', 'paket'], ['foto', 2, 'Moto 2 panggonan', 'kamera'], ['jajan', 2, 'Jajan ping 2', 'kupang'], ['mlaku', 400, 'Mlaku sikil 400 meter', 'sepatu'], ['joget', 1, 'Joget nang Alun-alun', 'monumen'], ['balap', 1, 'Rampungno balap', 'balap'], ['cincin', 5, 'Mlebu 5 cincin langit', 'heli'], ['lyn', 6, 'Angkut 6 penumpang lyn', 'lyn'], ['resik', 1, 'Resiki Alun-alun', 'sapu'], ['tambal', 1, 'Tambal dalan bolong', 'kerucut'], ['sandera', 1, 'Slametno sandera', 'pelampung']];
 const dinoIki = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
 
@@ -28,11 +31,11 @@ export class Tugas {
     if (j === 'paket') { const [a, b] = c.pkl; this.titik = [{ x: a, y: b, n: 'PKL Alun-alun', jupuk: true }]; let p = [a, b]; for (let i = 0; i < 3; i++) { const t = c.titikDalan(p[0], p[1], 90, 260) || c.titikDalan(p[0], p[1], 40, 420); if (!t) break; this.titik.push({ x: t.p[0], y: t.p[1], pg: t.pg, n: t.n }); p = t.p; } c.kabar('Budhal nang PKL, jupuk paket telu', 'paket'); }
     if (j === 'balap') { const r = c.rutBalap(); this.titik = r.titik; this.dawa = r.L; this.batas = [r.L / 14, r.L / 11, r.L / 8]; c.selehno(...r.awal, r.arah); this.hitung = 3.6; this.gawe(); c.kabar('Siap-siap…', 'balap'); }
     if (j === 'foto') { this.titik = SPOT.map(([n, a, b, lx, ly]) => ({ n, x: a, y: b, lx, ly })).filter(s => !c.misi.album[s.n]); if (!this.titik.length) this.titik = SPOT.map(([n, a, b, lx, ly]) => ({ n, x: a, y: b, lx, ly })); this.titik.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y)); c.kabar('Golek panggonan foto, terus pencet JEPRET', 'kamera'); }
-    if (j === 'lyn') { let p = [x, y]; for (let i = 0; i < 4; i++) { const t = c.titikDalan(p[0], p[1], 90, 300) || c.titikDalan(p[0], p[1], 40, 450); if (!t) break; this.titik.push({ x: t.p[0], y: t.p[1], pg: t.pg, n: t.n }); p = t.p; } this.penuh = 0; c.kabar('Budhal nang halte kapisan', 'lyn'); }
     if (j === 'langit') { for (let i = 0; i < 8; i++) { const a = -.6 + i * .78, R = 95 + (i % 3) * 30; this.titik.push({ x: -28 + Math.cos(a) * R, y: Math.sin(a) * R, h: 32 + (i * 7 % 5) * 6, n: `Cincin ${i + 1}` }); } this.sisa = 200; this.gawe(); c.kabar('Tahan MUNGGAH, terus stik gawe maju', 'heli'); }
+    if (TUGAS[j].urip) { c.urip().mulai(j, this); if (!this.j) return; }
     c.swara('mulai'); c.hud();
   }
-  batal(meneng) { const a = this.j; this.gerbang.forEach(g => this.c.sc.remove(g)); this.gerbang = []; this.j = null; this.titik = []; this.c.wongTunggu(null); if (a && !meneng) this.c.kabar(`${TUGAS[a].n} dibatalno`, TUGAS[a].ik); this.c.hud(); }
+  batal(meneng) { const a = this.j; this.gerbang.forEach(g => this.c.sc.remove(g)); this.gerbang = []; this.j = null; this.titik = []; if (TUGAS[a]?.urip) this.c.urip().batal(); this.c.wongTunggu(null); if (a && !meneng) this.c.kabar(`${TUGAS[a].n} dibatalno`, TUGAS[a].ik); this.c.hud(); }
   // gerbang balap / cincin langit
   gawe() {
     const e = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.35, .32) }), l = new THREE.MeshBasicMaterial({ color: '#17364a' });
@@ -45,12 +48,12 @@ export class Tugas {
   tujuan() { const q = this.j && this.titik[this.i]; return q ? [q.x, q.y] : null; }
   info() {
     if (!this.j) return null; const q = this.titik[this.i], [x, y] = this.c.pos(), d = q ? Math.hypot(q.x - x, q.y - y) : 0, T = TUGAS[this.j], a = this.titik.length;
-    const s = { paket: q?.jupuk ? 'Jupuk paket' : `Paket ${this.i}/${a - 1}`, balap: this.hitung > 0 ? 'Siap-siap' : `Gerbang ${this.i + 1}/${a}`, foto: `Foto ${this.i + 1}/${a}`, lyn: `Halte ${this.i + 1}/${a} · ${this.penuh || 0} wong`, langit: `Cincin ${this.i + 1}/${a}` }[this.j];
+    const s = TUGAS[this.j].urip ? this.c.urip().info(this.j).s : { paket: q?.jupuk ? 'Jupuk paket' : `Paket ${this.i}/${a - 1}`, balap: this.hitung > 0 ? 'Siap-siap' : `Gerbang ${this.i + 1}/${a}`, foto: `Foto ${this.i + 1}/${a}`, langit: `Cincin ${this.i + 1}/${a}` }[this.j];
     return { ik: T.ik, s, n: this.j === 'balap' ? 'Muter Alun-alun' : q?.n || '', d, w: this.sisa !== null ? this.sisa : this.j === 'balap' ? this.t : null, mepet: this.sisa !== null && this.sisa < 15 };
   }
   rampung(judul, bintang, duit, xp, ket) { const j = this.j, m = this.c.misi; m.mari[j] = (m.mari[j] || 0) + 1; this.batal(true); this.c.bayar(duit); this.xp(xp); this.c.swara(bintang ? 'menang' : 'kalah'); this.c.asil({ j, judul, bintang, duit, xp, ket }); }
   update(dt, x, y, h, laju, jenis, uTeles) {
-    if (!this.j) return; const c = this.c, j = this.j, q = this.titik[this.i], d = Math.hypot(q.x - x, q.y - y), cocok = jenis === TUGAS[j].v || j === 'foto' || (j === 'paket' && jenis !== 'heli');
+    if (!this.j) return; if (TUGAS[this.j].urip) { this.t += dt; if (this.sisa !== null) this.sisa -= dt; this.c.urip().update(this.j, dt, x, y, h, laju, jenis); return; } const c = this.c, j = this.j, q = this.titik[this.i], d = Math.hypot(q.x - x, q.y - y), cocok = jenis === TUGAS[j].v || j === 'foto' || (j === 'paket' && jenis !== 'heli');
     if (!cocok) { if ((this.tunggu -= dt) <= 0) { this.tunggu = 6; c.kabar(`Numpak ${TUGAS[j].v} sik ben iso nerusno`, TUGAS[j].ik); } return; }
     if (this.hitung > 0) { const a = Math.ceil(this.hitung); this.hitung -= dt; const b = Math.ceil(this.hitung); c.rem(true); if (b !== a) { c.angka(b > 0 && b < 4 ? b : b <= 0 ? 'GAS!' : ''); c.swara(b > 0 ? 'tik' : 'mulai'); } if (this.hitung <= 0) c.rem(false); return; }
     this.t += dt; if (this.sisa !== null && (this.sisa -= dt) <= 0) { if (j === 'paket') this.rampung('Waktune entek, rek', 0, this.n * 10000, 10 + this.n * 8, `${this.n} paket wis tekan`); else this.rampung('Waktune entek, rek', 0, this.i * 3000, 10, `${this.i} cincin wis dilewati`); return; }
@@ -59,8 +62,6 @@ export class Tugas {
         c.swara('oleh'); this.i++; if (this.i >= this.titik.length) { const s = this.sisa; this.rampung('Kabeh paket tekan!', s > 40 ? 3 : s > 15 ? 2 : 1, 30000 + Math.min(20000, Math.round(s) * 250), 60, `Sisa waktu ${Math.round(s)} detik`); } else { c.wongTunggu(this.titik[this.i]); c.hud(); } }
     } else if (j === 'balap') {
       if (d < 8.5) { this.i++; c.swara('oleh'); this.tuduh(); if (this.i >= this.titik.length) { const t = this.t, b = t < this.batas[0] ? 3 : t < this.batas[1] ? 2 : t < this.batas[2] ? 1 : 0, l = c.misi.rekor.balap, anyar = !l || t < l; if (anyar) c.misi.rekor.balap = +t.toFixed(2); this.catat('balap'); this.rampung(['Finish!', 'Piala perunggu', 'Piala perak', 'Piala emas!'][b], b, [5000, 12000, 22000, 40000][b], 30 + b * 15, `Waktu ${t.toFixed(1).replace('.', ',')} detik${anyar ? ' · rekor anyarmu' : ` · rekormu ${l.toFixed(1).replace('.', ',')}`}`); } }
-    } else if (j === 'lyn') {
-      if (d < 10 && Math.abs(laju) < 1.2) { if ((this.n += dt) > 1.4) { this.n = 0; const munggah = 1 + (Math.random() * 4 | 0); this.penuh += munggah; this.catat('lyn', munggah); this.i++; c.swara('oleh'); if (this.i >= this.titik.length) this.rampung('Setoran beres!', this.penuh > 10 ? 3 : this.penuh > 6 ? 2 : 1, this.penuh * 5000, 50, `${this.penuh} penumpang keangkut`); else { c.kabar(`${munggah} penumpang munggah`, 'lyn'); c.wongTunggu(this.titik[this.i]); c.hud(); } } } else this.n = 0;
     } else if (j === 'langit') { const g = this.gerbang[this.i]; g.rotation.z += dt * .5; if (d < 8 && Math.abs(h + 1.3 - q.h) < 8) { this.i++; this.catat('cincin'); c.swara('oleh'); this.tuduh(); if (this.i >= 8) this.rampung('Kabeh cincin kelewatan!', this.sisa > 90 ? 3 : this.sisa > 45 ? 2 : 1, 50000, 70, `Sisa waktu ${Math.round(this.sisa)} detik`); } }
   }
   // foto: oleh dijepret nek cedhak titike

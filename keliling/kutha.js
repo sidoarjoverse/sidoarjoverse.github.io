@@ -193,7 +193,7 @@ function baliho(sc, d) {
     for (const s of [-1, 1]) g.add(boks(.24, 7.6, .24, wsi, s * 2.4, 0, -.3)); g.add(boks(7.5, 4.0, .16, pg, 0, 4.0, -.09), boks(7.6, .08, .75, wsi, 0, 3.85, .32)); for (let k = -3.6; k <= 3.7; k += .9) g.add(boks(.03, .55, .03, wsi, k, 3.9, .66)); g.add(boks(7.3, .03, .03, wsi, 0, 4.44, .66)); for (const k of [-2.4, 0, 2.4]) g.add(boks(.05, .05, .9, wsi, k, 8.1, .3), boks(.5, .1, .2, lp, k, 8.02, .72));
     for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 3.6), new THREE.MeshBasicMaterial({ color: '#d9d4c8' })); m.position.set(0, 6.0, s > 0 ? .0 : -.18); if (s < 0) m.rotation.y = Math.PI; g.add(m); (IKLAN[IKLAN.length - 1].m ||= []).push(m); }
     g.position.copy(P(x, y)); g.rotation.y = a; sc.add(g); for (const s of [-1, 1]) TEMBOK.push([x + Math.cos(a) * 2.4 * s, y + Math.sin(a) * 2.4 * s, .2]); });
-  (document.fonts?.load('400 40px Lilita') || Promise.resolve()).catch(() => {}).then(async () => { for (const o of IKLAN) { const t = new THREE.CanvasTexture(o.c = await gambarIklan(o.q)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshBasicMaterial({ map: t }); m.color.setScalar(.92); o.m.forEach(e => e.material = m); } });
+  (document.fonts?.load('400 40px Lilita') || Promise.resolve()).catch(() => {}).then(async () => { for (const o of IKLAN) { if (o.dhewe) continue; const t = new THREE.CanvasTexture(o.c = await gambarIklan(o.q)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshBasicMaterial({ map: t }); m.color.setScalar(.92); o.m.forEach(e => e.material = m); } });
 }
 
 // ---------- alun-alun, warkop

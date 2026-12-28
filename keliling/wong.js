@@ -4,11 +4,11 @@ import { clone as cloneSkin } from 'three/addons/utils/SkeletonUtils.js';
 import { P, dalamGedung, jarakDalan } from './kutha.js';
 
 // ---------- laku: pukul, tendang, sapa, loncat, oleng, tiba (IK, kanggo kabeh awak: pemain, kanca, warga)
-const LAMA = { pukul: .42, tendang: .62, sapa: 1.8, oleng: .8, tiba: 2.9 }, ss = THREE.MathUtils.smoothstep, lp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const LAMA = { pukul: .42, tendang: .62, sapa: 1.8, oleng: .8, tiba: 2.9, nyambut: 1.0 }, ss = THREE.MathUtils.smoothstep, lp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const tlg = new WeakMap(); function tulang(s) { let b = tlg.get(s); if (!b) { b = {}; for (const n of ['Spine', 'Head', 'L_UpperArm', 'L_Forearm', 'L_Hand', 'R_UpperArm', 'R_Forearm', 'R_Hand', 'L_Thigh', 'L_Calf', 'L_Foot', 'R_Thigh', 'R_Calf', 'R_Foot']) b[n] = s.getObjectByName('Bip01_' + n); tlg.set(s, b); } return b; }
 const GER = ['Spine', 'L_UpperArm', 'L_Forearm', 'R_UpperArm', 'R_Forearm', 'L_Thigh', 'L_Calf', 'R_Thigh', 'R_Calf'], qS = GER.map(() => new THREE.Quaternion()), qT = new THREE.Quaternion(), vT = new THREE.Vector3(), vP = new THREE.Vector3(), eS = new THREE.Euler();
 // pose sakdurunge IK disimpen, dibalekno sakdurunge mixer (mixer ora nulis maneh tulang sing ora owah)
-const asli = new WeakMap(); const pulih = s => { const a = asli.get(s); if (!a?.on) return; const b = tulang(s); GER.forEach((n, i) => b[n].quaternion.copy(a.q[i])); a.on = false; };
+const asli = new WeakMap(); export const pulih = s => { const a = asli.get(s); if (!a?.on) return; const b = tulang(s); GER.forEach((n, i) => b[n].quaternion.copy(a.q[i])); a.on = false; };
 // q: {hL,hR,fL,fR} = panggonan tangan/sikil ing kerangka 'mir' (+z ngarep, +x kiwa), sp: [dhingkluk, muter, miring]
 export function pasang(s, mir, q, w) {
   if (w <= .001) return; const b = tulang(s); if (!b.Spine) return; mir.updateWorldMatrix(true, true); GER.forEach((n, i) => qS[i].copy(b[n].quaternion)); { let a = asli.get(s); if (!a) asli.set(s, a = { q: GER.map(() => new THREE.Quaternion()), on: false }); if (!a.on) { a.on = true; a.q.forEach((q, i) => q.copy(qS[i])); } } mir.getWorldQuaternion(qT);
@@ -27,6 +27,7 @@ export function laku(A, dt) {   // A: {badan, miring, aksi, mumbul}
   else if (a.j === 'tendang') { const k = ss(t, .13, .27) * (1 - ss(t, .36, .54)); pasang(A.badan, A.miring, balik({ sp: [-.30 * k, .2 * k, 0], fR: lp([-.10, .30, -.22], [-.04, .98, .84], k), hL: [.48, 1.15, .22], hR: [-.46, 1.10, -.16] }, a.sisih), w); }
   else if (a.j === 'sapa') pasang(A.badan, A.miring, { hR: [-.36 + Math.sin(t * 11) * .10, 1.74, .16] }, w);
   else if (a.j === 'oleng') { const k = Math.sin(Math.min(1, t / L) * Math.PI); A.miring.rotation.x = -.20 * k; pasang(A.badan, A.miring, { sp: [-.25 * k, .2 * a.sisih * k, .1 * k], hL: [.55, 1.32, .22], hR: [-.55, 1.26, .20], fL: [.14, .09, .20 * k], fR: [-.14, .09, -.22 * k] }, w); }
+  else if (a.j === 'nyambut') { const k = Math.sin(t * 12.6) * .09; A.badan.position.y -= .22 * w; pasang(A.badan, A.miring, { sp: [.62, k * .6, 0], hL: [.16, .42 + k, .56], hR: [-.14, .42 - k, .58], fL: [.15, .09, .14], fR: [-.15, .09, -.14] }, w); }
   else if (a.j === 'tiba') {
     const m = a.maju ? 1 : -1, jt = Math.min(1, t / .38), kj = jt * jt, u = ss(t, 1.75, 2.8), k = kj * (1 - u), pt = Math.sin(Math.PI * ss(t, .38, .62)) * .10; A.miring.rotation.x = m * Math.PI / 2 * k; A.miring.position.y = .13 * k + pt + Math.sin(jt * Math.PI) * .18; A.badan.position.y -= Math.sin(u * Math.PI) * .40;
     const ob = Math.exp(-Math.max(0, t - .3) * 3.2) * Math.sin(t * 22) * .28, z = m > 0 ? .10 : .14;
@@ -113,6 +114,13 @@ export function bekuPenumpak(g, helm, becak) {
   return out;
 }
 
+// wong lungguh dibekukno (penumpang angkot): pinggul ing (0,0,0), madhep +z
+export function bekuLungguh(g) {
+  const s = cloneSkin(g.scene), mx = new THREE.AnimationMixer(s); mx.clipAction(THREE.AnimationClip.findByName(g.animations, 'duduk')).play(); mx.setTime(.2); s.updateMatrixWorld(true); const p = s.getObjectByName('Bip01_Pelvis').getWorldPosition(new THREE.Vector3()); s.position.set(-p.x, -p.y, -p.z); s.updateMatrixWorld(true);
+  const o = new THREE.Group(); o.add(s); pasang(s, o, { fL: [.10, -.38, .36], fR: [-.10, -.38, .34], hL: [.12, .10, .30], hR: [-.12, .10, .30] }, 1); s.updateMatrixWorld(true);
+  const out = []; s.traverse(m => { if (!m.isSkinnedMesh || /opacity/.test(m.material.name)) return; m.skeleton.update(); const q = m.geometry.attributes.position, a = new Float32Array(q.count * 3), v = new THREE.Vector3(); for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i); m.applyBoneTransform(i, v); v.applyMatrix4(m.matrixWorld).toArray(a, i * 3); } const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.BufferAttribute(a, 3)); h.setAttribute('uv', m.geometry.attributes.uv); h.setIndex(m.geometry.index); h.computeVertexNormals(); out.push([h, m.material.map]); }); return out;
+}
+
 // ---------- warga mlaku / ngadeg / lungguh
 export class Warga {
   constructor(sc, mdl, rute, bayang) { this.sc = sc; this.mdl = mdl; this.bayang = bayang; this.l = rute.map((r, i) => this.gawe(r, i % mdl.length, i)); }
@@ -123,13 +131,13 @@ export class Warga {
   update(dt, px, py, maks) {
     for (let i = this.l.length - 1; i >= 0; i--) { const w = this.l[i]; if (w.mari !== undefined && ((w.mari -= dt) < 0 && w.d > 18 || w.mari < -60 || w.d > 100)) { this.sc.remove(w.o); this.l.splice(i, 1); } }
     const dk = []; for (const w of this.l) {
-      const beku = w.aksi && w.aksi.j !== 'pukul' || w.meneng > 0 || w.males > 0; if (w.meneng > 0) w.meneng -= dt;
+      const beku = w.aksi && w.aksi.j !== 'pukul' || w.meneng > 0 || w.males > 0 || w.lari > 0; if (w.meneng > 0) w.meneng -= dt;
       if (w.L > 0) { if (!beku) w.s += w.v * w.arah * dt; if (w.s > w.L) { w.s = w.L; w.arah = -1; } if (w.s < 0) { w.s = 0; w.arah = 1; } let k = 1; while (k < w.c.length - 1 && w.c[k] < w.s) k++; const a = w.r.p[k - 1], b = w.r.p[k], t = (w.s - w.c[k - 1]) / (w.c[k] - w.c[k - 1] || 1); w.x = a[0] + (b[0] - a[0]) * t; w.y = a[1] + (b[1] - a[1]) * t; w.tuju = Math.atan2((b[0] - a[0]) * w.arah, -(b[1] - a[1]) * w.arah); } else { w.x = w.r.p[0][0]; w.y = w.r.p[0][1]; w.tuju = w.r.a || 0; }
       // kesurung: mlorot, terus bali alon-alon nang dalane
       const nx = w.ox + w.vx * dt, ny = w.oy + w.vy * dt; if (!dalamGedung(w.x + nx, -(w.y + ny))) { w.ox = nx; w.oy = ny; } const rm = Math.exp(-dt * 4.5); w.vx *= rm; w.vy *= rm; const lo = Math.hypot(w.ox, w.oy); if (!beku && lo > .02) { const k = Math.max(0, 1 - .9 * dt / lo); w.ox *= k; w.oy *= k; } w.x += w.ox; w.y += w.oy;
       if (w.hadap !== undefined) { if (beku) w.tuju = w.hadap; else w.hadap = undefined; } w.beku = beku; w.d = Math.hypot(w.x - px, w.y - py); dk.push(w); }
-    dk.sort((a, b) => a.d - b.d); dk.forEach((w, i) => { const on = i < maks && w.d < 85; w.o.visible = on; if (!on) { w.putar = w.tuju; w.aksi = null; w.miring.rotation.x = w.miring.position.y = 0; return; } w.putar += Math.atan2(Math.sin(w.tuju - w.putar), Math.cos(w.tuju - w.putar)) * Math.min(1, dt * (w.beku ? 9 : 5)); const minggir = w.d < 1.4 && w.L > 0; w.a.timeScale = w.L > 0 ? w.males > 0 ? 1.7 : w.beku ? 0 : minggir ? .35 : w.v / 1.32 : 1; w.o.position.copy(P(w.x, w.y, w.r.h ?? .16)); w.o.rotation.y = w.putar; mxu(w, dt, i); });
-    function mxu(w, dt, i) { w.sisa = (w.sisa || 0) + dt; if (w.d < 25 || w.aksi || (i + (w.n = (w.n || 0) + 1)) % 3 === 0) { w.badan.position.set(0, 0, 0); pulih(w.badan); w.mx.update(w.sisa); if (w.L > 0 && w.beku && !w.males) pasang(w.badan, w.miring, { fL: [.10, .09, .02], fR: [-.10, .09, -.02], hL: [.24, .82, .06], hR: [-.24, .82, .06] }, w.kaku = Math.min(1, (w.kaku || 0) + dt * 6)); else w.kaku = 0; laku(w, w.sisa); w.sisa = 0; } }
+    dk.sort((a, b) => a.d - b.d); dk.forEach((w, i) => { const on = i < maks && w.d < 85 && !w.ndhelik; w.o.visible = on; if (!on) { w.putar = w.tuju; w.aksi = null; w.miring.rotation.x = w.miring.position.y = 0; return; } w.putar += Math.atan2(Math.sin(w.tuju - w.putar), Math.cos(w.tuju - w.putar)) * Math.min(1, dt * (w.beku ? 9 : 5)); const minggir = w.d < 1.4 && w.L > 0; w.a.timeScale = w.L > 0 ? w.lari > 0 ? w.lari : w.males > 0 ? 1.7 : w.beku ? 0 : minggir ? .35 : w.v / 1.32 : 1; w.o.position.copy(P(w.x, w.y, w.r.h ?? .16)); w.o.rotation.y = w.putar; mxu(w, dt, i); });
+    function mxu(w, dt, i) { w.sisa = (w.sisa || 0) + dt; if (w.d < 25 || w.aksi || (i + (w.n = (w.n || 0) + 1)) % 3 === 0) { w.badan.position.set(0, 0, 0); pulih(w.badan); w.mx.update(w.sisa); if (w.L > 0 && w.beku && !(w.males > 0) && !(w.lari > 0)) pasang(w.badan, w.miring, { fL: [.10, .09, .02], fR: [-.10, .09, -.02], hL: [.24, .82, .06], hR: [-.24, .82, .06] }, w.kaku = Math.min(1, (w.kaku || 0) + dt * 6)); else w.kaku = 0; if (w.pose && (!w.aksi || w.aksi.j === 'pukul')) pasang(w.badan, w.miring, w.pose(w.tp = (w.tp || 0) + w.sisa), 1); laku(w, w.sisa); w.sisa = 0; } }
   }
 }
 // rute mlaku nang trotoar dalan gedhe + sak njeron alun-alun

@@ -8,6 +8,11 @@ export class Alam {
     ['lancaran', 'ketawang'].forEach((f, i) => fetch(`data/swara/${f}.mp3`).then(r => r.arrayBuffer()).then(a => ac.decodeAudioData(a)).then(bf => { const s = ac.createBufferSource(); s.buffer = bf; s.loop = true; s.connect(this.gm2[i]); s.start(); }).catch(() => {}));
     Promise.all([fetch('data/swara/omong.json').then(r => r.json()), fetch('data/swara/omong.mp3').then(r => r.arrayBuffer()).then(a => ac.decodeAudioData(a))]).then(([j, bf]) => { this.om = j; this.omB = bf; }).catch(() => {});
   }
+  // lagu tongkrongan: swarane teko panggonane; mbalekno posisi lagu (detik)
+  nongkrong(jr, pan) {
+    const a = this.ac; if (!this.nk && jr < 70) { this.nk = { g: a.createGain(), p: a.createStereoPanner() }; this.nk.g.gain.value = 0; this.nk.p.connect(this.nk.g).connect(this.go); fetch('data/swara/nongkrong.mp3').then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)).then(b => { const s = a.createBufferSource(); s.buffer = b; s.loop = true; s.loopEnd = Math.min(60, b.duration); s.connect(this.nk.p); s.start(); this.nk.t0 = a.currentTime; }).catch(() => {}); }
+    if (!this.nk) return 0; const k = jr > 48 || this.setel.alam === 'mati' ? 0 : 1 / (1 + Math.pow(jr * .13, 2)); this.ndem = 1 - .92 * Math.min(1, k * 2); this.nk.g.gain.setTargetAtTime(k * .8, a.currentTime, .15); this.nk.p.pan.setTargetAtTime(pan, a.currentTime, .1); return this.nk.t0 === undefined ? 0 : (a.currentTime - this.nk.t0) % 60;
+  }
   omong(sw, i, jr, pan, v = 0) { const q = (v && this.om?.[sw + 2] || this.om?.[sw])?.[i]; if (!q || jr > 26) return; const t = this.ac.currentTime; if (t < (this.tO || 0)) return; this.tO = t + .5; const s = this.ac.createBufferSource(), g = this.ac.createGain(), p = this.ac.createStereoPanner(); s.buffer = this.omB; s.playbackRate.value = .98 + Math.random() * .05; g.gain.value = 1 / (1 + jr * .14); p.pan.value = pan; s.connect(g).connect(p).connect(this.go); s.start(t, q[0], q[1] + .05); }
   // siji nada manuk: frekuensi f0 -> f1 suwene d
   cit(t, f0, f1, d, v, pan, vib = 0) { const a = this.ac, o = a.createOscillator(), g = a.createGain(), p = a.createStereoPanner(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); if (vib) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = vib; lg.gain.value = f0 * .05; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + d); } g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + d * .2); g.gain.exponentialRampToValueAtTime(.0001, t + d); p.pan.value = pan; o.connect(g).connect(p).connect(this.g); o.start(t); o.stop(t + d + .02); }
@@ -25,6 +30,6 @@ export class Alam {
     if ((this.tB -= dt) < 0) { this.tB = (.5 + Math.random() * 3.4) / (.45 + wit); if (on && u < .4 && dhuwur < 30) this.manuk((1 - u) * (.45 + .75 * wit) * (naik ? .7 : 1)); }
     if ((this.tK -= dt) < 0) { this.tK = .5 + Math.random() * 1.3; if (on && teles > .25 && u < .55) { const p = Math.random() * 1.6 - .8, f = 420 + Math.random() * 260; for (let i = 0; i < 3 + Math.random() * 4; i++) this.cit(t + i * .13, f, f * .82, .09, .05 * teles, p, 60); } }   // kodhok bar udan
     if ((this.tT -= dt) < 0) { this.tT = 7 + Math.random() * 9; if (on && rame > .3) for (let i = 0; i < 3; i++) this.cit(t + i * .22, 2093, 2080, .5, .05 * rame, .3); }   // ting ting ting mangkok bakso
-    const m = this.setel.musik / 100; this.gm.gain.setTargetAtTime(m * .55 * (t < (this.tO || 0) + 1.2 ? .5 : 1), t, .3); this.gm2[0].gain.setTargetAtTime(naik && mulai ? 1 : 0, t, 1.6); this.gm2[1].gain.setTargetAtTime(naik && mulai ? 0 : 1, t, 1.6);
+    const m = this.setel.musik / 100; this.gm.gain.setTargetAtTime(m * .55 * (this.ndem ?? 1) * (t < (this.tO || 0) + 1.2 ? .5 : 1), t, .3); this.gm2[0].gain.setTargetAtTime(naik && mulai ? 1 : 0, t, 1.6); this.gm2[1].gain.setTargetAtTime(naik && mulai ? 0 : 1, t, 1.6);
   }
 }
