@@ -57,6 +57,7 @@ button { font: inherit; cursor: pointer; }
   background: var(--oren); color: #fff; font-weight: 800; padding: 11px 20px; box-shadow: 0 4px 0 #b8611a; white-space: nowrap;
 }
 .cta[hidden] { display: none; }
+.cta.kliling { bottom: 100px; background: #6b3fa0; box-shadow: 0 4px 0 #43246b; text-decoration: none; }
 .hint {
   position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: rgba(15,76,92,.85); color: #fff;
   font-size: 12px; padding: 6px 12px; border-radius: 999px; white-space: nowrap; transition: opacity .6s; pointer-events: none; max-width: 94vw; overflow: hidden; text-overflow: ellipsis;
@@ -160,7 +161,7 @@ button { font: inherit; cursor: pointer; }
 @media (min-width: 900px) {
   .tabs { left: 50%; transform: translateX(-50%); width: 620px; bottom: 14px; border: 2px solid var(--garis); border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,.12); height: var(--tab-h); padding: 0; }
   .stage { bottom: 0; }
-  .cta { bottom: 120px; } .hint { bottom: 92px; }
+  .cta { bottom: 120px; } .cta.kliling { bottom: 174px; } .hint { bottom: 92px; }
   .card { bottom: 92px; }
   .panel { padding-bottom: 110px; }
 }

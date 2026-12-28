@@ -1,0 +1,11 @@
+{
+ "_cara": "Saben papan: judul (\\n gawe baris anyar), sub, akun, bg [warna1, warna2], fg, label. gambar = foto/logo (opsional), penuh:true yen gambar wis dadi desain 2:1. link kudu https. nganti = tanggal pungkasan tayang (YYYY-MM-DD).",
+ "sela": 60,
+ "papan": [
+  {"id":"kosong1","judul":"PASANG IKLAN\nNANG KENE!","sub":"Usahamu ketok saben wong keliling kutha","akun":"@sidoarjoverse","bg":["#0f4c5c","#0b2f45"],"fg":"#ffd166","label":"PAPAN KOSONG","ket":"Papan iki isih kosong. Akun, warung, utawa usahamu iso mejeng nang kene. DM Instagram @sidoarjoverse.","link":"https://www.instagram.com/sidoarjoverse/"},
+  {"id":"conto1","judul":"Bandeng Presto\nBu Tambak Oso","sub":"Duri empuk, sambele nendang!","akun":"","bg":["#7d2222","#5a1416"],"fg":"#ffe9b8","label":"CONTO IKLAN","ket":"Iki conto tok, tokone karangan. Ngene iki ketoke yen usahamu pasang papan."},
+  {"id":"warga1","judul":"Komen saiki,\nsesuk dibangun","sub":"Komen paling akeh like-e sing menang","akun":"@sidoarjoverse","bg":["#f4c14a","#ee9f2d"],"fg":"#12324a","label":"INFO KUTHA","ket":"Kutha iki dibangun teko komen-komen kalian. Tulisen usulmu nang postingan paling anyar.","link":"https://www.instagram.com/sidoarjoverse/"},
+  {"id":"kosong2","judul":"USAHAMU\nIso nang kene","sub":"Papan gedhe pinggir dalan rame","akun":"@sidoarjoverse","bg":["#1d6b4c","#0f4431"],"fg":"#fff3d0","label":"PAPAN KOSONG","ket":"Papan iki isih kosong. DM Instagram @sidoarjoverse kanggo pasang iklan.","link":"https://www.instagram.com/sidoarjoverse/"},
+  {"id":"warga2","judul":"Alon-alon wae rek,\nsing penting tekan","sub":"Helm dienggo, HP disimpen","akun":"","bg":["#f2e3bf","#e4cc93"],"fg":"#8f2f22","label":"INFO KUTHA","ket":"Pesen kanggo kabeh sing numpak: ati-ati nang dalan."}
+ ]
+}
