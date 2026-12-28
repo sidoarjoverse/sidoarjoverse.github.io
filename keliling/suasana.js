@@ -20,7 +20,7 @@ C.fog_fragment = `#ifdef USE_FOG
 // ---------- warna akhir: ireng sithik biru, padhang anget, ijo ora nyolok
 C.tonemapping_fragment = `#if defined( TONE_MAPPING )
   gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );
-  { vec3 c = gl_FragColor.rgb; float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, .93); c *= mix(vec3(.93, .985, 1.07), vec3(1.035, 1.0, .955), smoothstep(.02, .55, l)); c = c * (1.0 + .10 * (c - .35)); gl_FragColor.rgb = clamp(c + vec3(.0035, .0045, .007), 0.0, 1.0); }
+  { vec3 c = gl_FragColor.rgb; float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, 1.10); c *= mix(vec3(.86, .97, 1.13), vec3(1.035, 1.0, .955), smoothstep(.02, .48, l)); c = max(c, 0.0); c = mix(c, c * c * (3.0 - 2.0 * c), .42) * .97; gl_FragColor.rgb = clamp(c + vec3(.0035, .0045, .007), 0.0, 1.0); }
 #endif`;
 
 const LANGIT = `
@@ -28,7 +28,7 @@ const LANGIT = `
   vec2 uvLangit(vec3 d) { return vec2(atan(d.z, d.x) * .15915494 + .5, asin(clamp(d.y, -1.0, 1.0)) * .31830989 + .5); }
   vec3 langit(vec3 d, vec3 kabut, float lod) {
     vec2 q = uvLangit(vec3(d.x, abs(d.y), d.z)); vec3 a = textureLod(uLangit, q, lod).rgb, b = textureLod(uLangitUdan, q, lod).rgb; a = mix(vec3(dot(a, vec3(.3, .5, .2))), a, 1.18) * vec3(1.03, 1.02, 1.02); b = mix(vec3(dot(b, vec3(.33))), b, .35) * .78;
-    vec3 c = mix(a * 1.05, b, uUdan); c = mix(kabut, c, smoothstep(-.02, .26, abs(d.y)));
+    a *= mix(1.0, .74, smoothstep(.12, .62, abs(d.y))) * mix(vec3(1.0), vec3(.84, .96, 1.10), smoothstep(.08, .5, abs(d.y))); vec3 c = mix(a * 1.05, b, uUdan); c = mix(kabut, c, smoothstep(-.02, .26, abs(d.y)));
     float s = max(dot(d, ${S}), 0.0); return c + vec3(1.0, .80, .52) * (pow(s, 900.0) * 9.0 * (1.0 - smoothstep(.5, 2.5, lod)) + pow(s, 60.0) * .60 + pow(s, 7.0) * .20) * (1.0 - uUdan);
   }`;
 
@@ -98,7 +98,7 @@ export class Layar {
     const V = 'varying vec2 vU; void main() { vU = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', M = (u, f, tm) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: V, fragmentShader: 'varying vec2 vU;' + f, depthTest: false, depthWrite: false, toneMapped: !!tm });
     this.saring = M({ t: { value: null }, d: { value: new THREE.Vector2() } }, 'uniform sampler2D t; uniform vec2 d; void main() { vec3 c = vec3(0.0); for (int i = 0; i < 4; i++) { vec2 o = vec2(i % 2, i / 2) * 2.0 - 1.0; c += min(texture2D(t, vU + o * d).rgb, vec3(6.0)); } c *= .25; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(.95, 2.2, l), 1.0); }');
     this.kabur = M({ t: { value: null }, d: { value: new THREE.Vector2() } }, 'uniform sampler2D t; uniform vec2 d; void main() { vec3 c = texture2D(t, vU).rgb * .227; c += (texture2D(t, vU + d * 1.385).rgb + texture2D(t, vU - d * 1.385).rgb) * .316; c += (texture2D(t, vU + d * 3.231).rgb + texture2D(t, vU - d * 3.231).rgb) * .0703; gl_FragColor = vec4(c, 1.0); }');
-    this.akhir = M({ t: { value: null }, a: { value: null }, e: { value: null } }, `uniform sampler2D t, a, e; void main() { vec3 c = texture2D(t, vU).rgb + texture2D(a, vU).rgb * .30 + texture2D(e, vU).rgb * .42; vec2 p = vU - .5; c *= 1.0 - dot(p, p) * .42; gl_FragColor = vec4(c, 1.0);
+    this.akhir = M({ t: { value: null }, a: { value: null }, e: { value: null }, w: U.waktu }, `uniform sampler2D t, a, e; uniform float w; void main() { vec3 c = texture2D(t, vU).rgb + texture2D(a, vU).rgb * .30 + texture2D(e, vU).rgb * .42; vec2 p = vU - .5; c *= 1.0 - dot(p, p) * .62; float bt = fract(sin(dot(floor(gl_FragCoord.xy * .5) + fract(w) * 61.0, vec2(12.9898, 78.233))) * 43758.5) - .5; c *= 1.0 + bt * .085; gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`, true);

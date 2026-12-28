@@ -43,13 +43,13 @@ export const tx = async (f, rep = true, rgb = true) => { const t = await TL.load
 export async function gaweKutha(sc, L, maju) {
   const B = 'data/baru/';
   const [k, ka, aspal, atlas, genteng, rimbun, lmKota, lm, suket, paving, trot, beton, kaca, wk, wkTx, mn, mnTx, iklan] = await Promise.all([
-    L.loadAsync('data/kota.glb'), L.loadAsync(B + 'kota_alun.glb'), tx(B + 'aspal.jpg'), tx(B + 'atlas.jpg', false), tx(B + 'genteng.jpg'), tx(B + 'rimbun.webp', false), tx(B + 'cahaya_kota.jpg', false), tx(B + 'cahaya_lemah.jpg', false), tx(B + 'suket.jpg'), tx(B + 'paving.jpg'), tx(B + 'trotoar.jpg'), tx('data/tekstur/beton.jpg'), tx(B + 'kaca.png', false, false), L.loadAsync(B + 'warkop.glb'), tx(B + 'warkop.jpg', false), L.loadAsync(B + 'monumen.glb'), tx(B + 'monumen.jpg', false), fetch('data/iklan.json').then(q => q.json())].map(p => p.then(v => (maju(), v))));
+    L.loadAsync('data/kota.glb'), L.loadAsync(B + 'kota_alun.glb'), tx(B + 'aspal_alus.jpg'), tx(B + 'atlas.jpg', false), tx(B + 'genteng.jpg'), tx(B + 'rimbun.webp', false), tx(B + 'cahaya_kota.jpg', false), tx(B + 'cahaya_lemah.jpg', false), tx(B + 'suket.jpg'), tx(B + 'paving.jpg'), tx(B + 'trotoar.jpg'), tx('data/tekstur/beton.jpg'), tx(B + 'kaca.png', false, false), L.loadAsync(B + 'warkop.glb'), tx(B + 'warkop.jpg', false), L.loadAsync(B + 'monumen.glb'), tx(B + 'monumen.jpg', false), fetch('data/iklan.json').then(q => q.json())].map(p => p.then(v => (maju(), v))));
   for (const t of [atlas, genteng, rimbun, lmKota, kaca]) { t.flipY = false; t.needsUpdate = true; }
   lmKota.channel = 1; lm.channel = 1; aspal.anisotropy = 16;
   { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(lm.image, 0, 0, 512, 512); padhang = g.getImageData(0, 0, 512, 512); }
   const lama = k.scene; sc.add(lama); lama.updateMatrixWorld(true);
   const kotak = bake.kotak.concat((bake.ruko || []).map(r => [Math.min(...r.map(p => p[0])), Math.min(...r.map(p => p[1])), Math.max(...r.map(p => p[0])), Math.max(...r.map(p => p[1]))]));
-  const bAspal = bahanLemah(lm, { map: aspal, color: new THREE.Color(.92, .90, .87), polygonOffset: true, polygonOffsetFactor: -1 }, { kilap: .55, genang: 1, detail: 3.7 });
+  const bAspal = bahanLemah(lm, { map: aspal, color: new THREE.Color(1.95, 1.95, 1.98), polygonOffset: true, polygonOffsetFactor: -1 }, { kilap: .42, genang: 1 });
   const isine = []; lama.traverse(o => o.isMesh && isine.push(o)); isine.forEach(o => {
     const nama = o.name;
     if (/^bangunan/.test(nama)) {
@@ -81,14 +81,14 @@ export async function gaweKutha(sc, L, maju) {
   const md = new THREE.MeshBasicMaterial({ map: rimbun, vertexColors: true, alphaTest: .42, side: THREE.DoubleSide, color: '#e9ecd2' }); md.alphaToCoverage = true;
   md.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uAngin: U.waktu, uTeles: U.teles }); sh.vertexShader = 'uniform float uAngin;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     float goyang = smoothstep(2.0, 5.0, position.y); transformed.x += sin(uAngin * 1.6 + instanceMatrix[3].x + position.y) * 0.07 * goyang; transformed.z += cos(uAngin * 1.3 + instanceMatrix[3].z + position.x) * 0.06 * goyang;`);
-    sh.fragmentShader = 'uniform float uTeles;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'if (vMapUv.x < -1.5) { diffuseColor.a = 1.0; } else {\n#include <map_fragment>\n diffuseColor.rgb = diffuseColor.rgb * 1.45 + texture2D(map, vMapUv).rgb * vec3(.52, .50, .42); }').replace('#include <opaque_fragment>', 'outgoingLight *= mix(vec3(1.0), vec3(.60, .70, .78), uTeles);\n#include <opaque_fragment>'); };
+    sh.fragmentShader = 'uniform float uTeles;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'if (vMapUv.x < -1.5) { diffuseColor.a = 1.0; } else {\n#include <map_fragment>\n diffuseColor.rgb = diffuseColor.rgb * 1.45 + texture2D(map, vMapUv).rgb * vec3(.30, .36, .20); diffuseColor.rgb = pow(diffuseColor.rgb, vec3(1.18)) * vec3(.90, 1.10, .62); }').replace('#include <opaque_fragment>', 'outgoingLight *= mix(vec3(1.0), vec3(.60, .70, .78), uTeles);\n#include <opaque_fragment>'); };
   pohon.forEach(kayu); pohon[2] = klapa(pohon[2]);
   const d = new THREE.Object3D(), tanam = (geo, daftar) => { if (!daftar.length || !geo) return; const G = new Map(); for (const w of daftar) { const q = Math.floor(w[0] / 90) + ',' + Math.floor(w[1] / 90); if (!G.has(q)) G.set(q, []); G.get(q).push(w); }
     for (const l of G.values()) { const im = new THREE.InstancedMesh(geo, md, l.length); l.forEach(([x, y, sk, a], i) => { d.position.copy(P(x, y)); d.scale.setScalar(sk); d.rotation.set(0, a, 0); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }); im.computeBoundingSphere(); im.userData.wit = true; sc.add(im); } };
   const jauh = isi.pohon.filter(([x, y]) => { const q = Math.hypot(x - bake.pusat[0], y - bake.pusat[1]); return q > 235 && q < 700; }).map(([x, y], i) => [x, y, .9, i, i % 2]);
   for (const t of [0, 1, 2]) tanam(pohon[t], bake.wit.concat(jauh).filter(w => w[4] === t));
   for (const w of bake.wit) TEMBOK.push([w[0], w[1], .28]);
-  trotoar(sc, lm, trot); marka(sc, lm, aspal); cagak(sc); baliho(sc, iklan); { mnTx.flipY = false; const o = mn.scene.getObjectByProperty('isMesh', true); o.material = bahanPanggang({ map: mnTx, color: new THREE.Color(1.5, 1.5, 1.5), side: THREE.DoubleSide }); o.castShadow = true; mn.scene.position.copy(P(-28, 0, .1)); sc.add(mn.scene); } alunalun(sc, lm, paving, wk, wkTx);
+  trotoar(sc, lm, trot); marka(sc, lm); cagak(sc); baliho(sc, iklan); { mnTx.flipY = false; const o = mn.scene.getObjectByProperty('isMesh', true); o.material = bahanPanggang({ map: mnTx, color: new THREE.Color(1.5, 1.5, 1.5), side: THREE.DoubleSide }); o.castShadow = true; mn.scene.position.copy(P(-28, 0, .1)); sc.add(mn.scene); } alunalun(sc, lm, paving, wk, wkTx);
   return { lm, aspal };
 }
 const rata = (g, m) => { const p = g.attributes.position, a = new Float32Array(p.count * 3), v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(m).toArray(a, i * 3); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); };
@@ -138,7 +138,7 @@ const bTiang = {}; export const bahanTiang = w => bTiang[w] ||= new THREE.MeshLa
 
 // ---------- marka dalan: garis putus, garis pinggir, panah, zebra, garis mandheg
 export const SIMPANG = [];   // [{x, y, r}] lampu abang
-function marka(sc, lm, aspal) {
+function marka(sc, lm) {
   const M = new Tumpuk(), garis = (a, u, n, s0, s1, o, w) => { const f = (s, q) => [a[0] + u[0] * s + n[0] * q, a[1] + u[1] * s + n[1] * q]; M.kotak(f(s0, o - w / 2), f(s1, o - w / 2), f(s1, o + w / 2), f(s0, o + w / 2), .1); };
   isi.jalan.forEach((j, idj) => { if (j.w < 5.5) return; let jl = 0; const satu = siji(j);
     for (let i = 1; i < j.p.length; i++) { const a = j.p[i - 1], b = j.p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < .5 || Math.hypot(a[0] + 28, a[1]) > 420) { jl += l; continue; } const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [-u[1], u[0]];
@@ -149,7 +149,7 @@ function marka(sc, lm, aspal) {
   // garis mandheg + zebra + panah saben simpang lampu
   for (const q of SIMPANG) for (const m of q.mlebu) { const { x, y, a, w } = m, u = [Math.cos(a), Math.sin(a)], n = [-u[1], u[0]], o = [x, y]; garis(o, u, n, -.2, .25, 0, w - .8); for (let k = -w / 2 + .8; k < w / 2 - .5; k += 1.05) garis(o, u, n, 1.4, 4.2, k, .55);
     for (const k of w >= 11 ? [-w / 3, 0, w / 3] : [0]) { garis(o, u, n, -9, -6.2, k, .16); const f = (s, t) => [x + u[0] * s + n[0] * (k + t), y + u[1] * s + n[1] * (k + t)]; M.kotak(f(-6.3, -.5), f(-4.8, 0), f(-4.8, 0), f(-6.3, .5), .1); } }
-  const m = M.mesh(bahanLemah(lm, { map: aspal, color: '#fffdf4', transparent: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }, { kilap: .3, genang: 1, aus: 1 })); m.material.color.setRGB(4.6, 4.5, 4.2); m.renderOrder = 1; sc.add(m);
+  const m = M.mesh(bahanLemah(lm, { color: '#fffdf4', transparent: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }, { kilap: .3, genang: 1, aus: 1 })); m.material.color.setRGB(.56, .56, .54); m.renderOrder = 1; sc.add(m);
 }
 // dalan siji arah: protokol, utawa ana kembarane sing jejer lan walik arah
 const arahJ = j => { const a = j.p[0], b = j.p[j.p.length - 1]; return Math.atan2(b[1] - a[1], b[0] - a[0]); };
