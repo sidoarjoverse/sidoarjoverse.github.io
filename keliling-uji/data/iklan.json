@@ -1,0 +1,359 @@
+{
+ "_cara": "Saben papan: judul (\\n gawe baris anyar), sub, akun, bg [warna1, warna2], fg, label. gambar = foto/logo (opsional), penuh:true yen gambar wis dadi desain 2:1. link kudu https. nganti = tanggal pungkasan tayang (YYYY-MM-DD).",
+ "sela": 38,
+ "papan": [
+  {
+   "id": "buka1",
+   "judul": "BUKA IKLAN\nDI SINI",
+   "sub": "Ruang iklan masih kosong",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#14202b",
+    "#0c141c"
+   ],
+   "fg": "#ffd166",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "kosong1",
+   "judul": "PASANG IKLAN\nDI SINI!",
+   "sub": "Usahamu terlihat tiap orang keliling kota",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#0f4c5c",
+    "#0b2f45"
+   ],
+   "fg": "#ffd166",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "buka2",
+   "judul": "PROMOSI BISA\nDI SINI",
+   "sub": "Warung, toko, jasa, akun: gas!",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#e4572e",
+    "#b83a18"
+   ],
+   "fg": "#fff6e0",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "conto1",
+   "judul": "Bandeng Presto\nBu Tambak Oso",
+   "sub": "Duri empuk, sambalnya nendang!",
+   "akun": "",
+   "bg": [
+    "#7d2222",
+    "#5a1416"
+   ],
+   "fg": "#ffe9b8",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "buka3",
+   "judul": "DISEWAKAN\nRUANG IKLAN",
+   "sub": "Hubungi admin lewat DM",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#ffc94d",
+    "#f0a52a"
+   ],
+   "fg": "#1a2630",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "warga1",
+   "judul": "Komen sekarang,\nbesok dibangun",
+   "sub": "Komen dengan like terbanyak menang",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#f4c14a",
+    "#ee9f2d"
+   ],
+   "fg": "#12324a",
+   "label": "INFO KOTA",
+   "ket": "Kota ini dibangun dari komen-komen kalian. Tulis usulmu di postingan terbaru.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "buka4",
+   "judul": "LOGOMU\nCOCOK DI SINI",
+   "sub": "Dilihat tiap orang lewat",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#123a63",
+    "#0b2443"
+   ],
+   "fg": "#eaf4ff",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "kosong2",
+   "judul": "USAHAMU\nBISA DI SINI",
+   "sub": "Papan besar pinggir jalan ramai",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#1d6b4c",
+    "#0f4431"
+   ],
+   "fg": "#fff3d0",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan ini masih kosong. DM Instagram @sidoarjoverse untuk pasang iklan.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "buka5",
+   "judul": "IKLANMU\nDI SINI, REK!",
+   "sub": "Yang lihat banyak, lho!",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#1b7a5a",
+    "#0f5140"
+   ],
+   "fg": "#fff3d0",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "warga2",
+   "judul": "Pelan-pelan saja,\nyang penting sampai",
+   "sub": "Helm dipakai, HP disimpan",
+   "akun": "",
+   "bg": [
+    "#f2e3bf",
+    "#e4cc93"
+   ],
+   "fg": "#8f2f22",
+   "label": "INFO KOTA",
+   "ket": "Pesan untuk semua pengendara: hati-hati di jalan."
+  },
+  {
+   "id": "buka6",
+   "judul": "MAU VIRAL?\nPASANG DI SINI",
+   "sub": "Papan besar, pinggir jalan ramai",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#5a2a82",
+    "#3b1a5c"
+   ],
+   "fg": "#ffe08a",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "buka7",
+   "judul": "TEMPAT INI\nBUAT BRAND KAMU",
+   "sub": "Endorse? DM saja",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#f3efe4",
+    "#dcd5c3"
+   ],
+   "fg": "#b3262c",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  }
+ ],
+ "gedhe": [
+  {
+   "id": "gedhe1",
+   "judul": "PASANG IKLAN\nDI SINI",
+   "sub": "Dari ujung jalan sudah kelihatan",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#f7f4ec",
+    "#e3dccb"
+   ],
+   "fg": "#14202b",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "gedhe2",
+   "judul": "PAPAN PALING\nBESAR SEKOTA",
+   "sub": "Lampu merah = penonton setia",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#b3262c",
+    "#7d161c"
+   ],
+   "fg": "#ffe9b0",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "gedhe3",
+   "judul": "MACET?\nIKLANMU DIBACA",
+   "sub": "Sewa papan ini sekarang",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#12406b",
+    "#0a2440"
+   ],
+   "fg": "#ffd166",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "gedhe4",
+   "judul": "BRANDMU\nBISA SEBESAR INI",
+   "sub": "Tinggal DM, rek!",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#14202b",
+    "#0b1218"
+   ],
+   "fg": "#7fe0b0",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  }
+ ],
+ "jpo": [
+  {
+   "id": "jpo1",
+   "judul": "RUANG IKLAN\nJEMBATAN",
+   "sub": "Semua lewat bawah sini",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#ffc94d",
+    "#f2a72b"
+   ],
+   "fg": "#1a2630",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "jpo2",
+   "judul": "MAMPIR?\nPROMOSI DI SINI",
+   "sub": "Dua arah, dua kali lihat",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#0f6b56",
+    "#0a463a"
+   ],
+   "fg": "#fff3d0",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "jpo3",
+   "judul": "DISEWAKAN\nJEMBATAN IKLAN",
+   "sub": "Strategis, tidak bisa di-skip",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#5a2a82",
+    "#371757"
+   ],
+   "fg": "#ffe08a",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "jpo4",
+   "judul": "USAHAMU\nLAYAK DILIHAT",
+   "sub": "Pasang di sini yuk",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#f7f4ec",
+    "#e3dccb"
+   ],
+   "fg": "#b3262c",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  }
+ ],
+ "truk": [],
+ "_cara_truk": "Isi truk: [[\"TULISAN\\nBARIS 2\",\"tulisan cilik\",\"#warnalatar\",\"#warnahuruf\"], ...] maks 8; kosong = tulisan standar",
+ "tambahan": [
+  {
+   "id": "conto2",
+   "judul": "Lontong Kupang\nCak Mat",
+   "sub": "Petisnya bikin kangen",
+   "akun": "",
+   "bg": [
+    "#0b7285",
+    "#064552"
+   ],
+   "fg": "#ffe9b8",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "conto3",
+   "judul": "Tas Kulit\nPak Slamet",
+   "sub": "Jahitan rapi, awet bertahun-tahun",
+   "akun": "",
+   "bg": [
+    "#3a2418",
+    "#1f120b"
+   ],
+   "fg": "#f3c98b",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "conto4",
+   "judul": "Batik Bu Wening",
+   "sub": "Motif udang dan bandeng",
+   "akun": "",
+   "bg": [
+    "#f3ead6",
+    "#e2cfa4"
+   ],
+   "fg": "#5a1f3a",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "conto5",
+   "judul": "Kopi Cangkir\nMiring",
+   "sub": "Melek sampai pagi",
+   "akun": "",
+   "bg": [
+    "#1c1512",
+    "#3b2418"
+   ],
+   "fg": "#ffd166",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "buka8",
+   "judul": "OPEN ENDORSE!",
+   "sub": "Papan, truk, dan videotron se-kota",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#ff8fab",
+    "#e0557c"
+   ],
+   "fg": "#3d0f24",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  }
+ ],
+ "_cara_tambahan": "papan + gedhe + jpo + tambahan (paling akeh 25) metu bolan-baleni ing papan gantung, atap ruko, sisi truk lan videotron. Iklan sing mbayar: tambahi mitra:true supaya mesthi mlebu."
+}
