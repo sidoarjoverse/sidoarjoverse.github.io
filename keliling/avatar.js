@@ -36,7 +36,7 @@ export async function muatAvatar(L, id, orang) {
     g.scene.traverse(m => { if (!m.isMesh) return; const n = m.material.name; m.material = n === 'rambut' && tr ? bahan(tr, null, true) : bahan(n === 'sirah' ? ts : tw, n === 'sirah' ? g.kerudung : g.klambi); m.material.name = n; if (n === 'rambut') g.rambut = (g.rambut || []).concat(m); });
     const s = orang[a.cewek ? 1 : 0], tg = a.cewek ? .923 / .895 : 1;
     g.animations = [...['diam', 'jalan', 'lari', 'duduk'].map(n => THREE.AnimationClip.findByName(s.animations, n)).filter(Boolean).map(c => saring(c, 1)), ...['nglambai', 'sorak', 'foto'].map(n => saring(THREE.AnimationClip.findByName(ge.animations, n), tg)), (() => { const c = saring(THREE.AnimationClip.findByName(ge.animations, a.cewek ? 'jogetW' : 'joget'), a.cewek ? 1 : 1); c.name = 'joget'; return c; })()];
-    { const ono = new Set(); g.scene.traverse(o => ono.add(o.name)); for (const c of g.animations) c.tracks = c.tracks.filter(t => ono.has(t.name.split('.')[0])); } g.animations.push(posePenumpak(g)); g.langkah = { jalan: 1.32 * 1.233, lari: 3.09 * .767 }; g.helm = gaweHelm(g, '#e9e6dc'); return g;
+    { const ono = new Set(); g.scene.traverse(o => ono.add(o.name)); for (const c of g.animations) c.tracks = c.tracks.filter(t => ono.has(t.name.split('.')[0])); } g.animations.push(posePenumpak(g)); g.langkah = { jalan: 1.32 * 1.233, lari: 3.09 * .767 }; g.helm = gaweHelm(g, '#efe5cf', '#8a3b22'); return g;
   })();
   simpen.set(id, janji); janji.catch(() => simpen.delete(id)); return janji;
 }
