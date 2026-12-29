@@ -110,3 +110,7 @@ Baris pertama (hook) saben video: Cak Darjo **mlaku alon** (±1,5 m/detik, ±9 m
 Naskah `"podiumJuara": {"x":180,"z":-180,"judul":"🏆 JUARA PIALA DELTA","sub":"SIDOARJOVERSE · 2026"}` → panggung bunder + podium 1-2-3 + gapura banner (katon mung nang baris `"podium": true`; lantai panggung y=1.21, podium 1/2/3 = 2.55/2.1/1.8).
 Baris: `"kembangApi": {"r":24,"tiap":0.3,"pusat":[x,y,z]}`, `"lompatGor": true` (tribun loncat + tangan munggah), `"piala": [[0,"darjo"],[0.3,"darjo"],[0.42,"pemain",0]]`, `"serah": [0,0.42]` (Cak Darjo nyerahno), pemain `"angkat": 0.42`.
 Stiker oleh `"sampai": detik` (ilang). Bal nang GOR: `"bal": {..., "y0": 0.4}`. Melambai: `"lambai": [f0,f1]`. Conto: `video/ep37-juara/gen.py`.
+
+## Game Keliling: versi entheng + cara mbalekno (Des 2026)
+- `keliling/` = asil bangunan (`a/<jeneng>.<hash>`), ojok diedit langsung. Sumber: `alat/keliling-sumber/` (game/ + bangun/). Mung `keliling/data/iklan.json` sing oleh diedit langsung (lan sumbere dipadhakno).
+- **Yen pemilik ngomong "kembalikan" (versi sadurunge): WAJIB langsung dilakoni, ora usah takon maneh:** `bash alat/keliling-sumber/kembali.sh` (mbalekno `keliling/` nang commit `778df35`), banjur commit + push + cek situs urip.

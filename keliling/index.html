@@ -12,9 +12,9 @@
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <meta name="claude:search" content="Game 3D keliling area Alun-alun Sidoarjo di browser HP. Pilih avatar (Cak Darjo atau warga), jalan kaki atau naik motor bebek, skutik, maxi, becak, mobil, lyn, truk, dan helikopter. Bisa main bareng teman, sapa warga, pukul, tendang, loncat. Misi: antar penumpang, kurir paket, balap, juru foto, sopir lyn, cincin langit, misi harian, pangkat. Cuaca cerah dan hujan. Peta dari OpenStreetMap.">
 <style>
-@font-face{font-family:Jakarta;font-weight:700;src:url(data/huruf/plus-jakarta-sans-latin-700-normal.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Jakarta;font-weight:800;src:url(data/huruf/plus-jakarta-sans-latin-800-normal.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Lilita;src:url(data/huruf/lilita-one-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Jakarta;font-weight:700;src:url(a/huruf-plus-jakarta-sans-latin-700-normal.dcf25a2a91.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Jakarta;font-weight:800;src:url(a/huruf-plus-jakarta-sans-latin-800-normal.5c6f1ebac6.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Lilita;src:url(a/huruf-lilita-one-latin-400-normal.250ffbe676.woff2) format('woff2');font-display:swap}
 :root{--laut:#0b2536;--laut3:#143a50;--kaca:linear-gradient(180deg,rgba(20,58,80,.86),rgba(9,30,43,.86));--emas:#ffc94d;--emas2:#e89b1c;--krem:#fbf4e3;--garis:rgba(255,214,130,.34);--at:env(safe-area-inset-top);--ab:env(safe-area-inset-bottom);--al:env(safe-area-inset-left);--ar:env(safe-area-inset-right);
 --batik:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' fill='none' stroke='%23ffd98a' stroke-width='1.3'%3E%3Cpath d='M22 2c7 6 7 14 0 20-7-6-7-14 0-20zM22 22c7 6 7 14 0 20-7-6-7-14 0-20zM2 22c6-7 14-7 20 0-6 7-14 7-20 0zM22 22c6-7 14-7 20 0-6 7-14 7-20 0z'/%3E%3Ccircle cx='22' cy='22' r='2'/%3E%3Ccircle cx='0' cy='0' r='3'/%3E%3Ccircle cx='44' cy='0' r='3'/%3E%3Ccircle cx='0' cy='44' r='3'/%3E%3Ccircle cx='44' cy='44' r='3'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -117,20 +117,21 @@ input[type=range]{width:100%;accent-color:#0f5b66;height:30px}
 #dandan{flex-direction:row;align-items:stretch}#dandan .nd{padding:14px 20px;background:none;flex:1}#dandan .ngs{max-width:400px;margin:0;border-radius:24px 0 0 24px;border-top:0;border-left:3px solid var(--emas);overflow:auto;padding:10px 0}#avL button{width:64px;height:78px}.br2{padding:2px 16px}}
 @media (prefers-reduced-motion:reduce){#angka.on,#jepret.on{animation-duration:.01s}}
 </style>
+<link rel="modulepreload" href="./a/game.3ec07c95db.js">
 </head>
 <body class="awal">
 <canvas id="gl"></canvas>
 <button class="hud" id="aku" aria-label="Profil"><span class="bunder"><span><img alt=""></span></span><span><b></b><small></small></span></button>
 <div class="hud" id="dalan"></div>
 <div class="hud kc" id="order" style="display:none"></div>
-<div class="hud kc" id="duit"><img src="data/ikon/koin.webp" alt=""><span>0</span></div>
+<div class="hud kc" id="duit"><img src="a/ikon-koin.a7047f1110.webp" alt=""><span>0</span></div>
 <canvas class="hud" id="peta" width="208" height="208" role="button" aria-label="Buka peta besar"></canvas>
-<div class="hud alat"><button class="kc" id="bMisi" aria-label="Misi"><img src="data/ikon/misi.webp" alt=""><i></i></button><button class="kc" id="bMenu" aria-label="Garasi"><img src="data/ikon/skuter1.webp" alt=""></button><button class="kc" id="bKanca" aria-label="Teman"><img src="data/ikon/penumpang.webp" alt=""><i style="display:none"></i></button><button class="kc" id="bKam" aria-label="Ganti kamera"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8.5 8.5 0 0 1 15-1.6M20 15a8.5 8.5 0 0 1-15 1.6"/><path d="M19.6 3.4v4.2h-4.2M4.4 20.6v-4.2h4.2"/><circle cx="12" cy="12" r="2.6" fill="#ffc94d" stroke="none"/></svg></button><button class="kc" id="bSetel" aria-label="Setelan"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.400" fill="#ffc94d" stroke="none"/><circle cx="8.500" cy="17" r="2.400" fill="#ffc94d" stroke="none"/></svg></button></div>
+<div class="hud alat"><button class="kc" id="bMisi" aria-label="Misi"><img src="a/ikon-misi.30cc7e386b.webp" alt=""><i></i></button><button class="kc" id="bMenu" aria-label="Garasi"><img src="a/ikon-skuter1.0bde2e2d74.webp" alt=""></button><button class="kc" id="bKanca" aria-label="Teman"><img src="a/ikon-penumpang.89f23d010a.webp" alt=""><i style="display:none"></i></button><button class="kc" id="bKam" aria-label="Ganti kamera"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8.5 8.5 0 0 1 15-1.6M20 15a8.5 8.5 0 0 1-15 1.6"/><path d="M19.6 3.4v4.2h-4.2M4.4 20.6v-4.2h4.2"/><circle cx="12" cy="12" r="2.6" fill="#ffc94d" stroke="none"/></svg></button><button class="kc" id="bSetel" aria-label="Setelan"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.400" fill="#ffc94d" stroke="none"/><circle cx="8.500" cy="17" r="2.400" fill="#ffc94d" stroke="none"/></svg></button></div>
 <div id="stik" class="hud"><i></i></div>
 <div class="hud" id="panah"><button class="bul pedal" id="pKiwa" aria-label="Kiri">‹</button><button class="bul pedal" id="pTengen" aria-label="Kanan">›</button></div>
 <button class="hud bul pedal" id="gas">GAS</button><button class="hud bul pedal" id="rem">REM</button>
 <button class="hud bul kc" id="klakson" aria-label="Klakson"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4 10v4l3 .4L16 19V5L7 9.600z"/><path d="M18.500 8.500c1.600 2 1.600 5 0 7M20.800 6c2.600 3.500 2.600 8.500 0 12" fill="none" stroke="#ffc94d" stroke-width="1.900" stroke-linecap="round"/></svg></button>
-<button class="hud bul kc" id="bTurun"><img src="data/ikon/sepatu.webp" alt=""><span>Turun</span></button>
+<button class="hud bul kc" id="bTurun"><img src="a/ikon-sepatu.27b4fe97e6.webp" alt=""><span>Turun</span></button>
 <button class="hud bul kc" id="bPolah" aria-label="Gerakan"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9" fill="#ffc94d" stroke="none"/><path d="M8.300 14c1.900 3 5.500 3 7.400 0" stroke="#0b2536"/><path d="M8.800 9.200v.6M15.200 9.200v.6" stroke="#0b2536" stroke-width="2.600"/></svg></button>
 <button class="hud bul kc lk" id="bPukul"><b>👊</b>Pukul</button><button class="hud bul kc lk" id="bTendang"><b>🦵</b>Tendang</button><button class="hud bul kc lk" id="bLoncat"><b>⬆️</b>Loncat</button><button class="hud bul kc lk" id="bSapa"><b>👋</b>Sapa</button>
 <div class="hud kc" id="polah"></div>
@@ -138,7 +139,7 @@ input[type=range]{width:100%;accent-color:#0f5b66;height:30px}
 <button class="hud" id="iklanC"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ffc94d"/><path d="M12 4.500l5.500 11-5.500-2.600-5.500 2.600z" fill="#0b2536"/></svg><span><b></b><small>Tekan untuk lihat</small></span></button>
 <button class="hud" id="aksi"></button>
 <button class="hud" id="bMulih"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20 11 4M15 20 13 4M12 7v1.5M12 12v1.5M12 17v1.5"/></svg>Kembali ke jalan</button>
-<div class="hud" id="tandaTl"><img src="data/ikon/tilang.webp" alt=""><b></b></div>
+<div class="hud" id="tandaTl"><img src="a/ikon-tilang.4ff9667cf4.webp" alt=""><b></b></div>
 <div class="hud" id="semangat"><i></i></div>
 <div class="hud" id="laju"><svg viewBox="0 0 92 92" fill="none" stroke-linecap="round" stroke-width="7"><path d="M20 72a37 37 0 1 1 52 0" stroke="rgba(6,24,36,.62)" stroke-width="11"/><path id="jarum" style="opacity:0" d="M20 72a37 37 0 1 1 52 0" stroke="#ffc94d" pathLength="100" stroke-dasharray="0 200"/></svg><span>0</span><small>km/jam</small></div>
 <div class="hud kc" id="kabar" role="status"></div>
@@ -160,7 +161,6 @@ input[type=range]{width:100%;accent-color:#0f5b66;height:30px}
 <div class="nd"><h2>Pilih avatarmu</h2><p>Geser layar untuk memutar avatar.</p></div>
 <div class="ngs"><div id="avJeneng"><b></b><small></small></div><div id="avL"></div><div class="br2"><div id="avW"></div><div id="avG"></div></div><div class="br2"><input id="jeneng" maxlength="16" placeholder="Siapa namamu?" aria-label="Namamu" autocomplete="off"></div><div class="akh"><button class="gedhe krem" id="avAcak">Acak</button><button class="gedhe" id="avOke">Berangkat!</button></div></div>
 </div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
-<script type="module" src="./game.js?v=13137a9a"></script>
+<script type="module" src="./a/game.3ec07c95db.js"></script>
 </body>
 </html>
