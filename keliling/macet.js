@@ -1,8 +1,8 @@
 // Jam sibuk: antrian lampu abang, JPO + papan arah, baliho gedhe, polisi trotoar, tulisan bokong truk.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { P, dalamGedung, jarakDalan, SIMPANG, TEMBOK, IKLAN, gambarIklan, teks } from './kutha.js';
-import { titikRuas, faseLampu } from './kendaraan.js';
+import { P, dalamGedung, jarakDalan, SIMPANG, TEMBOK, IKLAN, gambarIklan, teks } from './kutha.js?v=2adf7ed5';
+import { titikRuas, faseLampu } from './kendaraan.js?v=2adf7ed5';
 
 const mat = (c, r = .8, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 const kothak = (w, h, d, x, y, z, rx = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); return g.translate(x, y + h / 2, z); };

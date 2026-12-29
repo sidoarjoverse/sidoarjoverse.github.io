@@ -1,9 +1,9 @@
 // Panggon umum: stasiun, bandara, terminal, pasar, stadion. Kabeh bentuk digawe dhewe nganggo kode.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { bahanLemah, bahanPanggang, U } from './suasana.js';
-import { Bangun, ub, padhangSisi } from './dawa.js';
-import { SUMBER, halo, catetBagean } from './cahya.js';
+import { bahanLemah, bahanPanggang, U } from './suasana.js?v=2adf7ed5';
+import { Bangun, ub, padhangSisi } from './dawa.js?v=2adf7ed5';
+import { SUMBER, halo, catetBagean } from './cahya.js?v=2adf7ed5';
 
 // x,y = tengah pinggir ngarep; u = arah lebar; n = mlebu; W x D meter. t = panggon mudhun [p, q, madhep mlebu?]
 const S = (id, n, k, x, y, ux, uy, W, D, t) => ({ id, n, k, x, y, ux, uy, nx: -uy, ny: ux, W, D, t });

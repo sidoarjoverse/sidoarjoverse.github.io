@@ -1,9 +1,9 @@
 // Kutha: gedung panggangan, dalan, marka, trotoar, cagak + kabel, lampu, wit, tabrakan.
 import * as THREE from 'three';
-import { bahanLemah, bahanPanggang, U, SOROT } from './suasana.js';
-import { siapDawa, gaweDawa } from './dawa.js';
-import { gaweUmum, gaweRel, tembokUmum, ingUmum } from './umum.js';
-import { SUMBER, halo, catetBagean } from './cahya.js';
+import { bahanLemah, bahanPanggang, U, SOROT } from './suasana.js?v=2adf7ed5';
+import { siapDawa, gaweDawa } from './dawa.js?v=2adf7ed5';
+import { gaweUmum, gaweRel, tembokUmum, ingUmum } from './umum.js?v=2adf7ed5';
+import { SUMBER, halo, catetBagean } from './cahya.js?v=2adf7ed5';
 
 export const P = (x, y, h = 0) => new THREE.Vector3(x, h, -y);
 export const TEMBOK = [];   // [x, y, radius] barang cilik sing nyegat

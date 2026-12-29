@@ -3,19 +3,19 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkin } from 'three/addons/utils/SkeletonUtils.js';
-import { U, SRENGENGE, gaweLangit, gaweUdan, Pantulan, Layar } from './suasana.js';
-import { P, TEMBOK, lok, siapkanGedung, dalamGedung, jarakDalan, dalanCedhak, kenaSrengenge, gaweKutha, tx, teks, IKLAN, bolam } from './kutha.js';
-import { UMUM, ingUmum, ruteUmum } from './umum.js';
-import { aturSorot, padhangE, gaweHalo, gaweNeon, gaweGantung, delikAdoh } from './cahya.js';
-import { muatKendaraan, gaweWahana, gaweJaringan, gaweLampu, gambarLampu, LaluLintas, gaweParkir, cariDalan, muatSiji, RODA } from './kendaraan.js';
-import { Urip } from './urip.js';
-import { Macet } from './macet.js';
-import { muatHelm, Darjo, Warga, bekuPenumpak, ruteWarga, mulaiAksi, lagiTiba } from './wong.js';
-import { Interaksi } from './interaksi.js';
-import { Kanca, KANDHA, kodeBersih } from './kanca.js';
-import { Alam } from './alam.js';
-import { AVATAR, EMOTE, avatarNe, muatAvatar, warnaiAvatar } from './avatar.js';
-import { Tugas, TUGAS, SPOT, pangkat } from './tugas.js';
+import { U, SRENGENGE, gaweLangit, gaweUdan, Pantulan, Layar } from './suasana.js?v=2adf7ed5';
+import { P, TEMBOK, lok, siapkanGedung, dalamGedung, jarakDalan, dalanCedhak, kenaSrengenge, gaweKutha, tx, teks, IKLAN, bolam } from './kutha.js?v=2adf7ed5';
+import { UMUM, ingUmum, ruteUmum } from './umum.js?v=2adf7ed5';
+import { aturSorot, padhangE, gaweHalo, gaweNeon, gaweGantung, delikAdoh } from './cahya.js?v=2adf7ed5';
+import { muatKendaraan, gaweWahana, gaweJaringan, gaweLampu, gambarLampu, LaluLintas, gaweParkir, cariDalan, muatSiji, RODA } from './kendaraan.js?v=2adf7ed5';
+import { Urip } from './urip.js?v=2adf7ed5';
+import { Macet } from './macet.js?v=2adf7ed5';
+import { muatHelm, Darjo, Warga, bekuPenumpak, ruteWarga, mulaiAksi, lagiTiba } from './wong.js?v=2adf7ed5';
+import { Interaksi } from './interaksi.js?v=2adf7ed5';
+import { Kanca, KANDHA, kodeBersih } from './kanca.js?v=2adf7ed5';
+import { Alam } from './alam.js?v=2adf7ed5';
+import { AVATAR, EMOTE, avatarNe, muatAvatar, warnaiAvatar } from './avatar.js?v=2adf7ed5';
+import { Tugas, TUGAS, SPOT, pangkat } from './tugas.js?v=2adf7ed5';
 
 const $ = id => document.getElementById(id), HP = matchMedia('(pointer: coarse)').matches, clamp = THREE.MathUtils.clamp;
 
@@ -229,7 +229,8 @@ function bukaToko(t) {
 // ---------- avatar: ganti awak, layar dandan
 let dandan = false, putarAv = 0, avAntri = 0, sudutLawas = 0;
 async function pakaiAvatar(id) {
-  const n = ++avAntri; let g; try { g = await muatAvatar(L, id, wongMdl); } catch (e) { console.error(e); kabar('Avatar gagal dimuat, coba lagi'); return; } if (n !== avAntri) return;
+  const n = ++avAntri; let g; const tl = t => { if (dandan) $('avJeneng').lastElementChild.textContent = t; }, tt = setTimeout(() => n === avAntri && tl('Sedang memuat…'), 250); for (let i = 0; i < 3 && !g; i++) try { g = await muatAvatar(L, id, wongMdl); } catch (e) { console.error(e); if (n !== avAntri) break; await new Promise(q => setTimeout(q, 600 * (i + 1))); } clearTimeout(tt); if (n !== avAntri) return;
+  if (!g) { tl('Gagal memuat. Cek internet, lalu ketuk lagi.'); kabar('Avatar gagal dimuat, coba lagi'); if (darjo) misi.av = darjo.g.id; return; } tl(avatarNe(id).k);
   warnaiAvatar(g, misi.avw[id]); misi.av = id; simpan(); tulisHud(); if (darjo?.g === g) return;
   const d = new Darjo(g); g.scene.position.set(0, 0, 0); if (darjo) { d.salin(darjo); d.tunggang = darjo.tunggang; d.engkol = darjo.engkol; sc.remove(darjo.o); } darjo = d; aku = d.o; aku.add(bayang(1.0, 1.0)); sc.add(aku); if (dandan || !mulai) darjo.gayane('nglambai');
 }
@@ -237,7 +238,7 @@ function tulisDandan() {
   const a = avatarNe(misi.av), w = misi.avw[a.id] || 'asli'; $('avJeneng').firstElementChild.textContent = a.n; $('avJeneng').lastElementChild.textContent = a.k; $('avL').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.a === a.id));
   $('avW').innerHTML = a.tetep ? '<p>Batik Cak Darjo tidak bisa diganti, sudah khas.</p>' : a.w.map((c, i) => `<button data-w="${c}" class="${c === w ? 'on' : ''}" aria-label="Warna baju ${i + 1}" style="background:${c === 'asli' ? 'conic-gradient(#e4472e,#ffc94d,#2f9e6b,#3f7fb8,#a35bb0,#e4472e)' : c}"></button>`).join('');
 }
-function bukaDandan(sisan) { if (mulai && naik) { if (jenis === 'heli' && aku.position.y > 1.5) { kabar('Mendarat dulu, ya!'); return; } ganti('mlaku'); } dandan = true; putarAv = 0; sudutLawas = sudut; document.body.classList.add('dandan'); $('awal').style.display = 'none'; $('avOke').textContent = mulai ? 'Oke, ini saja' : 'Berangkat!'; tulisDandan(); darjo.gayane('nglambai'); $('avL').querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+function bukaDandan(sisan) { if (mulai && naik) { if (jenis === 'heli' && aku.position.y > 1.5) { kabar('Mendarat dulu, ya!'); return; } ganti('mlaku'); } dandan = true; putarAv = 0; sudutLawas = sudut; document.body.classList.add('dandan'); { const q = $('awal'); if (q) q.style.display = 'none'; } $('avOke').textContent = mulai ? 'Oke, ini saja' : 'Berangkat!'; tulisDandan(); darjo.gayane('nglambai'); $('avL').querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }
 function siapDandan() {
   $('avL').innerHTML = AVATAR.map(a => `<button data-a="${a.id}" aria-label="${a.n}"><img src="${IK('av_' + a.id)}" alt=""><span>${a.n}</span></button>`).join(''); $('avG').innerHTML = EMOTE.slice(0, 3).map(([k, n, e]) => `<button data-p="${k}" aria-label="${n}">${e}</button>`).join('');
   $('avL').onclick = async e => { const b = e.target.closest('[data-a]'); if (!b) return; misi.av = b.dataset.a; tulisDandan(); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); await pakaiAvatar(b.dataset.a); };

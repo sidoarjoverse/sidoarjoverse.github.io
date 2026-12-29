@@ -1,8 +1,8 @@
 // Kendaraan: model gawean dhewe (Blender), bahan siji kanggo kabeh, lalu lintas nuruti dalan + lampu abang.
 import * as THREE from 'three';
-import { P, dalamGedung, jarakDalan, siji, SIMPANG, teks, bahanTiang, TEMBOK } from './kutha.js';
-import { U } from './suasana.js';
-import { bahanHalo } from './cahya.js';
+import { P, dalamGedung, jarakDalan, siji, SIMPANG, teks, bahanTiang, TEMBOK } from './kutha.js?v=2adf7ed5';
+import { U } from './suasana.js?v=2adf7ed5';
+import { bahanHalo } from './cahya.js?v=2adf7ed5';
 
 // lawang kiwa angkot mbukak: bodi lan kaca ing kono dibuwak
 const LAWANG = 'if (vPl.x > .60 && vPl.z > -.075 && vPl.z < .675 && vPl.y > .40 && vPl.y < 1.80) discard;\n';
@@ -15,7 +15,7 @@ let tKaca; const kacaBening = () => {
     float pt = dot(kc.rgb, vec3(.4)); diffuseColor.a = mix(.46, .40, sis) + pt * 1.1;`).replace('#include <opaque_fragment>', `outgoingLight += kc.rgb * 1.25; float fr = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0); diffuseColor.a = clamp(diffuseColor.a + fr * .45 + dot(reflectedLight.directSpecular + reflectedLight.indirectSpecular, vec3(.45)), 0.0, .94);
     #include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'kacaL2'; return m; };
-import { bahanTruk, zonaMacet } from './macet.js';
+import { bahanTruk, zonaMacet } from './macet.js?v=2adf7ed5';
 // ---------- bahan kendaraan: warna/metal/kasar disimpen nang titik, dadi siji draw call
 export function bahanKendaraan(instan, w1 = '#c62828', w2 = '#22262b', lawang = false) {
   const m = new THREE.MeshStandardMaterial({ envMapIntensity: .85 }); m.userData = { u1: { value: new THREE.Color(w1) }, u2: { value: new THREE.Color(w2) }, rem: { value: 0 } };

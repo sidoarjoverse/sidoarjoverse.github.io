@@ -1,8 +1,8 @@
 // Dalan raya dawa: ruko, omah, sawah, wit ing pinggir dalan sing metu saka kutha tengah. Dalane saka data OSM kabupaten.
 import * as THREE from 'three';
-import { bahanLemah, bahanPanggang, SRENGENGE } from './suasana.js';
-import { P, jarakDalan } from './kutha.js';
-import { ingUmum } from './umum.js';
+import { bahanLemah, bahanPanggang, SRENGENGE } from './suasana.js?v=2adf7ed5';
+import { P, jarakDalan } from './kutha.js?v=2adf7ed5';
+import { ingUmum } from './umum.js?v=2adf7ed5';
 
 const ac = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 export const BLOK = [];   // {k, pjg, w, a, x, y, ux, uy, nx, ny, d, lt}

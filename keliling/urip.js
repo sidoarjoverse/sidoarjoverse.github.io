@@ -1,9 +1,9 @@
 // Uripe kutha: tongkrongan warkop, wong nggodha + tegur, tilang, misi penyelamatan, kerja publik.
 import * as THREE from 'three';
-import { P, lok, dalamGedung, jarakDalan, SIMPANG, TEMBOK, teks, bahanTiang } from './kutha.js';
-import { faseLampu } from './kendaraan.js';
+import { P, lok, dalamGedung, jarakDalan, SIMPANG, TEMBOK, teks, bahanTiang } from './kutha.js?v=2adf7ed5';
+import { faseLampu } from './kendaraan.js?v=2adf7ed5';
 import { clone as cloneSkin } from 'three/addons/utils/SkeletonUtils.js';
-import { mulaiAksi, lagiTiba, pasang, pulih, bekuLungguh } from './wong.js';
+import { mulaiAksi, lagiTiba, pasang, pulih, bekuLungguh } from './wong.js?v=2adf7ed5';
 
 const boks = (w, h, d, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y + h / 2, z); o.castShadow = o.receiveShadow = true; return o; };
 const mat = (c, r = .8) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
