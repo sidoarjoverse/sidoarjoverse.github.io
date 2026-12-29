@@ -1,7 +1,7 @@
 // Avatar: Cak Darjo + 7 warga. Balung kabeh Rocketbox padha, dadi gerakane kanggo bareng.
 import * as THREE from 'three';
 import { clone as cloneSkin } from 'three/addons/utils/SkeletonUtils.js';
-import { posePenumpak, gaweHelm } from './wong.js?v=2adf7ed5';
+import { posePenumpak, gaweHelm } from './wong.js?v=13137a9a';
 
 export const AVATAR = [
   { id: 'darjo', n: 'Cak Darjo', k: 'Kepala Kota SidoarjoVerse', tetep: true },

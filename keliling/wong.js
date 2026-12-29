@@ -1,7 +1,7 @@
 // Wong: Cak Darjo (model resmi, diwenehi balung), warga Rocketbox, lan penumpak motor.
 import * as THREE from 'three';
 import { clone as cloneSkin } from 'three/addons/utils/SkeletonUtils.js';
-import { P, dalamGedung, jarakDalan } from './kutha.js?v=2adf7ed5';
+import { P, dalamGedung, jarakDalan } from './kutha.js?v=13137a9a';
 
 // ---------- laku: pukul, tendang, sapa, loncat, oleng, tiba (IK, kanggo kabeh awak: pemain, kanca, warga)
 const LAMA = { pukul: .42, tendang: .62, sapa: 1.8, oleng: .8, tiba: 2.9, nyambut: 1.0 }, ss = THREE.MathUtils.smoothstep, lp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);

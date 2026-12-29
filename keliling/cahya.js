@@ -1,8 +1,8 @@
 // Cahya bengi: lampu dalan, halo, papan neon (jeneng karangan dhewe), lampu gantung, peta sorot kanggo lemah + tembok.
 import * as THREE from 'three';
-import { U } from './suasana.js?v=2adf7ed5';
-import { P, dalamGedung, jarakDalan, bahanTiang } from './kutha.js?v=2adf7ed5';
-import { ingUmum } from './umum.js?v=2adf7ed5';
+import { U } from './suasana.js?v=13137a9a';
+import { P, dalamGedung, jarakDalan, bahanTiang } from './kutha.js?v=13137a9a';
+import { ingUmum } from './umum.js?v=13137a9a';
 
 export const SUMBER = [];   // [x, y, r, g, b, radius] sumber cahya kanggo peta sorot
 export const BAGEAN = [];   // bagean kutha sing dipateni yen adoh: {o, x, z, r}

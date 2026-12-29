@@ -1,6 +1,6 @@
 // Interaksi: pukul, tendang, sapa, tubrukan, wong tiba + omongan. Kartun, ora ana getih.
 import * as THREE from 'three';
-import { mulaiAksi, lagiTiba } from './wong.js?v=2adf7ed5';
+import { mulaiAksi, lagiTiba } from './wong.js?v=13137a9a';
 
 const T = { tiba: { l: [['Aduh! Kakiku!', 0], ['Aduh, pinggangku!', 3]], p: [['Aduh! Sakit, tahu!', 0], ['Aduh, belanjaanku!', 3]] }, tabrak: { l: [['Woi! Hati-hati, dong!', 1], ['Jangan ngawur, dong!', 8]], p: [['Astaga! Hati-hati, dong!', 1]] }, oleng: { l: [['Lho, lho! Salahku apa?', 2], ['Jangan ngawur, dong!', 8]], p: [['Heh! Jangan begitu, ya!', 2]] }, males: { l: [['Heh! Awas kamu, ya!', 4]], p: [['Heh! Jangan begitu, ya!', 2]] },
   sapa: { l: [['Halo! Apa kabar?', 5]], p: [['Halo! Lagi jalan-jalan, ya?', 4]] }, polisi: { l: [['Lain kali lebih hati-hati, ya.', 2, 'pol']] }, titip: { l: [['Titip, ya! Jangan sampai lecet!', 6]], p: [['Heh! Jangan begitu, ya!', 2]] }, suwun: { l: [['Makasih, ya!', 7]], p: [['Makasih, ya!', 5]] },

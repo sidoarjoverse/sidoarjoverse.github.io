@@ -286,5 +286,74 @@
   }
  ],
  "truk": [],
- "_cara_truk": "Isi truk: [[\"TULISAN\\nBARIS 2\",\"tulisan cilik\",\"#warnalatar\",\"#warnahuruf\"], ...] maks 8; kosong = tulisan standar"
+ "_cara_truk": "Isi truk: [[\"TULISAN\\nBARIS 2\",\"tulisan cilik\",\"#warnalatar\",\"#warnahuruf\"], ...] maks 8; kosong = tulisan standar",
+ "tambahan": [
+  {
+   "id": "conto2",
+   "judul": "Lontong Kupang\nCak Mat",
+   "sub": "Petisnya bikin kangen",
+   "akun": "",
+   "bg": [
+    "#0b7285",
+    "#064552"
+   ],
+   "fg": "#ffe9b8",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "conto3",
+   "judul": "Tas Kulit\nPak Slamet",
+   "sub": "Jahitan rapi, awet bertahun-tahun",
+   "akun": "",
+   "bg": [
+    "#3a2418",
+    "#1f120b"
+   ],
+   "fg": "#f3c98b",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "conto4",
+   "judul": "Batik Bu Wening",
+   "sub": "Motif udang dan bandeng",
+   "akun": "",
+   "bg": [
+    "#f3ead6",
+    "#e2cfa4"
+   ],
+   "fg": "#5a1f3a",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "conto5",
+   "judul": "Kopi Cangkir\nMiring",
+   "sub": "Melek sampai pagi",
+   "akun": "",
+   "bg": [
+    "#1c1512",
+    "#3b2418"
+   ],
+   "fg": "#ffd166",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "buka8",
+   "judul": "OPEN ENDORSE!",
+   "sub": "Papan, truk, dan videotron se-kota",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#ff8fab",
+    "#e0557c"
+   ],
+   "fg": "#3d0f24",
+   "label": "PAPAN KOSONG",
+   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  }
+ ],
+ "_cara_tambahan": "papan + gedhe + jpo + tambahan (paling akeh 25) metu bolan-baleni ing papan gantung, atap ruko, sisi truk lan videotron. Iklan sing mbayar: tambahi mitra:true supaya mesthi mlebu."
 }

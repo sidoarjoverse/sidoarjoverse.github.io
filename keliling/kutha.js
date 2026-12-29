@@ -1,16 +1,17 @@
 // Kutha: gedung panggangan, dalan, marka, trotoar, cagak + kabel, lampu, wit, tabrakan.
 import * as THREE from 'three';
-import { bahanLemah, bahanPanggang, U, SOROT } from './suasana.js?v=2adf7ed5';
-import { siapDawa, gaweDawa } from './dawa.js?v=2adf7ed5';
-import { gaweUmum, gaweRel, tembokUmum, ingUmum } from './umum.js?v=2adf7ed5';
-import { SUMBER, halo, catetBagean } from './cahya.js?v=2adf7ed5';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { bahanLemah, bahanPanggang, U, SOROT } from './suasana.js?v=13137a9a';
+import { siapDawa, gaweDawa } from './dawa.js?v=13137a9a';
+import { gaweUmum, gaweRel, tembokUmum, ingUmum } from './umum.js?v=13137a9a';
+import { SUMBER, halo, catetBagean } from './cahya.js?v=13137a9a';
 
 export const P = (x, y, h = 0) => new THREE.Vector3(x, h, -y);
 export const TEMBOK = [];   // [x, y, radius] barang cilik sing nyegat
 export const SUD = -12.5 * Math.PI / 180, PUSAT = [-28, 0];
 export const lok = (lx, ly) => [-28 + lx * Math.cos(SUD) - ly * Math.sin(SUD), lx * Math.sin(SUD) + ly * Math.cos(SUD)];
 const KOTAK = 40, petak = new Map(), ruasPetak = new Map();
-let isi, bake, padhang;   // padhang = piksel lampu panggang lemah (kanggo ngerti lagi ing ayang-ayang)
+export let isi, bake, padhang;   // padhang = piksel lampu panggang lemah (kanggo ngerti lagi ing ayang-ayang)
 
 // ---------- tabrakan (poligon asli + ruko)
 export function siapkanGedung(d, b, dawa = []) {
@@ -126,7 +127,7 @@ function klapa(g) {
   const h = new THREE.BufferGeometry(), m = P0.length / 3; h.setAttribute('position', new THREE.Float32BufferAttribute(P0, 3)); h.setAttribute('color', new THREE.Float32BufferAttribute(C0, 3)); h.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(m * 2).fill(-2), 2)); return h;
 }
 // mesh gedhe dipecah per petak ben sing ora ketok ora digambar
-function pecah(sc, o, uk) {
+export function pecah(sc, o, uk) {
   o.updateMatrixWorld(true); const g = o.geometry, p = g.attributes.position, ix = g.index ? g.index.array : null, n = ix ? ix.length : p.count, G = new Map(), v = new THREE.Vector3();
   for (let i = 0; i < n; i += 3) { const a = ix ? ix[i] : i, b = ix ? ix[i + 1] : i + 1, c = ix ? ix[i + 2] : i + 2; v.fromBufferAttribute(p, a).applyMatrix4(o.matrixWorld); if (Math.abs(v.x + 28) < 7.3 && Math.abs(v.z) < 7.3 && Math.hypot(v.x + 28, v.z) < 7.3 && v.y > .13) continue;   // monumen lawas diganti model anyar
     const k = Math.floor(v.x / uk) + ',' + Math.floor(v.z / uk); let l = G.get(k); if (!l) G.set(k, l = []); l.push(a, b, c); }
@@ -233,10 +234,12 @@ function baliho(sc, d) {
   calon.sort((a, b) => a[0] - b[0]); for (const [, x, y, r] of calon) { if (ana.length >= T.length) break; if (!ana.some(q => Math.hypot(q[0] - x, q[1] - y) < hd)) ana.push([x, y, r]); }
   // sing paling cedhak alun-alun kanggo iklan urutan dhisik
   ana.sort((a, b) => Math.hypot(a[0] + 28, a[1]) - Math.hypot(b[0] + 28, b[1])); const wsi = bahanTiang('#43494d'), pg = bahanTiang('#24282c'), lp = new THREE.MeshBasicMaterial({ color: '#fff1cf' });
+  const gb = new Map([[wsi, []], [pg, []], [lp, []]]);
   T.forEach((q, i) => { if (!ana[i]) return; const [x, y, a] = ana[i], g = new THREE.Group(); IKLAN.push({ x, y, a, q });
     for (const s of [-1, 1]) g.add(boks(.24, 7.6, .24, wsi, s * 2.4, 0, -.3)); g.add(boks(7.5, 4.0, .16, pg, 0, 4.0, -.09), boks(7.6, .08, .75, wsi, 0, 3.85, .32)); for (let k = -3.6; k <= 3.7; k += .9) g.add(boks(.03, .55, .03, wsi, k, 3.9, .66)); g.add(boks(7.3, .03, .03, wsi, 0, 4.44, .66)); for (const k of [-2.4, 0, 2.4]) g.add(boks(.05, .05, .9, wsi, k, 8.1, .3), boks(.5, .1, .2, lp, k, 8.02, .72));
     for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 3.6), new THREE.MeshBasicMaterial({ color: '#d9d4c8' })); m.position.set(0, 6.0, s > 0 ? .0 : -.18); if (s < 0) m.rotation.y = Math.PI; g.add(m); (IKLAN[IKLAN.length - 1].m ||= []).push(m); }
-    g.position.copy(P(x, y)); g.rotation.y = a; sc.add(g); for (const s of [-1, 1]) TEMBOK.push([x + Math.cos(a) * 2.4 * s, y + Math.sin(a) * 2.4 * s, .2]); });
+    g.position.copy(P(x, y)); g.rotation.y = a; sc.add(g); g.updateMatrixWorld(true); for (const c of [...g.children]) { const l = gb.get(c.material); if (l) { l.push(c.geometry.applyMatrix4(c.matrixWorld)); c.removeFromParent(); } else catetBagean(c); } for (const s of [-1, 1]) TEMBOK.push([x + Math.cos(a) * 2.4 * s, y + Math.sin(a) * 2.4 * s, .2]); });
+  for (const [m, l] of gb) if (l.length) { const o = new THREE.Mesh(mergeGeometries(l), m); o.castShadow = m !== lp; sc.add(o); }
   (document.fonts?.load('400 40px Lilita') || Promise.resolve()).catch(() => {}).then(async () => { for (const o of IKLAN) { if (o.dhewe) continue; const t = new THREE.CanvasTexture(o.c = await gambarIklan(o.q)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshBasicMaterial({ map: t }); m.color.setScalar(.92); o.m.forEach(e => e.material = m); } });
 }
 

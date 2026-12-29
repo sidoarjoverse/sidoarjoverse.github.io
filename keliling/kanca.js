@@ -1,10 +1,10 @@
 // Dolanan bareng: saben pemain ngirim kahanane dhewe (posisi, tunggangan, laku). Ora ana sing disimpen.
 // Jalur: room (artifact Claude), Supabase Realtime (website), BroadcastChannel (uji rong tab).
 import * as THREE from 'three';
-import { P } from './kutha.js?v=2adf7ed5';
-import { Darjo, mulaiAksi } from './wong.js?v=2adf7ed5';
-import { avatarNe, muatAvatar, klonAvatar } from './avatar.js?v=2adf7ed5';
-import { gaweWahana, muatSiji, MODEL, RODA, MOTORE } from './kendaraan.js?v=2adf7ed5';
+import { P } from './kutha.js?v=13137a9a';
+import { Darjo, mulaiAksi } from './wong.js?v=13137a9a';
+import { avatarNe, muatAvatar, klonAvatar } from './avatar.js?v=13137a9a';
+import { gaweWahana, muatSiji, MODEL, RODA, MOTORE } from './kendaraan.js?v=13137a9a';
 
 export const KANDHA = ['Halo semua! 👋', 'Ayo balapan! 🏁', 'Ikut aku, yuk!', 'Tunggu dulu!', 'Wkwkwk 😂', 'Ngopi di warkop yuk ☕'];
 const KEND = ['skuter', 'bebek', 'astri', 'maxi', 'mobil', 'mpv', 'lyn', 'boks', 'becak', 'heli'], LAKU = ['pukul', 'tendang', 'sapa', 'tiba', 'kandha', 'oleng'], MAKS = 12;
