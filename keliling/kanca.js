@@ -36,7 +36,7 @@ export class Kanca {
   laku(j, tuju = '', n = 0) { this.ev = [this.ev[0] + 1, j, tuju, n]; this.tK = 0; }
   // ---------- tampa kahanan kanca
   tampa(id, d) {
-    if (typeof d !== 'object' || !d || id === this.id || d.i === this.id) return; let k = this.m.get(id); const x = angka(d.x, -840, 850), y = angka(d.y, -940, 650), now = performance.now();
+    if (typeof d !== 'object' || !d || id === this.id || d.i === this.id) return; let k = this.m.get(id); const x = angka(d.x, -3380, 2330), y = angka(d.y, -3930, 4400), now = performance.now();
     if (!k) { if (this.l.length >= MAKS) return; k = { id, kanca: true, x, y, h: 0, a: +d.a || 0, v: 0, tx: x, ty: y, ta: 0, th: 0, tv: 0, evN: null, o: new THREE.Group(), m: null, aksi: null }; k.o.visible = false; this.m.set(id, k); this.l.push(k); k.anyar = true; }
     k.terakhir = now; k.pi = String(d.i || '').slice(0, 20); k.tx = x; k.ty = y; k.th = angka(d.h, 0, 140); k.ta = angka(d.a, -1e6, 1e6); k.tv = angka(d.v, -10, 50); const n = d.n === k.nA ? k.n : jenengAman(d.n); k.nA = d.n; if (n !== k.n) { k.n = n; if (k.lb) k.lb.textContent = n; this.c.owah(); }
     const av = avatarNe(d.av).id, aw = warna(d.w) || 'asli'; if (av !== k.av || aw !== k.aw) { k.av = av; k.aw = aw; this.gaweAwak(k); } const j = KEND.includes(d.m) ? d.m : '', w = [warna(d.c?.[0]) || '#b3262c', warna(d.c?.[1]) || '#22262b']; if (j !== k.jt || (j && w.join() !== k.wt)) { k.jt = j; k.wt = w.join(); this.gaweKend(k, j, w); }
