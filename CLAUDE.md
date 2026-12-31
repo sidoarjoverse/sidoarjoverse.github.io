@@ -70,10 +70,11 @@ Nama akun pada kartu komen/protes di video (stiker `protes`, `tumpuk`, `komen`) 
 ## Aturan video: kalimat perkenalan (template tiap video)
 Setiap video (episode maupun spesial) memuat kalimat perkenalan setelah hook / setelah menyebut episode, supaya penonton baru langsung paham:
 > "Gawe sampeyan sing durung ngerti: iki Sidoarjo Vers, kota impian sing dibangun teko komen-komen kalian!"
-Visual baris ini **selalu shot sinematik indahnya kota** (siang/sore cerah, tanpa Cak Darjo, mis. drone di atas perumahan + sungai + sawah; `"darjo": "tidak"`, `"jam"`, `"kabut": 3`), **tidak mengikuti suasana video** (mis. walau adegan lain malam/lampu mati). Beri transisi `"fade"` (muncul dari gelap) bila baris sebelumnya bernada beda.
+Visual baris ini **selalu montase dunia Keliling Sidoarjo** (ing ngisor), tanpa Cak Darjo, **tidak mengikuti suasana video** (mis. walau adegan lain malam/lampu mati).
 Di naskah, baris itu diberi stiker `{"jenis": "kenalan"}` (kartu "🏙️ KENALAN SIK, REK! · SidoarjoVerse · kota impian sing dibangun teko komen kalian").
 
-**Visual kalimat perkenalan = MONTASE kota (wajib):** pakai `alat/intro-montase.json` → baris intro `"kamSeq": <kamSeq>`, `"darjo": "tidak"`, `"jam": [[0,10],[1,10]]`, `"kabut": 1.6`, stiker `kenalan`, dan naskah `"lumpurBuka": true`. Isinya (mulai Des 2026): perumahan, Alun-alun Sidoarjo, Gapura Tulangan, Gapura Sidokare, Gapura Candi Pari. JANGAN lahan kosong.
+**Visual kalimat perkenalan = MONTASE DUNIA KELILING SIDOARJO (wajib sejak 31 Des 2026, perintah pemilik):** rekaman teko game Keliling, `alat/intro-keliling/montase.mp4`. Urutan: monumen Jayandaru teko ngisor → stadion → stasiun → **alun-alun teko dhuwur** → bengi neon karo papan "Komen sekarang, besok dibangun" (pas kata "dibangun teko komen"). Alun-alun WAJIB ono.
+Otomatis: baris sing nganggo stiker `kenalan` langsung diganti montase iki (`montase()` nang `js/video.js`; frame dibongkar `alat/intro-keliling/siap.sh`). Ora usah `kamSeq` maneh; montase lawas (`alat/intro-montase.json`) ora dienggo. Video kompositor (Keliling): jupuk frame teko `video/_intro/`. Ganti sudut: `shots.js` + `rek.js` nang folder kuwi.
 
 **Latar Cak Darjo = ALUN-ALUN (wajib sejak Alun-alun dibukak, EP26):** naskah `"panggung": [-50, -78, 1.5708]` → closeup/medium/papan/mundur/udara + posisi Cak Darjo dipindah nang alun-alun (mburine monumen Jayandaru).
 

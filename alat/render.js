@@ -19,7 +19,7 @@ const OUT = path.join(__dirname, '..', DIR, uji ? 'uji' : 'frames');
   const t0 = Date.now();
   for (const [k, f] of daftar.entries()) {
     if (!uji) { const fn = `${OUT}/f${String(f).padStart(5, '0')}.jpg`; if (fs.existsSync(fn) && fs.statSync(fn).size > 2000 && fs.existsSync(`${OUT}/f${String(f + 1).padStart(5, '0')}.jpg`)) continue; }
-    const url = await p.evaluate(f => video.render(f, 0.92), f);
+    const url = await p.evaluate(async f => { await video.siap(f); return video.render(f, 0.92); }, f);
     fs.writeFileSync(`${OUT}/f${String(uji ? k : f).padStart(5, '0')}.jpg`, Buffer.from(url.split(',')[1], 'base64'));
     if (!uji && f % 300 === 0) console.log(`${f}/${N} frame, ${Math.round((Date.now() - t0) / 1000)} dtk`);
   }

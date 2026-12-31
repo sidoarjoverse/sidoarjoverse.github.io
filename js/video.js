@@ -1736,7 +1736,21 @@ function handycam(t, s, i) {
     c.fillStyle = `rgba(255,255,255,${0.25 * (1 - g0 / 0.4)})`; c.fillRect(0, 0, W, H);
   }
 }
+// Baris perkenalan (stiker "kenalan"): montase dunia Keliling Sidoarjo (alat/intro-keliling/montase.mp4 → video/_intro/). Matikan: "montase": false
+const MONTASE = [['alun2', 0, 0.24], ['stadion', 0.24, 0.37], ['stasiun', 0.37, 0.50], ['alun', 0.50, 0.69], ['gajah', 0.69, 1]], montaseImg = new Map();
+function montase(i, t) {
+  const s = SEG[i]; if (s.montase === false || !(s.stiker || []).some(x => x.jenis === 'kenalan')) return null;
+  const akhir = SEG[i + 1] ? SEG[i + 1].start : TL.durasi, u = Math.max(0, Math.min(0.9999, (t - s.start) / (akhir - s.start)));
+  const [n, a] = MONTASE.find(m => u < m[2]), k = Math.floor((u - a) * (akhir - s.start) * FPS + 1e-3); return `${n}/${k}`;
+}
+async function siapMontase(f) {
+  const t = f / FPS, k = montase(segPada(t), t); if (!k || montaseImg.has(k)) return; montaseImg.clear();
+  const [n, d] = k.split('/'), PJG = { alun2: 64, stadion: 36, stasiun: 36, alun: 50, gajah: 82 };
+  const g = new Image(); g.src = `video/_intro/${n}/${String(Math.min(PJG[n] - 1, +d)).padStart(4, '0')}.jpg`;
+  try { await g.decode(); montaseImg.set(k, g); } catch { throw new Error('Montase perkenalan belum ada: jalankan bash alat/intro-keliling/siap.sh'); }
+}
 window.video = {
+  siap: siapMontase,
   N, FPS, durasi: TL.durasi, sfx,
   render(f, mutu = 0.9) {
     const t = f / FPS, dt = Math.max(0, t - tPrev); tPrev = t;
@@ -1827,7 +1841,8 @@ window.video = {
     c.setTransform(1, 0, 0, 1, 0, 0);
     const cctv = SHOT[i].cctv;
     if (cctv) c.filter = `grayscale(0.75) contrast(1.25) brightness(${NASKAH.cctvTerang || 1.7}) sepia(0.25) hue-rotate(60deg)`;
-    c.drawImage(gl, 0, 0, out.width, out.height);
+    const mt = montase(i, t), fm = mt && montaseImg.get(mt);
+    if (fm) { c.drawImage(fm, 0, 0, out.width, out.height); c.font = `600 ${11 * SKALA}px sans-serif`; c.fillStyle = 'rgba(255,255,255,.85)'; c.textAlign = 'left'; c.fillText('© OpenStreetMap contributors', 18 * SKALA, (H - 14) * SKALA); } else c.drawImage(gl, 0, 0, out.width, out.height);
     c.filter = 'none';
     if (cctv) {                       // tampilan rekaman kamera pengawas
       c.save(); c.scale(SKALA, SKALA);
