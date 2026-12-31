@@ -29,7 +29,6 @@ function bahan(map, seragam, rambut) {
 export async function muatAvatar(L, id, orang) {
   if (simpen.has(id)) return simpen.get(id);
   const janji = (async () => {
-    if (id === 'darjo') { const g = await L.loadAsync('darjo.glb'); g.id = id; g.langkah = null; return g; }
     const a = avatarNe(id), B = 'data/avatar/' + id, TL = pasangCoba(new THREE.TextureLoader()), t = async n => { const x = await TL.loadAsync(`${B}_${n}.webp`); x.flipY = false; x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = ANI; return x; };
     const punya = id !== 'rio' && id !== 'amin'; gerak ||= L.loadAsync('data/avatar/gerak.glb');
     const [g, ge, tw, ts, tr] = await Promise.all([L.loadAsync(B + '.glb'), gerak, t('awak'), t('sirah'), punya ? t('rambut') : null]);

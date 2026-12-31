@@ -1,0 +1,5 @@
+// node ringkes-darjo.mjs <mentah.glb> <asil.glb>
+import fs from 'fs';import{NodeIO}from'@gltf-transform/core';import{ALL_EXTENSIONS,EXTMeshoptCompression}from'@gltf-transform/extensions';import{weld,prune,dedup,reorder,quantize}from'@gltf-transform/functions';import{MeshoptEncoder,MeshoptDecoder}from'meshoptimizer';
+await MeshoptEncoder.ready;await MeshoptDecoder.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});const d=await io.readBinary(new Uint8Array(fs.readFileSync(process.argv[2])));
+await d.transform(weld(),dedup({propertyTypes:['Accessor']}),prune({keepAttributes:true,keepLeaves:true}),reorder({encoder:MeshoptEncoder,target:'size'}),quantize({quantizePosition:14,quantizeTexcoord:12}));d.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({method:EXTMeshoptCompression.EncoderMethod.QUANTIZE});fs.writeFileSync(process.argv[3],await io.writeBinary(d));
+for(const m of d.getRoot().listMeshes())for(const p of m.listPrimitives())console.log(p.getMaterial().getName(),p.getAttribute('POSITION').getCount(),p.listSemantics().join());

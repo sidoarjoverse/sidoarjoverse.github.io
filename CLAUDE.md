@@ -20,6 +20,10 @@ celana gelap, **sneakers putih**, **jam tangan emas** (kiri), **tongkat komando*
 Ekspresi (`EKSPRESI`): normal, senang (tertawa + gigi), nyengir, skeptis, marah, sedih, kaget, bosan, panik, tidur. Dipakai per baris naskah: `"ekspresi": "senang"`.
 Sifat ramah, lucu, sedikit ngenes. Bicara Indonesia + Suroboyoan ringan ("rek", "sampeyan", "sesuk tak bangun").
 
+**Loro versi (keputusan pemilik, 31 Des 2026):**
+- **Game Keliling = REALIS**: avatar `darjo` nang `keliling/` (Microsoft Rocketbox, MIT; rambut side part, kacamata bunder, batik udang-bandeng, jam emas). Model lawas `darjo.glb` wis dibuwak.
+- **Konten/video = "rai B + tangan alus"**: `alat/darjo-konten/awak.js` (proporsi anatomi, rambut poni textured, tangan alus). Durung disambung nang alur `js/video.js`; sadurunge kuwi video isih nganggo `makeCakDarjo()`.
+
 ## Gaya visual (premium)
 Tone mapping ACES, cahaya hangat + bayangan lembut, langit bergradasi + kabut, palet pastel; rumput/bunga/batu instanced, pohon & awan low-poly bersegi.
 Mode ringan otomatis untuk HP (`RINGAN` di `createWorld`). Papan pengumuman di peta (`kota.papan`, diatur Admin → Umum).
