@@ -4,44 +4,44 @@
  "papan": [
   {
    "id": "buka1",
-   "judul": "BUKA IKLAN\nDI SINI",
-   "sub": "Ruang iklan masih kosong",
+   "judul": "WARUNG FAVORITMU\nDI SINI?",
+   "sub": "Tulis nama warung + kecamatan di komentar",
    "akun": "@sidoarjoverse",
    "bg": [
-    "#14202b",
-    "#0c141c"
+    "#ffc94d",
+    "#f2a72b"
    ],
-   "fg": "#ffd166",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "fg": "#14202b",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
    "id": "kosong1",
-   "judul": "PASANG IKLAN\nDI SINI!",
-   "sub": "Usahamu terlihat tiap orang keliling kota",
+   "judul": "7 BALIHO GRATIS\nBUAT UMKM",
+   "sub": "Tulis nama warung + kecamatan di komentar",
    "akun": "@sidoarjoverse",
    "bg": [
-    "#0f4c5c",
-    "#0b2f45"
+    "#0f5a41",
+    "#0a3d2c"
    ],
-   "fg": "#ffd166",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "fg": "#ffd98a",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
    "id": "buka2",
-   "judul": "PROMOSI BISA\nDI SINI",
-   "sub": "Warung, toko, jasa, akun: gas!",
+   "judul": "USULKAN WARUNG\nLANGGANANMU",
+   "sub": "Tulis nama warung + kecamatan di komentar",
    "akun": "@sidoarjoverse",
    "bg": [
-    "#e4572e",
-    "#b83a18"
+    "#b3262c",
+    "#7d161c"
    ],
-   "fg": "#fff6e0",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "fg": "#ffe9b0",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
@@ -59,16 +59,16 @@
   },
   {
    "id": "buka3",
-   "judul": "DISEWAKAN\nRUANG IKLAN",
-   "sub": "Hubungi admin lewat DM",
+   "judul": "GRATIS 1 MINGGU\nKHUSUS UMKM",
+   "sub": "Tulis nama warung + kecamatan di komentar",
    "akun": "@sidoarjoverse",
    "bg": [
-    "#ffc94d",
-    "#f0a52a"
+    "#12406b",
+    "#0a2440"
    ],
-   "fg": "#1a2630",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "fg": "#ffd166",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
@@ -87,44 +87,44 @@
   },
   {
    "id": "buka4",
-   "judul": "LOGOMU\nCOCOK DI SINI",
-   "sub": "Dilihat tiap orang lewat",
+   "judul": "WARUNG FAVORITMU\nDI SINI?",
+   "sub": "Tulis nama warung + kecamatan di komentar",
    "akun": "@sidoarjoverse",
    "bg": [
-    "#123a63",
-    "#0b2443"
+    "#ffc94d",
+    "#f2a72b"
    ],
-   "fg": "#eaf4ff",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "fg": "#14202b",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
    "id": "kosong2",
-   "judul": "USAHAMU\nBISA DI SINI",
-   "sub": "Papan besar pinggir jalan ramai",
+   "judul": "7 BALIHO GRATIS\nBUAT UMKM",
+   "sub": "Tulis nama warung + kecamatan di komentar",
    "akun": "@sidoarjoverse",
    "bg": [
-    "#1d6b4c",
-    "#0f4431"
+    "#0f5a41",
+    "#0a3d2c"
    ],
-   "fg": "#fff3d0",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan ini masih kosong. DM Instagram @sidoarjoverse untuk pasang iklan.",
+   "fg": "#ffd98a",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
    "id": "buka5",
-   "judul": "IKLANMU\nDI SINI, REK!",
-   "sub": "Yang lihat banyak, lho!",
+   "judul": "USULKAN WARUNG\nLANGGANANMU",
+   "sub": "Tulis nama warung + kecamatan di komentar",
    "akun": "@sidoarjoverse",
    "bg": [
-    "#1b7a5a",
-    "#0f5140"
+    "#b3262c",
+    "#7d161c"
    ],
-   "fg": "#fff3d0",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "fg": "#ffe9b0",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
@@ -142,146 +142,146 @@
   },
   {
    "id": "buka6",
-   "judul": "MAU VIRAL?\nPASANG DI SINI",
-   "sub": "Papan besar, pinggir jalan ramai",
-   "akun": "@sidoarjoverse",
-   "bg": [
-    "#5a2a82",
-    "#3b1a5c"
-   ],
-   "fg": "#ffe08a",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
-   "link": "https://www.instagram.com/sidoarjoverse/"
-  },
-  {
-   "id": "buka7",
-   "judul": "TEMPAT INI\nBUAT BRAND KAMU",
-   "sub": "Endorse? DM saja",
-   "akun": "@sidoarjoverse",
-   "bg": [
-    "#f3efe4",
-    "#dcd5c3"
-   ],
-   "fg": "#b3262c",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
-   "link": "https://www.instagram.com/sidoarjoverse/"
-  }
- ],
- "gedhe": [
-  {
-   "id": "gedhe1",
-   "judul": "PASANG IKLAN\nDI SINI",
-   "sub": "Dari ujung jalan sudah kelihatan",
-   "akun": "@sidoarjoverse",
-   "bg": [
-    "#f7f4ec",
-    "#e3dccb"
-   ],
-   "fg": "#14202b",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
-   "link": "https://www.instagram.com/sidoarjoverse/"
-  },
-  {
-   "id": "gedhe2",
-   "judul": "PAPAN PALING\nBESAR SEKOTA",
-   "sub": "Lampu merah = penonton setia",
-   "akun": "@sidoarjoverse",
-   "bg": [
-    "#b3262c",
-    "#7d161c"
-   ],
-   "fg": "#ffe9b0",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
-   "link": "https://www.instagram.com/sidoarjoverse/"
-  },
-  {
-   "id": "gedhe3",
-   "judul": "MACET?\nIKLANMU DIBACA",
-   "sub": "Sewa papan ini sekarang",
+   "judul": "GRATIS 1 MINGGU\nKHUSUS UMKM",
+   "sub": "Tulis nama warung + kecamatan di komentar",
    "akun": "@sidoarjoverse",
    "bg": [
     "#12406b",
     "#0a2440"
    ],
    "fg": "#ffd166",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "buka7",
+   "judul": "WARUNG FAVORITMU\nDI SINI?",
+   "sub": "Tulis nama warung + kecamatan di komentar",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#ffc94d",
+    "#f2a72b"
+   ],
+   "fg": "#14202b",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  }
+ ],
+ "gedhe": [
+  {
+   "id": "gedhe1",
+   "judul": "7 BALIHO GRATIS\nBUAT UMKM",
+   "sub": "Tulis nama warung + kecamatan di komentar",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#0f5a41",
+    "#0a3d2c"
+   ],
+   "fg": "#ffd98a",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "gedhe2",
+   "judul": "USULKAN WARUNG\nLANGGANANMU",
+   "sub": "Tulis nama warung + kecamatan di komentar",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#b3262c",
+    "#7d161c"
+   ],
+   "fg": "#ffe9b0",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "gedhe3",
+   "judul": "GRATIS 1 MINGGU\nKHUSUS UMKM",
+   "sub": "Tulis nama warung + kecamatan di komentar",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#12406b",
+    "#0a2440"
+   ],
+   "fg": "#ffd166",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   },
   {
    "id": "gedhe4",
-   "judul": "BRANDMU\nBISA SEBESAR INI",
-   "sub": "Tinggal DM, rek!",
+   "judul": "WARUNG FAVORITMU\nDI SINI?",
+   "sub": "Tulis nama warung + kecamatan di komentar",
    "akun": "@sidoarjoverse",
    "bg": [
-    "#14202b",
-    "#0b1218"
+    "#ffc94d",
+    "#f2a72b"
    ],
-   "fg": "#7fe0b0",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
+   "fg": "#14202b",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   }
  ],
  "jpo": [
   {
    "id": "jpo1",
-   "judul": "RUANG IKLAN\nJEMBATAN",
-   "sub": "Semua lewat bawah sini",
+   "judul": "7 BALIHO GRATIS\nBUAT UMKM",
+   "sub": "Tulis nama warung + kecamatan di komentar",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#0f5a41",
+    "#0a3d2c"
+   ],
+   "fg": "#ffd98a",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "jpo2",
+   "judul": "USULKAN WARUNG\nLANGGANANMU",
+   "sub": "Tulis nama warung + kecamatan di komentar",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#b3262c",
+    "#7d161c"
+   ],
+   "fg": "#ffe9b0",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "jpo3",
+   "judul": "GRATIS 1 MINGGU\nKHUSUS UMKM",
+   "sub": "Tulis nama warung + kecamatan di komentar",
+   "akun": "@sidoarjoverse",
+   "bg": [
+    "#12406b",
+    "#0a2440"
+   ],
+   "fg": "#ffd166",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
+   "link": "https://www.instagram.com/sidoarjoverse/"
+  },
+  {
+   "id": "jpo4",
+   "judul": "WARUNG FAVORITMU\nDI SINI?",
+   "sub": "Tulis nama warung + kecamatan di komentar",
    "akun": "@sidoarjoverse",
    "bg": [
     "#ffc94d",
     "#f2a72b"
    ],
-   "fg": "#1a2630",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
-   "link": "https://www.instagram.com/sidoarjoverse/"
-  },
-  {
-   "id": "jpo2",
-   "judul": "MAMPIR?\nPROMOSI DI SINI",
-   "sub": "Dua arah, dua kali lihat",
-   "akun": "@sidoarjoverse",
-   "bg": [
-    "#0f6b56",
-    "#0a463a"
-   ],
-   "fg": "#fff3d0",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
-   "link": "https://www.instagram.com/sidoarjoverse/"
-  },
-  {
-   "id": "jpo3",
-   "judul": "DISEWAKAN\nJEMBATAN IKLAN",
-   "sub": "Strategis, tidak bisa di-skip",
-   "akun": "@sidoarjoverse",
-   "bg": [
-    "#5a2a82",
-    "#371757"
-   ],
-   "fg": "#ffe08a",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
-   "link": "https://www.instagram.com/sidoarjoverse/"
-  },
-  {
-   "id": "jpo4",
-   "judul": "USAHAMU\nLAYAK DILIHAT",
-   "sub": "Pasang di sini yuk",
-   "akun": "@sidoarjoverse",
-   "bg": [
-    "#f7f4ec",
-    "#e3dccb"
-   ],
-   "fg": "#b3262c",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan besar ini masih kosong. Terlihat dari jauh, dilewati tiap hari. Mau tampil di sini? DM Instagram @sidoarjoverse.",
+   "fg": "#14202b",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   }
  ],
@@ -342,16 +342,16 @@
   },
   {
    "id": "buka8",
-   "judul": "OPEN ENDORSE!",
-   "sub": "Papan, truk, dan videotron se-kota",
+   "judul": "7 BALIHO GRATIS\nBUAT UMKM",
+   "sub": "Tulis nama warung + kecamatan di komentar",
    "akun": "@sidoarjoverse",
    "bg": [
-    "#ff8fab",
-    "#e0557c"
+    "#0f5a41",
+    "#0a3d2c"
    ],
-   "fg": "#3d0f24",
-   "label": "PAPAN KOSONG",
-   "ket": "Papan ini masih kosong. Akun, warung, atau usahamu bisa tampil di sini. DM Instagram @sidoarjoverse.",
+   "fg": "#ffd98a",
+   "label": "KHUSUS UMKM SIDOARJO",
+   "ket": "Tujuh UMKM Sidoarjo dapat baliho gratis selama 1 minggu. Usulkan warung favoritmu di komentar Instagram @sidoarjoverse. Tujuh usulan dengan like terbanyak kami pasang, setelah pemilik usahanya setuju.",
    "link": "https://www.instagram.com/sidoarjoverse/"
   }
  ],

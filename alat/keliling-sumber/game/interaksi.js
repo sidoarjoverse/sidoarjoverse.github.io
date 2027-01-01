@@ -1,4 +1,5 @@
 // Interaksi: pukul, tendang, sapa, tubrukan, wong tiba + omongan. Kartun, ora ana getih.
+import { LW, LH } from './lebar.js';
 import * as THREE from 'three';
 import { mulaiAksi, lagiTiba } from './wong.js';
 
@@ -12,7 +13,7 @@ export class Interaksi {
   // ---------- omongan
   omong(o, teks, sw = null, i = null, h = 1.98, dur = 0) { let q = this.b.find(b => b.o === o) || this.b.reduce((a, b) => b.t < a.t ? b : a); q.o = o; q.h = h; q.t = dur || 2.2 + teks.length * .035; q.e.textContent = teks; if (sw && i !== null) this.c.swara(sw, i, o.position, o.id & 1); }
   kandha(w, k) { const l = (w.polisi && T[k === 'sapa' ? 'polisi' : k] || T[k])[w.sw], [t, i, sw] = acak(l); this.omong(w.o, t, sw || w.sw, i); }
-  gambar(dt, cam) { const v = this.v ||= new THREE.Vector3(), r = innerWidth, s = innerHeight; for (const b of this.b) { if (b.t <= 0) { if (b.k !== 0) { b.k = 0; b.e.style.opacity = 0; b.o = null; } continue; } b.t -= dt; v.copy(b.o.position); v.y += b.o.userData.lungguh ?? (b.o.children[0]?.rotation.x && Math.abs(b.o.children[0].rotation.x) > .6 ? .9 : b.h); const d = v.distanceTo(cam.position); v.project(cam); const on = v.z < 1 && d < 42 && Math.abs(v.x) < 1.1 ? 1 : 0, op = on * Math.min(1, b.t * 4); if (op !== b.k) b.e.style.opacity = b.k = op; const w = b.e.offsetWidth / 2 + 6; b.e.style.transform = `translate(${THREE.MathUtils.clamp((v.x + 1) * r / 2, w, r - w).toFixed(1)}px,${Math.max(s > 520 ? 205 : 90, (1 - v.y) * s / 2).toFixed(1)}px) translate(-50%,-100%) scale(${THREE.MathUtils.clamp(9 / d, .72, 1).toFixed(2)})`; } }
+  gambar(dt, cam) { const v = this.v ||= new THREE.Vector3(), r = LW(), s = LH(); for (const b of this.b) { if (b.t <= 0) { if (b.k !== 0) { b.k = 0; b.e.style.opacity = 0; b.o = null; } continue; } b.t -= dt; v.copy(b.o.position); v.y += b.o.userData.lungguh ?? (b.o.children[0]?.rotation.x && Math.abs(b.o.children[0].rotation.x) > .6 ? .9 : b.h); const d = v.distanceTo(cam.position); v.project(cam); const on = v.z < 1 && d < 42 && Math.abs(v.x) < 1.1 ? 1 : 0, op = on * Math.min(1, b.t * 4); if (op !== b.k) b.e.style.opacity = b.k = op; const w = b.e.offsetWidth / 2 + 6; b.e.style.transform = `translate(${THREE.MathUtils.clamp((v.x + 1) * r / 2, w, r - w).toFixed(1)}px,${Math.max(s > 520 ? 205 : 90, (1 - v.y) * s / 2).toFixed(1)}px) translate(-50%,-100%) scale(${THREE.MathUtils.clamp(9 / d, .72, 1).toFixed(2)})`; } }
   // ---------- sing ana ing ngarepe awak
   ngarep(jr, sudut = .3) { const { x, y, a } = this.c.aku(), ux = Math.sin(a), uy = -Math.cos(a); let m = jr, o = null; for (const w of [...this.c.warga.l, ...this.c.kanca()]) { if (w.kanca2 || !w.o.visible || lagiTiba(w)) continue; const dx = w.x - x, dy = w.y - y, d = Math.hypot(dx, dy); if (d < m && (d < .5 || (dx * ux + dy * uy) / d > sudut)) { m = d; o = w; } } return o; }
   madhep(w) { const { x, y } = this.c.aku(); w.hadap = Math.atan2(x - w.x, -(y - w.y)); return Math.atan2(w.x - x, -(w.y - y)); }

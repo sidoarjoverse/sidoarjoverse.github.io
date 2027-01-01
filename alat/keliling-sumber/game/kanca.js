@@ -1,5 +1,6 @@
 // Dolanan bareng: saben pemain ngirim kahanane dhewe (posisi, tunggangan, laku). Ora ana sing disimpen.
 // Jalur: room (artifact Claude), Supabase Realtime (website), BroadcastChannel (uji rong tab).
+import { LW, LH } from './lebar.js';
 import * as THREE from 'three';
 import { jedaAcak } from './mutu.js';
 import { P } from './kutha.js';
@@ -75,5 +76,5 @@ export class Kanca {
       if (k.w) { for (const q of k.w.userData.roda) q.rotation.x += k.v * dt / (RODA[k.j] || .3); const m = MOTORE.includes(k.j) ? k.mr : 0; k.w.rotation.z = d.o.rotation.z = m; if (k.w.userData.baling) k.w.userData.baling.rotation.y += dt * 26; } else d.o.rotation.z = 0;
     }
   }
-  gambar(cam) { const v = this.v ||= new THREE.Vector3(); for (const k of this.l) { if (!k.lb) continue; v.copy(k.o.position); v.y += k.j ? k.j === 'heli' ? 3.6 : 2.25 : 2.05; const d = v.distanceTo(cam.position); v.project(cam); const on = v.z < 1 && d < 90 && Math.abs(v.x) < 1.05; k.lb.style.opacity = on ? 1 : 0; if (on) k.lb.style.transform = `translate(${((v.x + 1) * innerWidth / 2).toFixed(1)}px,${((1 - v.y) * innerHeight / 2).toFixed(1)}px) translate(-50%,-100%)`; } }
+  gambar(cam) { const v = this.v ||= new THREE.Vector3(); for (const k of this.l) { if (!k.lb) continue; v.copy(k.o.position); v.y += k.j ? k.j === 'heli' ? 3.6 : 2.25 : 2.05; const d = v.distanceTo(cam.position); v.project(cam); const on = v.z < 1 && d < 90 && Math.abs(v.x) < 1.05; k.lb.style.opacity = on ? 1 : 0; if (on) k.lb.style.transform = `translate(${((v.x + 1) * LW() / 2).toFixed(1)}px,${((1 - v.y) * LH() / 2).toFixed(1)}px) translate(-50%,-100%)`; } }
 }

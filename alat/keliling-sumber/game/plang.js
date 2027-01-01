@@ -7,12 +7,12 @@ import { catetBagean } from './cahya.js';
 import { R } from './mutu.js';
 
 const IJO = '#17382f', EMAS = '#d6a53a', bWarna = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-const wr = (g, w) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const c = new THREE.Color(w), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
+export const wr = (g, w) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const c = new THREE.Color(w), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 const sil = (a, b, h, x, y, z = 0, s = R ? 5 : 8) => new THREE.CylinderGeometry(a, b, h, s, 1, h > 1 || (R && h > .3)).translate(x, y + h / 2, z), bal = (r, x, y, z = 0) => (R ? new THREE.OctahedronGeometry(r * 1.15, 0) : new THREE.SphereGeometry(r, 7, 5)).translate(x, y, z);
 const pipa = (l, n, r, s = 4) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l.map(([x, y]) => new THREE.Vector3(x, y, 0))), n, r, s);
 const ulir = (x, y, r0, a0, put, arah = 1) => Array.from({ length: 9 }, (_, i) => { const t = i / 8, a = a0 + arah * t * put * Math.PI * 2, r = r0 * (1 - t * .8); return [x + Math.cos(a) * r, y + Math.sin(a) * r]; });
 // bandeng emas: siluet gepeng, sirah ngadhep dalan
-const bandeng = (x, y, k) => { const s = new THREE.Shape(); s.moveTo(.5, .02); s.quadraticCurveTo(.2, .20, -.22, .06); s.lineTo(-.5, .22); s.lineTo(-.40, 0); s.lineTo(-.5, -.22); s.lineTo(-.22, -.06); s.quadraticCurveTo(.2, -.18, .5, .02); const g = new THREE.ExtrudeGeometry(s, { depth: .07, bevelEnabled: false, curveSegments: R ? 2 : 4 }); return g.translate(0, 0, -.035).scale(k, k, k).translate(x, y, 0); };
+export const bandeng = (x, y, k) => { const s = new THREE.Shape(); s.moveTo(.5, .02); s.quadraticCurveTo(.2, .20, -.22, .06); s.lineTo(-.5, .22); s.lineTo(-.40, 0); s.lineTo(-.5, -.22); s.lineTo(-.22, -.06); s.quadraticCurveTo(.2, -.18, .5, .02); const g = new THREE.ExtrudeGeometry(s, { depth: .07, bevelEnabled: false, curveSegments: R ? 2 : 4 }); return g.translate(0, 0, -.035).scale(k, k, k).translate(x, y, 0); };
 export const PUCUK = { x: 2.15, y: 6.42 };   // panggonan bolam saka cagak
 export function geoLampu() {
   const inti = [wr(sil(.25, .29, .22, 0, 0), IJO), wr(sil(.12, .22, .75, 0, .22), IJO), wr(sil(.15, .15, .07, 0, .97), EMAS), wr(sil(.055, .085, 6.1, 0, 1.0), IJO), wr(pipa([[0, 6.35], [.35, 7.05], [1.15, 7.42], [1.85, 7.3], [PUCUK.x, 6.95]], R ? 6 : 9, .042, R ? 3 : 5), IJO), wr(sil(.05, .36, .26, PUCUK.x, 6.64, 0, 6), IJO), wr(sil(.17, .05, .10, PUCUK.x, 6.06, 0, 6), IJO)];
