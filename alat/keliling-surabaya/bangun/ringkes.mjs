@@ -1,0 +1,5 @@
+// node ringkes.mjs masuk.glb keluar.glb : kompres meshopt
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions'; import { quantize, reorder, weld } from '@gltf-transform/functions'; import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer'; import fs from 'fs';
+await MeshoptEncoder.ready; await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
+const d = await io.read(process.argv[2]); await d.transform(weld(), reorder({ encoder: MeshoptEncoder }), quantize({ quantizePosition: +(process.argv[4] || 16), quantizeNormal: 8, quantizeColor: 8, quantizeTexcoord: 14 }));
+d.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER === undefined ? 'quantize' : EXTMeshoptCompression.EncoderMethod.QUANTIZE }); await io.write(process.argv[3], d); console.log(process.argv[3], fs.statSync(process.argv[3]).size >> 10, 'KB');

@@ -1,0 +1,340 @@
+{
+ "_cara": "Saben papan: judul (\\n gawe baris anyar), sub, akun, bg [warna1, warna2], fg, label. gambar = foto/logo (opsional), penuh:true yen gambar wis dadi desain 2:1. link kudu https. nganti = tanggal pungkasan tayang (YYYY-MM-DD).",
+ "sela": 38,
+ "papan": [
+  {
+   "id": "selamat",
+   "judul": "Sugeng rawuh\ning Suroboyo, Rek!",
+   "sub": "Kota Pahlawan, kota kita",
+   "akun": "",
+   "bg": [
+    "#b3262c",
+    "#7d161c"
+   ],
+   "fg": "#ffe9b0",
+   "label": "INFO KOTA",
+   "ket": "Pesan untuk semua warga Surabaya."
+  },
+  {
+   "id": "conto1",
+   "judul": "Lontong Balap\nCak Gundul",
+   "sub": "Taogenya segunung, lenthonya mantap",
+   "akun": "",
+   "bg": [
+    "#0f5a41",
+    "#0a3d2c"
+   ],
+   "fg": "#ffd98a",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "kosong1",
+   "judul": "WARUNG FAVORITMU\nDI SINI?",
+   "sub": "Papan ini menunggu usaha warga Surabaya",
+   "akun": "",
+   "bg": [
+    "#ffc94d",
+    "#f2a72b"
+   ],
+   "fg": "#14202b",
+   "label": "RUANG KOSONG",
+   "ket": "Papan ini masih kosong. Nanti bisa diisi usaha warga Surabaya."
+  },
+  {
+   "id": "pelan",
+   "judul": "Pelan-pelan saja,\nyang penting sampai",
+   "sub": "Helm dipakai, HP disimpan",
+   "akun": "",
+   "bg": [
+    "#f2e3bf",
+    "#e4cc93"
+   ],
+   "fg": "#8f2f22",
+   "label": "INFO KOTA",
+   "ket": "Pesan untuk semua warga Surabaya."
+  },
+  {
+   "id": "conto2",
+   "judul": "Rujak Cingur\nBu Kembang",
+   "sub": "Petisnya bikin merem melek",
+   "akun": "",
+   "bg": [
+    "#1c1512",
+    "#3b2418"
+   ],
+   "fg": "#ffd166",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "wani",
+   "judul": "WANI BERBUAT BAIK",
+   "sub": "Arek Suroboyo saling jaga",
+   "akun": "",
+   "bg": [
+    "#12406b",
+    "#0a2440"
+   ],
+   "fg": "#ffd166",
+   "label": "INFO KOTA",
+   "ket": "Pesan untuk semua warga Surabaya."
+  },
+  {
+   "id": "kosong2",
+   "judul": "RUANG UNTUK\nUSAHAMU",
+   "sub": "Papan ini menunggu usaha warga Surabaya",
+   "akun": "",
+   "bg": [
+    "#0f5a41",
+    "#0a3d2c"
+   ],
+   "fg": "#ffd98a",
+   "label": "RUANG KOSONG",
+   "ket": "Papan ini masih kosong. Nanti bisa diisi usaha warga Surabaya."
+  },
+  {
+   "id": "conto3",
+   "judul": "Semanggi\nMbok Jum",
+   "sub": "Bumbu ubi, kerupuk puli",
+   "akun": "",
+   "bg": [
+    "#3f7f3a",
+    "#235221"
+   ],
+   "fg": "#fff3c4",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "sampah",
+   "judul": "Buang sampah\npada tempatnya",
+   "sub": "Taman bersih, hati adem",
+   "akun": "",
+   "bg": [
+    "#0f5a41",
+    "#0a3d2c"
+   ],
+   "fg": "#ffd98a",
+   "label": "INFO KOTA",
+   "ket": "Pesan untuk semua warga Surabaya."
+  },
+  {
+   "id": "conto4",
+   "judul": "Kopi Cangkir\nMiring",
+   "sub": "Melek sampai pagi",
+   "akun": "",
+   "bg": [
+    "#1c1512",
+    "#3b2418"
+   ],
+   "fg": "#ffd166",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "kosong3",
+   "judul": "USAHAMU MAU\nDIKENAL?",
+   "sub": "Papan ini menunggu usaha warga Surabaya",
+   "akun": "",
+   "bg": [
+    "#b3262c",
+    "#7d161c"
+   ],
+   "fg": "#ffe9b0",
+   "label": "RUANG KOSONG",
+   "ket": "Papan ini masih kosong. Nanti bisa diisi usaha warga Surabaya."
+  },
+  {
+   "id": "sejarah",
+   "judul": "Jangan sekali-kali\nlupa sejarah",
+   "sub": "Mampir museum, yuk",
+   "akun": "",
+   "bg": [
+    "#f2e3bf",
+    "#e4cc93"
+   ],
+   "fg": "#8f2f22",
+   "label": "INFO KOTA",
+   "ket": "Pesan untuk semua warga Surabaya."
+  }
+ ],
+ "gedhe": [
+  {
+   "id": "gedhe1",
+   "judul": "SURABAYA\nKOTA PAHLAWAN",
+   "sub": "Keliling kota, kenal ceritanya",
+   "akun": "",
+   "bg": [
+    "#b3262c",
+    "#7d161c"
+   ],
+   "fg": "#ffe9b0",
+   "label": "INFO KOTA",
+   "ket": "Pesan untuk semua warga Surabaya."
+  },
+  {
+   "id": "gedhe2",
+   "judul": "WARUNG FAVORITMU\nDI SINI?",
+   "sub": "Papan ini menunggu usaha warga Surabaya",
+   "akun": "",
+   "bg": [
+    "#ffc94d",
+    "#f2a72b"
+   ],
+   "fg": "#14202b",
+   "label": "RUANG KOSONG",
+   "ket": "Papan ini masih kosong. Nanti bisa diisi usaha warga Surabaya."
+  },
+  {
+   "id": "gedhe3",
+   "judul": "Rawon\nPak Bagong",
+   "sub": "Kuahnya hitam, rasanya terang",
+   "akun": "",
+   "bg": [
+    "#1c1512",
+    "#3b2418"
+   ],
+   "fg": "#ffd166",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "gedhe4",
+   "judul": "AREK SUROBOYO\nWANI BECIK",
+   "sub": "Saling sapa di jalan",
+   "akun": "",
+   "bg": [
+    "#12406b",
+    "#0a2440"
+   ],
+   "fg": "#ffd166",
+   "label": "INFO KOTA",
+   "ket": "Pesan untuk semua warga Surabaya."
+  }
+ ],
+ "jpo": [
+  {
+   "id": "jpo1",
+   "judul": "SUGENG RAWUH\nING SUROBOYO",
+   "sub": "Hati-hati di jalan, Rek",
+   "akun": "",
+   "bg": [
+    "#12406b",
+    "#0a2440"
+   ],
+   "fg": "#ffd166",
+   "label": "INFO KOTA",
+   "ket": "Pesan untuk semua warga Surabaya."
+  },
+  {
+   "id": "jpo2",
+   "judul": "RUANG UNTUK\nUSAHAMU",
+   "sub": "Papan ini menunggu usaha warga Surabaya",
+   "akun": "",
+   "bg": [
+    "#0f5a41",
+    "#0a3d2c"
+   ],
+   "fg": "#ffd98a",
+   "label": "RUANG KOSONG",
+   "ket": "Papan ini masih kosong. Nanti bisa diisi usaha warga Surabaya."
+  },
+  {
+   "id": "jpo3",
+   "judul": "Bebek Goreng\nMas Poleng",
+   "sub": "Sambal pencitnya nagih",
+   "akun": "",
+   "bg": [
+    "#b3262c",
+    "#7d161c"
+   ],
+   "fg": "#ffe9b0",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "jpo4",
+   "judul": "PELAN-PELAN,\nREK!",
+   "sub": "Keluarga menunggu di rumah",
+   "akun": "",
+   "bg": [
+    "#ffc94d",
+    "#f2a72b"
+   ],
+   "fg": "#14202b",
+   "label": "INFO KOTA",
+   "ket": "Pesan untuk semua warga Surabaya."
+  }
+ ],
+ "truk": [],
+ "_cara_truk": "Isi truk: [[\"TULISAN\\nBARIS 2\",\"tulisan cilik\",\"#warnalatar\",\"#warnahuruf\"], ...] maks 8; kosong = tulisan standar",
+ "tambahan": [
+  {
+   "id": "conto5",
+   "judul": "Tahu Tek\nCak Ri",
+   "sub": "Tek, tek, tek!",
+   "akun": "",
+   "bg": [
+    "#ffc94d",
+    "#f2a72b"
+   ],
+   "fg": "#14202b",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "conto6",
+   "judul": "Sepatu Kulit\nPak Wiro",
+   "sub": "Jahitan rapi, awet bertahun-tahun",
+   "akun": "",
+   "bg": [
+    "#3a2418",
+    "#1f120b"
+   ],
+   "fg": "#f3c98b",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "conto7",
+   "judul": "Batik Bu Wening",
+   "sub": "Motif semanggi dan ombak",
+   "akun": "",
+   "bg": [
+    "#f3ead6",
+    "#e2cfa4"
+   ],
+   "fg": "#5a1f3a",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "conto8",
+   "judul": "Es Dawet\nYu Nah",
+   "sub": "Surabaya panas? Mampir!",
+   "akun": "",
+   "bg": [
+    "#0f5a41",
+    "#0a3d2c"
+   ],
+   "fg": "#ffd98a",
+   "label": "CONTOH IKLAN",
+   "ket": "Ini cuma contoh, tokonya karangan. Seperti inilah kalau usahamu pasang papan."
+  },
+  {
+   "id": "hemat",
+   "judul": "Suroboyo panas,\nhatimu jangan",
+   "sub": "Minum dulu, Rek",
+   "akun": "",
+   "bg": [
+    "#b3262c",
+    "#7d161c"
+   ],
+   "fg": "#ffe9b0",
+   "label": "INFO KOTA",
+   "ket": "Pesan untuk semua warga Surabaya."
+  }
+ ],
+ "_cara_tambahan": "papan + gedhe + jpo + tambahan (paling akeh 25) metu bolan-baleni ing papan gantung, atap ruko, sisi truk lan videotron. Iklan sing mbayar: tambahi mitra:true supaya mesthi mlebu."
+}

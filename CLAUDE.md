@@ -119,3 +119,8 @@ Stiker oleh `"sampai": detik` (ilang). Bal nang GOR: `"bal": {..., "y0": 0.4}`. 
 ## Game Keliling: versi entheng + cara mbalekno (Des 2026)
 - `keliling/` = asil bangunan (`a/<jeneng>.<hash>`), ojok diedit langsung. Sumber: `alat/keliling-sumber/` (game/ + bangun/). Mung `keliling/data/iklan.json` sing oleh diedit langsung (lan sumbere dipadhakno).
 - **Yen pemilik ngomong "kembalikan" (versi sadurunge): WAJIB langsung dilakoni, ora usah takon maneh:** `bash alat/keliling-sumber/kembali.sh` (mbalekno `keliling/` nang commit `778df35`), banjur commit + push + cek situs urip.
+
+## Keliling Surabaya (SurabayaVerse, wiwit Jan 2027)
+- Game kembaran: `keliling-surabaya-uji/` (asil bangunan, ojok diedit langsung), sumber `alat/keliling-surabaya/` (waca BACA.md). Tahap 1 = Tugu Pahlawan; sabanjure Jembatan Merah, Tunjungan, Balai Pemuda.
+- Tokoh utama: **Cak Suro** (udeng batik, jaket ireng lis emas "SUROBOYO"), jeneng durung disetujoni pemilik. Cak Darjo mung ing Sidoarjo. Lambang: semanggi emas (dudu bandeng). Patung Suro & Boyo = rancangan dhewe.
+- Simpenan `sb_keliling`, kanal `keliling-sby-*`: kapisah saka Sidoarjo.
