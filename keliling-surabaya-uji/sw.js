@@ -1,6 +1,6 @@
 // Simpenan berkas game ing HP. Mung berkas mawa kode versi (a/<jeneng>.<kode>.<ext>) sing disimpen: isine ora tau owah.
 // Kaca index lan iklan tansah njupuk sing anyar disik; yen ora ana internet nganggo simpenan pungkasan.
-const C = 'keliling-sby-a', H = 'keliling-sby-kaca', KODE = /\/a\/[\w-]+\.[0-9a-f]{10}\.\w+$/, V = '3b34f9830f';
+const C = 'keliling-sby-a', H = 'keliling-sby-kaca', KODE = /\/a\/[\w-]+\.[0-9a-f]{10}\.\w+$/, V = '557921d385';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

@@ -11,7 +11,7 @@ const dhuwur = s => H * Math.max(0, Math.min(1, (s - NAIK[0]) / (NAIK[1] - NAIK[
 function di(s, o) { const { p, c } = G; s = Math.max(0, Math.min(G.L - .01, s)); let i = 1; while (i < c.length - 1 && c[i] < s) i++; const a = p[i - 1], b = p[i], l = c[i] - c[i - 1], t = (s - c[i - 1]) / l, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l; return { x: a[0] + ux * l * t, y: a[1] + uy * l * t, ux, uy, h: dhuwur(s), ...o }; }
 // gambar jalur + potong tembok ing dalan; asile poligon tabrakan
 export function siapViaduk(isi, jarakDalan) {
-  const A = isi.rel.find(r => r[0][0] === -591.1 && r[0][1] === 55.9), B = isi.rel.find(r => r[0][0] === -301.1 && r[r.length - 1][0] > 400); if (!A || !B) return []; isi.rel = isi.rel.filter(r => r !== A && r !== B);
+  const A = isi.rel.find(r => r[0][0] === -591.1 && r[0][1] === 55.9 && r[r.length - 1][0] === -301.1), B = isi.rel.find(r => r[0][0] === -301.1 && r[r.length - 1][0] > 400); if (!A || !B) return []; isi.rel = isi.rel.filter(r => r !== A && r !== B);
   // sudut dialusi (Chaikin) ben sepure ora patah
   let p = A.concat(B.slice(1)); for (let k = 0; k < 2; k++) { const q = [p[0]]; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; q.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } q.push(p[p.length - 1]); p = q; }
   const c = [0]; for (let i = 1; i < p.length; i++) c.push(c[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); G = { p, c, L: c[c.length - 1], t: [] };
